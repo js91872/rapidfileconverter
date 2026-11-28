@@ -7,7 +7,7 @@ test.beforeAll(async()=>{
  throw Error('Static server did not start');
 });
 test.afterAll(()=>server?.kill());
-const slugs=['json-to-yaml','yaml-to-json','json-to-toon','toon-to-json','docx-to-markdown','pdf-to-markdown','parquet-to-csv','parquet-to-json','csv-to-parquet','epub-to-markdown','epub-to-txt','jxl-to-jpg','jxl-to-png','avif-to-webp','heic-to-avif','caf-to-mp3','caf-to-wav','m4a-to-opus','wav-to-opus','glb-to-stl','usdz-to-glb','svg-to-dxf'];
+const slugs=['json-to-yaml','yaml-to-json','json-to-toon','toon-to-json','docx-to-markdown','pdf-to-markdown','parquet-to-csv','parquet-to-json','csv-to-parquet','epub-to-markdown','epub-to-txt','jxl-to-jpg','jxl-to-png','avif-to-webp','heic-to-avif','caf-to-mp3','caf-to-wav','wav-to-opus','glb-to-stl','usdz-to-glb','svg-to-dxf'];
 for(const slug of slugs)test(slug+' opens on mobile',async({page})=>{
  await page.setViewportSize({width:390,height:844});
  await page.goto('http://127.0.0.1:8765/'+slug+'/');
@@ -154,15 +154,16 @@ test('HEIC exports decodable AVIF',async({page})=>{
  expect(out.toString('ascii',4,8)).toBe('ftyp');expect(out.subarray(8,32).includes(Buffer.from('avif'))).toBeTruthy();
  expect(await page.evaluate(async()=>{const img=document.querySelector('#workspace img');await img.decode();return [img.naturalWidth,img.naturalHeight];})).toEqual([64,48]);
 });
-test('CAF and M4A audio conversions',async({page})=>{
+test('CAF audio conversions',async({page})=>{
  test.setTimeout(180000);
  const {execFileSync}=await import('node:child_process');const {readFile}=await import('node:fs/promises');
- for(const [ext,codec] of [['caf','pcm_s16le'],['m4a','aac']])execFileSync('ffmpeg',['-loglevel','error','-f','lavfi','-i','sine=frequency=440:duration=1','-c:a',codec,'-y','/tmp/rfc-tone.'+ext]);
- const caf=await readFile('/tmp/rfc-tone.caf'),m4a=await readFile('/tmp/rfc-tone.m4a');
+ for(const [ext,codec] of [['caf','pcm_s16le']])execFileSync('ffmpeg',['-loglevel','error','-f','lavfi','-i','sine=frequency=440:duration=1','-c:a',codec,'-y','/tmp/rfc-tone.'+ext]);
+ const caf=await readFile('/tmp/rfc-tone.caf');
  const wav=await convertFixture(page,'caf-to-wav','tone.caf',caf);expect(wav.toString('ascii',0,4)).toBe('RIFF');expect(wav.toString('ascii',8,12)).toBe('WAVE');
  const mp3=await convertFixture(page,'caf-to-mp3','tone.caf',caf);expect(mp3.length).toBeGreaterThan(100);expect(mp3.toString('ascii',0,3)==='ID3'||mp3[0]===255).toBeTruthy();
- const opus=await convertFixture(page,'m4a-to-opus','tone.m4a',m4a);expect(opus.includes(Buffer.from('OpusHead'))).toBeTruthy();
+
 });
+test('Experimental M4A route is not published',async({page})=>{const response=await page.goto('http://127.0.0.1:8765/m4a-to-opus/');expect(response.status()).toBe(404);});
 test('USDZ static mesh exports GLB',async({page})=>{
  test.setTimeout(90000);
  const {zipSync,strToU8}=await import('fflate');
