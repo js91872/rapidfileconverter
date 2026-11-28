@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "build": "node site.mjs && node assets.mjs",
-    "check": "node check.mjs"
+    "check": "node check.mjs",
+    "test:expansion": "node --test tests/ai-data.test.mjs"
   },
   "engines": {
     "node": ">=20"
