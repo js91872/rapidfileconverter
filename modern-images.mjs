@@ -1,0 +1,43 @@
+const rows=[
+ ['jxl-to-jpg','JXL to JPG','Convert a JPEG XL image into a widely supported JPEG.','jxl','jpeg','JPEG does not support transparency. Transparent pixels are flattened on the selected background. This export is lossy.'],
+ ['jxl-to-png','JXL to PNG','Decode a JPEG XL image and save its pixels as PNG.','jxl','png','PNG preserves the decoded 8-bit pixels and alpha channel, but does not restore information lost in the source. HDR and original metadata are not preserved.'],
+ ['avif-to-webp','AVIF to WebP','Convert an AVIF image to WebP for use on the web.','avif','webp','WebP quality affects size and detail. Transparency is retained where supported. This tool exports a single still image, not an animation.'],
+ ['heic-to-avif','HEIC to AVIF','Convert a HEIC photograph to an AVIF still image.','heic','avif','Only single still images are supported. Live Photo video, depth maps, HDR, EXIF and original color profiles are not retained.']
+];
+const limit=16000000;
+function canvasFor(w,h){if(!w||!h||w*h>limit)throw Error('Choose an image of at most 16 megapixels.');const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
+async function decode(file,from){
+ if(from==='jxl'){
+ const jxl=await import('@jsquash/jxl/decode.js');
+ await jxl.init(await WebAssembly.compileStreaming(fetch('/image-codecs/jxl_dec.wasm')));
+ const pixels=await jxl.default(await file.arrayBuffer());const c=canvasFor(pixels.width,pixels.height);c.getContext('2d').putImageData(pixels,0,0);return c;
+ }
+ let blob=file;
+ if(from==='heic'){
+ const {default:heic2any}=await import('heic2any');
+ blob=await heic2any({blob:file,toType:'image/png'});if(Array.isArray(blob)){if(blob.length!==1)throw Error('Multi-image HEIC files are not supported.');blob=blob[0];}
+ }
+ const bitmap=await createImageBitmap(blob);
+ try{const c=canvasFor(bitmap.width,bitmap.height);c.getContext('2d').drawImage(bitmap,0,0);return c;}finally{bitmap.close();}
+}
+async function encode(c,to,quality,bg){
+ if(to==='jpeg'){const ctx=c.getContext('2d');ctx.globalCompositeOperation='destination-over';ctx.fillStyle=bg;ctx.fillRect(0,0,c.width,c.height);ctx.globalCompositeOperation='source-over';}
+ if(to==='avif'){
+ const avif=await import('@jsquash/avif/encode.js');
+ const bytes=await avif.default(c.getContext('2d').getImageData(0,0,c.width,c.height),{quality:Math.round(quality*100),speed:6});
+ return new Blob([bytes],{type:'image/avif'});
+ }
+ const mime='image/'+to;
+ const blob=await new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('Image encoding failed.')),mime,quality));
+ if(blob.type!==mime)throw Error('Your browser cannot encode '+to.toUpperCase()+'.');
+ return blob;
+}
+export default rows.map(([slug,title,description,from,to,note])=>({slug,title,description,guide:'<h2>Before converting</h2><p>'+note+'</p><p>Choose a still image up to 20 MB and 16 megapixels. Review the preview and download the result. File contents stay on your device. Conversion libraries are downloaded from this website.</p>',mount(root){
+ root.innerHTML='<p><strong>0 KB file data uploaded</strong> · Local image processing</p><label>Choose image <input type="file" accept=".'+from+(from==='heic'?',.heif':'')+'"></label>'+(to==='png'?'':'<label>Quality <input type="range" min="10" max="100" value="85"><output>85%</output></label>')+(to==='jpeg'?'<label>Transparency background <input type="color" value="#ffffff"></label>':'')+'<button type="button" data-run>Convert</button><p role="status" aria-live="polite"></p><img alt="Converted image preview" hidden style="max-width:100%;max-height:420px;object-fit:contain"><button type="button" data-save disabled>Download '+to.toUpperCase()+'</button>';
+ const input=root.querySelector('[type=file]'),quality=root.querySelector('[type=range]'),bg=root.querySelector('[type=color]'),run=root.querySelector('[data-run]'),save=root.querySelector('[data-save]'),status=root.querySelector('[role=status]'),preview=root.querySelector('img');let url=null,name='';
+ function reset(){if(url)URL.revokeObjectURL(url);url=null;preview.removeAttribute('src');preview.hidden=true;save.disabled=true;status.textContent='';}
+ input.onchange=reset;if(quality)quality.oninput=()=>{root.querySelector('output').textContent=quality.value+'%';reset();};if(bg)bg.oninput=reset;
+ run.onclick=async()=>{reset();const file=input.files[0];if(!file||file.size>20*1024*1024){status.textContent='Choose an image up to 20 MB.';return;}const controls=[input,quality,bg,run].filter(Boolean);controls.forEach(x=>x.disabled=true);status.textContent='Converting locally…';
+ try{const c=await decode(file,from);const blob=await encode(c,to,Number(quality?.value||100)/100,bg?.value||'#ffffff');url=URL.createObjectURL(blob);name=file.name.replace(/\.[^.]+$/,'')+'.'+(to==='jpeg'?'jpg':to);preview.src=url;preview.hidden=false;save.disabled=false;status.textContent=c.width+' × '+c.height+' pixels · '+Math.ceil(blob.size/1024)+' KB';c.width=c.height=1;}catch(e){status.textContent=e.message||'Could not convert this image.';}finally{controls.forEach(x=>x.disabled=false);}};
+ save.onclick=()=>{if(!url)return;const a=document.createElement('a');a.href=url;a.download=name;a.click();};
+}}));
