@@ -1,0 +1,8 @@
+FROM python:3.12-slim-bookworm
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends ghostscript fonts-dejavu-core && rm -rf /var/lib/apt/lists/*
+COPY requirements-color.txt other-requirements.txt ./
+RUN pip install --no-cache-dir 'Flask>=3.1,<4' 'gunicorn>=23,<27' -r requirements-color.txt -r other-requirements.txt
+COPY app.py pdf_colors.py color_backend.py other_api.py other_worker.py ./
+USER 65534:65534
+CMD ["gunicorn","--bind","0.0.0.0:8000","--workers","2","--timeout","120","app:app"]

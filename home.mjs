@@ -1,0 +1,94 @@
+const escape = value => String(value).replace(/[&<>"']/g, char => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+})[char]);
+
+// Orthographic projection of a 64 × 40 mm clevis with two pierced ears.
+function clevisDrawing() {
+  const project = ([x, y, z]) => [190 + 3.45*x - 2.25*y, 150 + 1.42*x + 1.16*y - 3.1*z];
+  const pos = p => project(p).map(v => v.toFixed(2)).join(',');
+  const path = pts => 'M' + pts.map(pos).join('L') + 'Z';
+  const face = (pts, fill) => '<path d="'+path(pts)+'" fill="'+fill+'"/>';
+  const top = '#f8d4cf', side = '#e9a59d', front = '#f1bcb5', line = '#9c332b';
+  const base = [[0,0],[64,0],[64,40],[0,40]];
+  const atZ = z => base.map(([x,y])=>[x,y,z]);
+  const circle = (cx,cy,cz,r,plane) => Array.from({length:64},(_,i)=>{
+    const t = i*2*Math.PI/64;
+    return plane==='xy' ? [cx+r*Math.cos(t),cy+r*Math.sin(t),cz] : [cx+r*Math.cos(t),cy,cz+r*Math.sin(t)];
+  });
+  const ear = y => {
+    const outline = [[14,6],[50,6],[50,31]];
+    for (let i=1; i<=48; i++) {
+      const a=i*Math.PI/48;
+      outline.push([32+18*Math.cos(a),31+18*Math.sin(a)]);
+    }
+    const contour = a => outline.map(([x,z])=>[x,a,z]);
+    const wall = (ax,az,bx,bz) => [[ax,y,az],[bx,y,bz],[bx,y+6,bz],[ax,y+6,az]];
+    const arc = outline.slice(2,29);
+    const curvedWall = [...arc.map(([x,z])=>[x,y,z]),...arc.slice().reverse().map(([x,z])=>[x,y+6,z])];
+    const outer = path(contour(y+6)), bore = path(circle(32,y+6,31,6,'xz'));
+    const rearBore = path(circle(32,y,31,6,'xz'));
+    const maskID = 'ear-opening-'+y;
+    return '<defs><mask id="'+maskID+'"><rect width="100%" height="100%" fill="white"/><g clip-path="url(#bore-'+y+')"><path d="'+rearBore+'" fill="black"/></g></mask><clipPath id="bore-'+y+'"><path d="'+bore+'"/></clipPath></defs>'+
+      '<g mask="url(#'+maskID+')">'+face(contour(y),top)+face(wall(50,6,50,31),side)+face(curvedWall,front)+
+      '<path fill-rule="evenodd" d="'+outer+bore+'" fill="'+top+'"/><path d="'+bore+'" fill="'+side+'"/></g>';
+  };
+  return '<svg class="clevis" viewBox="45 0 485 320" role="img" aria-labelledby="clevis-title clevis-desc"><title id="clevis-title">Clevis bracket, isometric drawing</title><desc id="clevis-desc">A bracket with two upright ears on a 64 by 40 millimetre base. The ears have a 12 millimetre pin bore.</desc>'+
+    '<defs><pattern id="drawing-grid" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".75" fill="#bcb9b2"/></pattern></defs><rect x="45" width="485" height="320" fill="url(#drawing-grid)"/>'+
+    '<g stroke="'+line+'" stroke-width="1.45" stroke-linejoin="round">'+
+    face(atZ(6),top)+face([[64,0,6],[64,40,6],[64,40,0],[64,0,0]],side)+face([[0,40,6],[64,40,6],[64,40,0],[0,40,0]],front)+
+    [[7,7],[57,7],[7,33],[57,33]].map(([x,y])=>face(circle(x,y,6,2.5,'xy'),side)).join('')+
+    ear(7)+ear(27)+'</g>'+
+    '<g stroke="#62605a" stroke-width=".9" fill="none"><path d="M246 141 L349 65 H408"/><path d="M98 202 L89 219 M319 293 L310 310 M89 214 L310 305"/><path d="M87 209 L92 219 M307 300 L312 310"/></g>'+
+    '<g fill="#393833" font-family="monospace" font-size="11"><text x="351" y="59">Ø12 BORE</text><text x="162" y="252" transform="rotate(22 162 252)" stroke="#f7f6f2" stroke-width="5" paint-order="stroke">64 mm</text></g></svg>';
+}
+
+const hubNotes = {
+  cad: ['CAD & 3D','Drawings, parts and printable meshes.'],
+  coreldraw: ['CorelDRAW','Artwork for editing, proofing and print.'],
+  color: ['Color & images','Screen colors, print values and image files.'],
+  files: ['Other file formats','Calendars, messages, subtitles and data files.']
+};
+
+export function home(hubs) {
+  const entries = hubs.flatMap(h=>h.tools.map(t=>({...t,hub:h.title})));
+  const tool = slug => entries.find(t=>t.slug===slug);
+  const links = ['step-to-stl','rgb-to-hex','cdr-to-pdf'].map(tool).filter(Boolean);
+  const cards = hubs.map(h=>{
+    const [title,desc] = hubNotes[h.slug] || [h.title,h.description];
+    return '<article id="hub-'+escape(h.slug)+'" class="hub-card"><header><h3><a href="/hubs/'+escape(h.slug)+'/">'+escape(title)+'</a></h3><span class="count">'+h.tools.length+' tools</span></header><p>'+escape(desc)+'</p><ul>'+h.tools.slice(0,4).map(t=>'<li><a href="/'+escape(t.slug)+'/">'+escape(t.title)+'</a></li>').join('')+'</ul><a class="hub-more" href="/hubs/'+escape(h.slug)+'/">View all '+h.tools.length+' tools <span aria-hidden="true">→</span></a></article>';
+  }).join('');
+  return '<div class="home-lead"><div class="home-intro"><h1>File converters<span class="title-dot">.</span></h1><p>Convert a CAD part, prepare artwork for print, or find the right color value.</p><form id="converter-search" role="search"><label for="tool-query">Find a converter</label><div class="query-row"><input id="tool-query" type="search" placeholder="Try STEP to STL or RGB to HEX" autocomplete="off"><button type="submit">Search</button></div></form>'+
+    (links.length?'<div class="popular"><span>Try</span>'+links.map(t=>'<a href="/'+escape(t.slug)+'/">'+escape(t.title.replace(/ converter$/i,''))+'</a>').join('')+'</div>':'')+
+    '</div><figure class="part-figure">'+clevisDrawing()+'<figcaption><span>Clevis bracket</span><span>ISOMETRIC · mm</span></figcaption></figure></div>'+
+    '<section id="tool-search-results" aria-labelledby="result-title" hidden><div class="section-title"><h2 id="result-title">Search results</h2><button type="button" id="clear-query">Clear search</button></div><p id="result-count" role="status"></p><ul class="search-list">'+entries.map(t=>'<li hidden><a href="/'+escape(t.slug)+'/">'+escape(t.title)+'</a><span>'+escape(t.hub)+'</span></li>').join('')+'</ul></section>'+
+    '<section class="home-directory" id="tool-index"><div class="section-title"><h2>Browse by file type</h2><span>'+entries.length+' converters &amp; tools</span></div><div class="hub-grid">'+cards+'</div></section>'+
+    '<script>('+initSearch.toString()+')();</script>';
+}
+
+function initSearch() {
+  const form=document.getElementById('converter-search');
+  if (!form) return;
+  const input=document.getElementById('tool-query');
+  const results=document.getElementById('tool-search-results');
+  const items=Array.from(results.querySelectorAll('li'));
+  const normalize=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  function filter() {
+    const query=normalize(input.value);
+    results.hidden=!query;
+    const terms=query.split(' ').filter(Boolean);
+    let count=0;
+    for(const item of items) {
+      const label=normalize(item.textContent);
+      item.hidden=!query || !terms.every(t=>label.includes(t));
+      if(!item.hidden) count++;
+    }
+    document.getElementById('result-count').textContent=count?(count+' matching '+(count===1?'tool':'tools')):'No matching tools. Try a file extension such as DXF or CDR.';
+  }
+  input.addEventListener('input',filter);
+  form.addEventListener('submit',event=>{
+    event.preventDefault();filter();
+    if(input.value.trim()) results.scrollIntoView({block:'start'});
+    else input.focus();
+  });
+  document.getElementById('clear-query').addEventListener('click',()=>{input.value='';filter();input.focus();});
+}

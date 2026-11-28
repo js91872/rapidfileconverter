@@ -1,0 +1,4 @@
+# Install Debian ghostscript for its default CMYK ICC profile, or set RFC_CMYK_PROFILE.
+Flask>=3.1,<4
+Pillow>=11.3,<14
+pypdf>=6.5,<8

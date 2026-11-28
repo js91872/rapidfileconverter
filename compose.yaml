@@ -1,0 +1,48 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.web
+    ports:
+      - "127.0.0.1:3172:8080"
+    depends_on: [cad, corel, utilities]
+    networks: [frontend, workers]
+    restart: unless-stopped
+  utilities:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.utilities
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=256m,mode=1777
+    networks: [workers]
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    mem_limit: 1400m
+    pids_limit: 80
+    restart: unless-stopped
+  cad:
+    build: ./cad
+    environment:
+      CAD_BIND: 0.0.0.0
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=768m,mode=1777
+    networks: [workers]
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    mem_limit: 3g
+    pids_limit: 160
+    restart: unless-stopped
+  corel:
+    build: ./services/corel
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=512m,mode=1777
+    networks: [workers]
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    mem_limit: 1500m
+    pids_limit: 120
+    restart: unless-stopped
+networks:
+  frontend: {}
+  workers:
+    internal: true
