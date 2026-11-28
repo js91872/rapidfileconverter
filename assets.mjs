@@ -18,11 +18,12 @@ await build({entryPoints:['audio.mjs'],bundle:true,platform:'browser',format:'es
 await fs.mkdir('dist/ffmpeg',{recursive:true});
 await fs.cp('node_modules/@ffmpeg/ffmpeg/dist/esm','dist/ffmpeg',{recursive:true});
 for(const name of ['ffmpeg-core.js','ffmpeg-core.wasm'])await fs.copyFile('node_modules/@ffmpeg/core/dist/esm/'+name,'dist/ffmpeg/'+name);
+await build({entryPoints:['cad.mjs'],bundle:true,platform:'browser',format:'esm',outfile:'dist/cad.mjs'});
 // Only browser modules and their public assets belong in the web root.
 await fs.copyFile('node_modules/pdfjs-dist/build/pdf.worker.min.mjs','dist/pdf.worker.min.mjs');
 await fs.mkdir('dist/duckdb',{recursive:true});
 for(const name of ['duckdb-mvp.wasm','duckdb-browser-mvp.worker.js']) await fs.copyFile('node_modules/@duckdb/duckdb-wasm/dist/'+name,'dist/duckdb/'+name);
-for (const name of ['cad.mjs','corel.mjs','other.mjs','style.css','favicon.svg']) {
+for (const name of ['corel.mjs','other.mjs','style.css','favicon.svg']) {
   await fs.copyFile(name, 'dist/'+name);
 }
 for (const folder of ['public']) {
