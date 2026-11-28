@@ -24,6 +24,7 @@ async function encode(c,to,quality,bg){
  if(to==='jpeg'){const ctx=c.getContext('2d');ctx.globalCompositeOperation='destination-over';ctx.fillStyle=bg;ctx.fillRect(0,0,c.width,c.height);ctx.globalCompositeOperation='source-over';}
  if(to==='avif'){
  const avif=await import('@jsquash/avif/encode.js');
+ await avif.init(await WebAssembly.compileStreaming(fetch('/image-codecs/avif_enc.wasm')));
  const bytes=await avif.default(c.getContext('2d').getImageData(0,0,c.width,c.height),{quality:Math.round(quality*100),speed:6});
  return new Blob([bytes],{type:'image/avif'});
  }
