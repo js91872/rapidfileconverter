@@ -14,6 +14,10 @@ async function copyCodecAssets(dir){
  }
 }
 for(const pkg of ['jxl','avif'])await copyCodecAssets('node_modules/@jsquash/'+pkg+'/codec');
+await build({entryPoints:['audio.mjs'],bundle:true,platform:'browser',format:'esm',outfile:'dist/audio.mjs'});
+await fs.mkdir('dist/ffmpeg',{recursive:true});
+await fs.cp('node_modules/@ffmpeg/ffmpeg/dist/esm','dist/ffmpeg',{recursive:true});
+for(const name of ['ffmpeg-core.js','ffmpeg-core.wasm'])await fs.copyFile('node_modules/@ffmpeg/core/dist/esm/'+name,'dist/ffmpeg/'+name);
 // Only browser modules and their public assets belong in the web root.
 await fs.copyFile('node_modules/pdfjs-dist/build/pdf.worker.min.mjs','dist/pdf.worker.min.mjs');
 await fs.mkdir('dist/duckdb',{recursive:true});
