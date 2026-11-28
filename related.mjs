@@ -4,7 +4,7 @@ const groups = [
  ['docx-to-markdown','pdf-to-markdown','epub-to-markdown','epub-to-txt'],
  ['parquet-to-csv','parquet-to-json','csv-to-parquet'],
  ['jxl-to-jpg','jxl-to-png','avif-to-webp','heic-to-avif'],
- ['caf-to-mp3','caf-to-wav','m4a-to-opus','wav-to-opus'],
+ ['caf-to-mp3','caf-to-wav','wav-to-opus'],
  ['glb-to-stl','usdz-to-glb','3mf-to-stl'],
  ['svg-to-dxf','dxf-to-svg','dxf-to-pdf'],
  ['step-to-3d-pdf','step-to-stl','step-to-obj','iges-to-step','prt-to-step'],
