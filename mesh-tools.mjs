@@ -1,6 +1,6 @@
 const rows=[
  ['glb-to-stl','GLB to STL','Export the static mesh geometry of a binary glTF model as STL.','glb','stl','GLB uses metres; choose millimetres for a typical slicer. STL does not retain textures, materials, animations or units. Skinned and morphed models are rejected rather than silently exporting the wrong pose.'],
- ['usdz-to-glb','USDZ to GLB','Convert supported static USDZ meshes to binary glTF.','usdz','glb','This converter supports the subset of USDZ handled by its browser loader. Complex USD composition, animation, materials and textures may not transfer faithfully. Inspect the result in a glTF viewer.'],
+ ['usdz-to-glb','USDZ to GLB','Convert supported static USDZ meshes to binary glTF.','usdz','glb','This converter supports the subset of USDZ handled by its browser loader. Binary USDC stages are not supported. Complex USD composition, animation, materials and textures may not transfer faithfully. Inspect the result in a glTF viewer.'],
  ['svg-to-dxf','SVG to DXF','Convert supported SVG outlines to millimetre-based DXF linework.','svg','dxf','Paths, circles, ellipses, rectangles and polylines are sampled into line segments. Text, embedded images, CSS styling, clipping, masks and reusable symbols are not supported. Check scale and closed outlines before cutting.']
 ];
 async function mesh(file,from,to,scale){
@@ -15,9 +15,15 @@ async function mesh(file,from,to,scale){
  scene=(await new GLTFLoader().parseAsync(bytes,'')).scene;
  }else{
  const {USDZLoader}=await import('three/addons/loaders/USDZLoader.js');
- const {unzipSync}=await import('fflate');let total=0;
+ const {unzipSync,zipSync,strFromU8,strToU8}=await import('fflate');let total=0;
  const bytes=await file.arrayBuffer();unzipSync(new Uint8Array(bytes),{filter:f=>{total+=f.originalSize;if(total>100*1024*1024)throw Error('Expanded USDZ exceeds 100 MB.');return false;}});
- scene=new USDZLoader().parse(bytes);
+ const entries=unzipSync(new Uint8Array(bytes));
+ for(const name of Object.keys(entries))if(/\.(usda|usd)$/i.test(name)&&strFromU8(entries[name].subarray(0,7))!=='PXR-USDC'){
+  const source=strFromU8(entries[name]);
+  entries[name]=strToU8(source.replace(/^(\s*(?:def|over|class)\s+[^\r\n{}]+?)\s*\{\s*$/gm,'$1\n{'));
+ }
+ const normalized=zipSync(entries,{level:0});
+ scene=new USDZLoader().parse(normalized.buffer);
  }
  let triangles=0;
  scene.traverse(o=>{if(o.isSkinnedMesh||o.morphTargetInfluences?.length||o.isInstancedMesh)throw Error('Skinned, instanced or morph-target meshes are not supported.');if(o.isMesh){const g=o.geometry;triangles+=(g.index?.count||g.attributes.position?.count||0)/3;}});
