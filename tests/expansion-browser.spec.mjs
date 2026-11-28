@@ -131,3 +131,39 @@ test('AVIF to WebP preserves dimensions',async({page})=>{
  const dimensions=await page.evaluate(async()=>{const img=document.querySelector('#workspace img');await img.decode();return [img.naturalWidth,img.naturalHeight];});
  expect(dimensions).toEqual([32,24]);
 });
+
+test('JPEG XL exports valid PNG and JPEG',async({page})=>{
+ test.setTimeout(120000);
+ const {execFileSync}=await import('node:child_process');const {writeFile,readFile}=await import('node:fs/promises');
+ const ppm=Buffer.concat([Buffer.from('P6\n32 24\n255\n'),Buffer.alloc(32*24*3,120)]);
+ await writeFile('/tmp/rfc-image.ppm',ppm);
+ execFileSync('cjxl',['/tmp/rfc-image.ppm','/tmp/rfc-image.jxl']);
+ const jxl=await readFile('/tmp/rfc-image.jxl');
+ const png=await convertFixture(page,'jxl-to-png','sample.jxl',jxl);expect(png.subarray(0,8).toString('hex')).toBe('89504e470d0a1a0a');expect(png.readUInt32BE(16)).toBe(32);expect(png.readUInt32BE(20)).toBe(24);
+ const jpg=await convertFixture(page,'jxl-to-jpg','sample.jxl',jxl);expect(jpg.subarray(0,2).toString('hex')).toBe('ffd8');
+});
+test('HEIC exports decodable AVIF',async({page})=>{
+ test.setTimeout(120000);
+ const {execFileSync}=await import('node:child_process');const {readFile}=await import('node:fs/promises');
+ execFileSync('ffmpeg',['-loglevel','error','-f','lavfi','-i','color=c=blue:s=64x48','-frames:v','1','-y','/tmp/rfc-heic.png']);
+ execFileSync('heif-enc',['/tmp/rfc-heic.png','-o','/tmp/rfc-fixture.heic']);
+ const out=await convertFixture(page,'heic-to-avif','sample.heic',await readFile('/tmp/rfc-fixture.heic'));
+ expect(out.toString('ascii',4,8)).toBe('ftyp');expect(out.subarray(8,32).includes(Buffer.from('avif'))).toBeTruthy();
+ expect(await page.evaluate(async()=>{const img=document.querySelector('#workspace img');await img.decode();return [img.naturalWidth,img.naturalHeight];})).toEqual([64,48]);
+});
+test('CAF and M4A audio conversions',async({page})=>{
+ test.setTimeout(180000);
+ const {execFileSync}=await import('node:child_process');const {readFile}=await import('node:fs/promises');
+ for(const [ext,codec] of [['caf','pcm_s16le'],['m4a','aac']])execFileSync('ffmpeg',['-loglevel','error','-f','lavfi','-i','sine=frequency=440:duration=1','-c:a',codec,'-y','/tmp/rfc-tone.'+ext]);
+ const caf=await readFile('/tmp/rfc-tone.caf'),m4a=await readFile('/tmp/rfc-tone.m4a');
+ const wav=await convertFixture(page,'caf-to-wav','tone.caf',caf);expect(wav.toString('ascii',0,4)).toBe('RIFF');expect(wav.toString('ascii',8,12)).toBe('WAVE');
+ const mp3=await convertFixture(page,'caf-to-mp3','tone.caf',caf);expect(mp3.length).toBeGreaterThan(100);expect(mp3.toString('ascii',0,3)==='ID3'||mp3[0]===255).toBeTruthy();
+ const opus=await convertFixture(page,'m4a-to-opus','tone.m4a',m4a);expect(opus.includes(Buffer.from('OpusHead'))).toBeTruthy();
+});
+test('USDZ static mesh exports GLB',async({page})=>{
+ test.setTimeout(90000);
+ const {zipSync,strToU8}=await import('fflate');
+ const usda='#usda 1.0\n(\n defaultPrim = "Root"\n)\ndef Xform "Root" {\n def Mesh "Triangle" {\n int[] faceVertexCounts = [3]\n int[] faceVertexIndices = [0, 1, 2]\n point3f[] points = [(0, 0, 0), (1, 0, 0), (0, 1, 0)]\n uniform token subdivisionScheme = "none"\n }\n}\n';
+ const zip=zipSync({'model.usda':strToU8(usda)},{level:0});
+ const out=await convertFixture(page,'usdz-to-glb','triangle.usdz',Buffer.from(zip));expect(out.toString('ascii',0,4)).toBe('glTF');expect(out.readUInt32LE(4)).toBe(2);expect(out.readUInt32LE(8)).toBe(out.length);
+});
