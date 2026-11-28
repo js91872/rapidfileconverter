@@ -20,7 +20,7 @@ jobs:
       - run: npm run check
       - run: npm run test:expansion
       - run: npm install --no-save --package-lock=false @playwright/test@1.51.1
-      - run: sudo apt-get update && sudo apt-get install -y ffmpeg libjxl-tools libheif-examples
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg libjxl-tools libheif-examples libheif-plugin-x265
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test tests/expansion-browser.spec.mjs --reporter=list
       - uses: actions/upload-artifact@v4
