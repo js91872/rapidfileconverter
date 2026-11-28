@@ -4,16 +4,28 @@ on:
   workflow_dispatch:
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm install --no-audit --no-fund
+      - name: Production dependency security report
+        run: npm audit --omit=dev --json > audit-production.json || true
+      - name: Show dependency security report
+        run: cat audit-production.json
       - run: npm run build
       - run: npm run check
       - run: npm run test:expansion
       - run: npm install --no-save --package-lock=false @playwright/test@1.51.1
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test tests/expansion-browser.spec.mjs
+      - run: npx playwright test tests/expansion-browser.spec.mjs --reporter=list
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: expansion-validation
+          path: |
+            audit-production.json
+            test-results/
+          if-no-files-found: warn
