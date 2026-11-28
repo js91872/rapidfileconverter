@@ -4,7 +4,10 @@ import cad from './cad.mjs';
 import corel from './corel.mjs';
 import color from './color.mjs';
 import other from './other.mjs';
+import aiData from './ai-data.mjs';
+import audio from './audio.mjs';
 import {info} from './trust-pages.mjs';
+import {expansionGuides} from './expansion-guides.mjs';
 import {fileGuides} from './files-guides.mjs';
 import {hubGuides} from './hub-guides.mjs';
 import {relatedTools} from './related.mjs';
@@ -17,7 +20,9 @@ const hubs = [
   { slug:'cad', module:'cad', title:'CAD & 3D', description:'Move between CAD solids, printable meshes and drawings for review.', tools:cad },
   { slug:'coreldraw', module:'corel', title:'CorelDRAW', description:'Preview artwork and export it for print, editing or the web.', tools:corel },
   { slug:'color', module:'color', title:'Image & color', description:'Pick a pixel, translate color values or prepare an image for print.', tools:color },
-  { slug:'files', module:'other', title:'Other files', description:'Work with calendar events, email, subtitles, transactions and tracks.', tools:other }
+  { slug:'files', module:'other', title:'Other files', description:'Work with calendar events, email, subtitles, transactions and tracks.', tools:other },
+  { slug:'ai-data', module:'ai-data', title:'AI & data', description:'Prepare Markdown documents, structured data and analytical files for local knowledge workflows.', tools:aiData },
+  { slug:'audio', module:'audio', title:'Audio & media', description:'Convert Apple recordings and prepare efficient audio files for playback.', tools:audio }
 ];
 const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const json = o => JSON.stringify(o).replace(/</g,'\\u003c');
@@ -33,10 +38,11 @@ async function page(route,title,desc,body,{schema=[],script=''}={}) {
 function cards(tools){return '<ul class="tool-list">'+tools.map(t=>`<li><a href="/${t.slug}/"><strong>${esc(t.title)}</strong><span>${esc(t.description)}</span></a></li>`).join('')+'</ul>'}
 function crumbs(h){return `<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/hubs/${h.slug}/">${h.title}</a></nav>`}
 function faqHTML(faqs){return '<section class="faq"><h2>Questions before you convert</h2>'+faqs.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')+'</section>'}
+await fs.rm('dist',{recursive:true,force:true});
 await fs.mkdir('dist',{recursive:true});
-await page('/','Rapid File Converter | CAD, CorelDRAW, image and file tools','Choose a converter for CAD models, CorelDRAW artwork, color values, calendar files and more.',home(hubs));
+await page('/','Rapid File Converter | CAD, images, AI data and audio tools','Convert CAD models, CorelDRAW artwork, images, structured data, documents and audio files.',home(hubs));
 for(const h of hubs){
- await page('/hubs/'+h.slug+'/',h.title+' tools | Rapid File Converter',h.description,`<section class="directory"><p class="crumbs"><a href="/">Home</a> / Tools</p><h1>${h.title} tools</h1><p class="lede">${esc(h.description)}</p>${cards(h.tools)}<article class="guide">${hubGuides[h.slug]}</article></section>`);
+ await page('/hubs/'+h.slug+'/',h.title+' tools | Rapid File Converter',h.description,`<section class="directory"><p class="crumbs"><a href="/">Home</a> / Tools</p><h1>${h.title} tools</h1><p class="lede">${esc(h.description)}</p>${cards(h.tools)}<article class="guide">${hubGuides[h.slug]||(h.slug==='audio'?'<h2>Choose an audio format</h2><p>Use WAV for uncompressed PCM, MP3 for broad playback support, or Opus for efficient speech and music delivery. Keep the original recording before re-encoding.</p>':'<h2>Prepare data for your next workflow</h2><p>Convert configuration formats or extract Markdown from Word documents. Review the output before importing it into an application or sending it to an AI service.</p>')}</article></section>`);
  for(const t of h.tools){
   const isStep=t.slug==='step-to-3d-pdf';
   const faqs=isStep?stepFaqs:[];
@@ -45,8 +51,8 @@ for(const h of hubs){
   const schema=[{'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[['Home','/'],[h.title,'/hubs/'+h.slug+'/'],[t.title,route]].map(([name,p],i)=>({'@type':'ListItem',position:i+1,name,item:base+p}))}];
   if(faqs.length)schema.push({'@context':'https://schema.org','@type':'FAQPage',mainEntity:faqs.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))});
   const related=relatedTools(t,h.tools);
-  const body=`${crumbs(h)}<header class="tool-heading"><h1>${esc(title)}</h1><p class="lede">${esc(t.description)}</p></header><section class="workspace" id="workspace" aria-label="Conversion workspace"><p>Opening converter…</p></section><noscript>Enable JavaScript to use this converter.</noscript>${['step-to-stl','step-to-obj','step-to-3d-pdf'].includes(t.slug)?'<aside class="sample-part"><strong>Try the clevis bracket</strong><p>This sample is 64 × 40 × 49 mm with a 12 mm pin bore. Compare those dimensions after conversion.</p><a download href="/samples/clevis-bracket.step">Download sample STEP (30 KB)</a>'+(isStep?' &nbsp; <a download href="/samples/clevis-bracket.pdf">Download its interactive 3D PDF</a>':'')+'</aside>':''}<article class="guide">${isStep?stepGuide:t.guide||''}${fileGuides[t.slug]||''}${faqs.length?faqHTML(faqs):''}</article>${related.length?'<nav aria-label="Related tools" class="related"><h2>Related tools</h2>'+related.map(x=>'<a href="/'+x.slug+'/">'+esc(x.title)+'</a>').join(' ')+'</nav>':''}<p class="hub-back"><a href="/hubs/${h.slug}/">All ${h.title} tools →</a></p>`;
-  await page(route,title+' | Rapid File Converter',t.description,body,{schema,script:`<script type="module">import tools from '/${h.module}.mjs';const tool=tools.find(t=>t.slug===${json(t.slug)});Promise.resolve().then(()=>tool.mount(document.getElementById('workspace'))).catch(()=>document.getElementById('workspace').textContent='This converter could not open. Reload the page and try again.');</script>`});
+  const body=`${crumbs(h)}<header class="tool-heading"><h1>${esc(title)}</h1><p class="lede">${esc(t.description)}</p></header><section class="workspace" id="workspace" aria-label="Conversion workspace"><p>Opening converter…</p></section><noscript>Enable JavaScript to use this converter.</noscript>${['step-to-stl','step-to-obj','step-to-3d-pdf'].includes(t.slug)?'<aside class="sample-part"><strong>Try the clevis bracket</strong><p>This sample is 64 × 40 × 49 mm with a 12 mm pin bore. Compare those dimensions after conversion.</p><a download href="/samples/clevis-bracket.step">Download sample STEP (30 KB)</a>'+(isStep?' &nbsp; <a download href="/samples/clevis-bracket.pdf">Download its interactive 3D PDF</a>':'')+'</aside>':''}<article class="guide">${isStep?stepGuide:t.guide||''}${fileGuides[t.slug]||''}${expansionGuides[t.slug]||''}${faqs.length?faqHTML(faqs):''}</article>${related.length?'<nav aria-label="Related tools" class="related"><h2>Related tools</h2>'+related.map(x=>'<a href="/'+x.slug+'/">'+esc(x.title)+'</a>').join(' ')+'</nav>':''}<p class="hub-back"><a href="/hubs/${h.slug}/">All ${h.title} tools →</a></p>`;
+  await page(route,title+' | Rapid File Converter',t.description,body,{schema,script:`<script type="module">import('/${h.module}.mjs').then(tools=>{const tool=tools.default.find(t=>t.slug===${json(t.slug)});return tool.mount(document.getElementById('workspace'));}).catch(()=>document.getElementById('workspace').textContent='This converter could not open. Reload the page and try again.');</script>`});
  }
 }
 for(const [slug,[title,desc,body]] of Object.entries(info)) await page('/'+slug+'/',title+' | Rapid File Converter',desc,`<article class="guide trust"><h1>${title}</h1><p class="lede">${desc}</p>${body}</article>`);

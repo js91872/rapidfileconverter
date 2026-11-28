@@ -1,5 +1,12 @@
 // Keep links close to the user's next task, such as checking an export or choosing a different output.
 const groups = [
+ ['json-to-yaml','yaml-to-json','json-to-toon','toon-to-json'],
+ ['docx-to-markdown','pdf-to-markdown','epub-to-markdown','epub-to-txt'],
+ ['parquet-to-csv','parquet-to-json','csv-to-parquet'],
+ ['jxl-to-jpg','jxl-to-png','avif-to-webp','heic-to-avif'],
+ ['caf-to-mp3','caf-to-wav','wav-to-opus'],
+ ['glb-to-stl','usdz-to-glb','3mf-to-stl'],
+ ['svg-to-dxf','dxf-to-svg','dxf-to-pdf'],
  ['step-to-3d-pdf','step-to-stl','step-to-obj','iges-to-step','prt-to-step'],
  ['3mf-to-stl','step-to-stl','step-to-obj','obj-to-skp'],
  ['dxf-to-svg','dxf-to-pdf','plt-to-pdf'],
