@@ -71,7 +71,13 @@ function initSearch() {
   const input=document.getElementById('tool-query');
   const results=document.getElementById('tool-search-results');
   const items=Array.from(results.querySelectorAll('li'));
-  const normalize=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  const normalize = value => value.toLowerCase()
+    .replace(/\bstp\b/g, 'step')
+    .replace(/\bigs\b/g, 'iges')
+    .replace(/\bsketchup\b/g, 'skp')
+    .replace(/\bicalendar\b/g, 'ics')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
   function filter() {
     const query=normalize(input.value);
     results.hidden=!query;

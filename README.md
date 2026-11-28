@@ -47,3 +47,5 @@ See [CAD worker setup](cad/README.md) for the PRT adapter. PDF-to-CDR requires C
 The original sample bracket in `public/samples/clevis-bracket.step` is 64 × 40 × 49 mm with a 12 mm bore. Use it to check geometry and sizing in the STEP tools.
 
 Run the browser logic tests with `node --test tests/*.test.mjs`. After installing both Python requirements files and Ghostscript, run `python -m unittest discover -s tests`. CAD checks depend on the native engines described in the CAD worker setup.
+
+After starting the stack, `python3 deploy/check.py` sends the included clevis to the live gateway and checks the returned PDF, embedded PRC marker and dimensions. Follow this with a rotation check in desktop Acrobat Reader.

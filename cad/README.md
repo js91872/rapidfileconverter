@@ -1,7 +1,7 @@
 ## CAD service
 
 The web server forwards `/api/cad/` to this service. The Compose image provides
-FreeCAD/Open CASCADE, Asymptote with TeX for PRC-in-PDF output, ezdxf, Inkscape
+FreeCAD/Open CASCADE, Asymptote for PRC geometry and a PDF wrapper with a vector poster, ezdxf, Inkscape
 and OpenSKP. The service listens on loopback by default. Compose sets CAD_BIND
 for its private bridge. Never expose the worker port directly.
 

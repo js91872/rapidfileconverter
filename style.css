@@ -123,3 +123,6 @@ details{border-bottom:1px solid var(--line);padding:9px 0}summary{font-weight:62
 .sample-part { margin: 1rem 0 2rem; padding: 1rem 1.3rem; border-left: 3px solid #bd252b; background:#faf8f7; }
 .sample-part p { margin:.35rem 0; }
 .sample-part a { text-decoration:underline; }
+.related {border-top: 1px solid var(--line); margin-top:2rem; padding:1.5rem 0 0;}
+.related h2 {font-size:1.25rem; margin-bottom:.6rem;}
+.related a {display:inline-block; padding:.35rem .8rem .35rem 0; color:var(--red); text-decoration:underline;}

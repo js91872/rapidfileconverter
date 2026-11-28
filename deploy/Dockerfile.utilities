@@ -1,6 +1,6 @@
 FROM python:3.12-slim-bookworm
 WORKDIR /app
-RUN apt-get update && apt-get install -y --no-install-recommends ghostscript fonts-dejavu-core && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends ghostscript fonts-dejavu-core tzdata && rm -rf /var/lib/apt/lists/*
 COPY requirements-color.txt other-requirements.txt ./
 RUN pip install --no-cache-dir 'Flask>=3.1,<4' 'gunicorn>=23,<27' -r requirements-color.txt -r other-requirements.txt
 COPY app.py pdf_colors.py color_backend.py other_api.py other_worker.py ./

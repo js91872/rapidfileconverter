@@ -10,7 +10,7 @@ export const faqs = [
   ],
   [
     'Can a buyer rotate the file without CAD software?',
-    'Yes. Download the PDF and open it in desktop Adobe Acrobat Reader. For a file from a trusted sender, approve 3D playback for that document if prompted, then click inside the model area and drag. An email preview or a browser PDF tab may show an empty model area. A company policy can also disable 3D playback.'
+    'Yes. Download the PDF and open it in desktop Adobe Acrobat Reader. For a file from a trusted sender, approve 3D playback for that document if prompted, then click inside the model area and drag. Readers without 3D playback can display the static model illustration included on the page. A company policy can also disable 3D playback.'
   ],
   [
     'Where is my proprietary model processed?',

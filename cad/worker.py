@@ -119,17 +119,21 @@ def solid(slug, src, out, quality, units):
     obj=out if slug=="step-to-obj" else Path("mesh.obj")
     with obj.open("w") as f:
         for p in points: f.write("v %g %g %g\n"%p)
-        for a,b,c in faces: f.write("f %d %d %d\n"%(a+1,b+1,c+1))
+        for i,j,k in faces: f.write("f %d %d %d\n"%(i+1,j+1,k+1))
     if slug=="step-to-obj": return info
-    center=tuple(b.Center); diagonal=max(math.hypot(*dims),1)
-    camera=tuple(v+diagonal*s for v,s in zip(center,(1.25,1.25,0.95)))
-    coord=lambda p: "("+",".join(format(v,".10g") for v in p)+")"
-    Path("scene.asy").write_text('settings.outformat="pdf"; settings.prc=true; settings.render=0;\nimport three; import obj; size(500);\ncurrentprojection=perspective(camera='+coord(camera)+',up=Z,target='+coord(center)+');\nobj model=obj("mesh.obj",true,lightgray);draw(model);\n')
+    from interactive_pdf import embed_prc
     Path("phase.txt").write_text("Building interactive 3D PDF")
-    run(["asy","-f","pdf","-render=0","scene.asy"])
-    pdf=Path("scene.pdf")
-    if not pdf.is_file() or b"/PRC" not in pdf.read_bytes(): raise ValueError("The PDF compiler could not embed interactive PRC geometry.")
-    pdf.rename(out); return info
+    Path("scene.asy").write_text(
+        'settings.outformat="prc"; settings.prc=true; settings.render=0;\n'
+        'import three; import obj; picture model;\n'
+        'draw(model,obj("mesh.obj",false,lightgray));\n'
+        'shipout3("geometry",model.fit3(identity4,null,currentprojection));\n'
+    )
+    run(["asy","-noView","scene.asy"])
+    poster_stride=max(1,math.ceil(len(faces)/20_000))
+    poster_faces=[[points[i] for i in f] for f in faces[::poster_stride]]
+    embed_prc(out,Path("geometry.prc").read_bytes(),tuple(b.Center),dims,poster_faces)
+    return info
 
 
 def convert(slug,src,out,quality,units):
