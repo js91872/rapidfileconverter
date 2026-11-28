@@ -101,16 +101,23 @@ function mountPair(root,src,dst){
  attachStyle(root);
  const key=src+'-to-'+dst;
  const [,example,exampleLabel]=lessons[key];
- root.innerHTML=`<div class="color-work"><label for="color-input">${labels[src]} value</label>
+ root.innerHTML=`<div class="color-work color-studio"><label for="color-input">${labels[src]} value</label>
  <input id="color-input" spellcheck="false" autocomplete="off" aria-describedby="format-guide color-input-message">
+ ${src==='rgb'?'<div class="rgb-channels">'+['Red','Green','Blue'].map(name=>'<label>'+name+'<input data-channel type="number" min="0" max="255" step="1"></label>').join('')+'</div>':''}
  <p id="format-guide">${formats[src]}</p><div class="controls"><button class="color-secondary" type="button" data-example>Try ${exampleLabel.toLowerCase()}</button>
  <a data-reverse href="/${dst}-to-${src}/">Reverse to ${labels[dst]} → ${labels[src]}</a></div>
  <div class="color-result"><span class="swatch" aria-hidden="true"></span><div><small>${labels[dst]} result</small><output for="color-input" aria-live="polite"></output></div><button type="button" data-copy>Copy ${labels[dst]}</button></div>
  <p class="error" id="color-input-message" role="status"></p></div>`;
  const input=root.querySelector('input'),result=root.querySelector('output'),swatch=root.querySelector('.swatch'),copy=root.querySelector('[data-copy]'),msg=root.querySelector('.error'),reverse=root.querySelector('[data-reverse]');
+ const channels=Array.from(root.querySelectorAll('[data-channel]'));
+ for(const field of channels)field.oninput=()=>{
+   input.value=channels.map(el=>el.value).join(', ');
+   update();
+ };
  function update(){
   try{
    const color=parseColor(input.value,src);
+   channels.forEach((field,i)=>{field.value=color[i];});
    const value=formatColor(color,dst);
    result.value=value;
    swatch.style.backgroundColor=formatColor(color,'rgba');

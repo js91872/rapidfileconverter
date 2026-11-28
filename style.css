@@ -140,3 +140,39 @@ details{border-bottom:1px solid var(--line);padding:9px 0}summary{font-weight:62
 .guide.trust{max-width:72ch;line-height:1.7}.trust>.lede{padding-bottom:20px;border-bottom:2px solid var(--red)}.guide code{font-size:.93em;overflow-wrap:anywhere}.guide summary{min-height:44px;padding:9px 0}
 .workspace a.download,.corel-output a[download],.conversion-result a[download]{padding:9px 14px;min-height:44px;border:1px solid var(--red);border-radius:4px;background:var(--tint);font-weight:650}
 @media(max-width:720px){.home-lead:has(#tool-search-results:not([hidden])) .part-figure{display:none}}
+
+/* Format finder and task workspaces */
+.convert-word{color:var(--red)}
+.home-intro h1{max-width:13ch;font-size:clamp(3rem,5.8vw,5.25rem);margin-bottom:1.6rem}
+.home-lead{align-items:center}
+.part-figure figcaption small{color:var(--muted);font-size:.85em}
+.part-figure figcaption a{font-weight:650}
+.hub-card{border-top:2px solid var(--ink)}
+.workspace .cad-settings{display:grid;gap:12px;justify-items:start}
+.cad-stage{padding:12px;background:#f6f7f7;border:1px solid var(--line);border-radius:6px}
+.cad-stage canvas{display:block;width:100%;height:auto;touch-action:none;cursor:grab}
+.cad-stage label,.preview-dim{display:inline-flex;align-items:center;gap:8px;margin:5px;font: .82rem var(--mono)}
+.workspace:has(.cad-stage:not([hidden])) .cad-drop{padding:10px 14px;background:white}
+.workspace:has(.cad-stage:not([hidden])) .cad-drop span{display:none}
+.workspace .color-studio{max-width:none}
+.color-studio .rgb-channels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
+.rgb-channels input{width:100%}
+.workspace .color-studio .color-result{display:grid;grid-template-columns:1fr auto;align-content:start;align-items:center;background:#fafafa;padding:14px;border-radius:6px;gap:14px}
+.workspace .color-studio .swatch{grid-column:1/-1;width:100%;height:clamp(100px,16vw,220px);border:1px solid #0002;border-radius:3px}
+.workspace .color-studio output{font-size:clamp(1.25rem,2vw,2rem)}
+@media(min-width:800px){
+.workspace .color-studio{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);column-gap:clamp(25px,5vw,75px)}
+.color-studio>*{grid-column:1}.workspace .color-studio .color-result{grid-column:2;grid-row:1/span 7}
+.workspace:has(.cad-stage:not([hidden])) [id]:has(>.cad-stage),.workspace:has(>.cad-stage:not([hidden])){display:grid;grid-template-columns:minmax(0,1.8fr) minmax(230px,1fr);gap:14px 24px}
+.workspace:has(.cad-stage:not([hidden])) .cad-form{display:contents}
+.workspace:has(.cad-stage:not([hidden])) .cad-drop{grid-column:1;grid-row:1}
+.workspace:has(.cad-stage:not([hidden])) .cad-sample{grid-column:2;grid-row:1;align-self:center;justify-self:start}
+.workspace:has(.cad-stage:not([hidden])) .cad-stage{grid-column:1;grid-row:2}
+.workspace:has(.cad-stage:not([hidden])) .cad-settings{grid-column:2;grid-row:2;align-content:start}
+.cad-result,.cad-status{grid-column:1/-1}
+}
+@media(max-width:799px){
+.workspace:has(.cad-stage:not([hidden])):has(>.cad-stage),.workspace:has(.cad-stage:not([hidden])) [id]:has(>.cad-stage){display:flex;flex-direction:column;gap:12px}
+.workspace:has(.cad-stage:not([hidden])) .cad-form{display:contents}
+.cad-stage{order:1}.cad-settings{order:2}.cad-status{order:3}.cad-result{order:4}
+}

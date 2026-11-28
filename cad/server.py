@@ -16,7 +16,7 @@ HERE=Path(__file__).resolve().parent
 MAX_INPUT=20_000_000
 SLOTS=BoundedSemaphore(2)
 TOOLS={
-    "step-to-stl":("step","stl"),"step-to-obj":("step","obj"),"step-to-3d-pdf":("step","pdf"),
+    "step-to-preview":("step","json"),"step-to-stl":("step","stl"),"step-to-obj":("step","obj"),"step-to-3d-pdf":("step","pdf"),
     "3mf-to-stl":("3mf","stl"),"iges-to-step":("iges","step"),"prt-to-step":("prt","step"),
     "dxf-to-svg":("dxf","svg"),"dxf-to-pdf":("dxf","pdf"),"plt-to-pdf":("hpgl","pdf"),
     "obj-to-skp":("obj","skp"),

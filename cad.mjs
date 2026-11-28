@@ -173,12 +173,12 @@ function mountCad(root, entry) {
       ${isObj?'<option value="metre">Metres</option>':''}</select></label>`:'';
   root.innerHTML=`${slug==='prt-to-step'?'<p>Native PRT import needs a licensed server reader for the source CAD system. <a href="#prt-export">Export STEP from Creo or NX</a>.</p>':''}<form class="cad-form">
     <label class="cad-drop"><strong>Choose a ${accept.split(',')[0].slice(1).toUpperCase()} file</strong>
-      <span>Drop one file here · ${readable} · up to 20 MB</span><input type="file" accept="${accept}"></label>
+      <span>${isStep?'Drop a file to preview it on our CAD server':'Drop one file here'} · ${readable} · up to 20 MB</span><input type="file" accept="${accept}"></label>
     ${isStep?'<button type="button" class="cad-sample">Use the 64 mm clevis sample</button>':''}
-    <div class="cad-options">${qualityOptions}${unitOptions}</div>
+    <div class="cad-settings"><div class="cad-options">${qualityOptions}${unitOptions}</div>
     <p>${hints[slug]}</p><p>Processed on our CAD server. Temporary files are removed when the request finishes.</p>
-    <button type="submit" disabled>Convert to ${extension.toUpperCase()}</button></form>
-    <p aria-live="polite" role="status" class="cad-status"></p>
+    <button type="submit" disabled>${slug==='step-to-3d-pdf'?'Create 3D PDF':'Convert to '+extension.toUpperCase()}</button></div></form>
+    <section class="cad-stage" hidden aria-label="Model preview"><canvas width="720" height="380" tabindex="0" aria-label="Model preview. Drag or use arrow keys to rotate."></canvas><label hidden>View <select><option value="iso">Isometric</option><option value="front">Front</option><option value="side">Side</option><option value="top">Top</option></select></label><span class="preview-dim"></span></section><p aria-live="polite" role="status" class="cad-status"></p>
     <div class="cad-result" hidden><h2>Conversion result</h2><p class="cad-measure"></p>
     <canvas width="620" height="320" hidden tabindex="0" aria-label="Sampled wireframe. Drag or use the arrow keys to rotate." style="touch-action:none;max-width:100%;height:auto"></canvas>
     <label class="cad-views" hidden>Wireframe view <select><option value="iso">Isometric</option><option value="front">Front</option><option value="side">Side</option><option value="top">Top</option></select></label>
@@ -190,6 +190,15 @@ function mountCad(root, entry) {
   const status=root.querySelector('.cad-status'),result=root.querySelector('.cad-result'),link=result.querySelector('.download');
   const canvas=result.querySelector('canvas'),views=result.querySelector('.cad-views'),art=result.querySelector('.cad-artwork');
   const sample=form.querySelector('.cad-sample'),openPdf=result.querySelector('.cad-open'),drop=form.querySelector('.cad-drop');
+  const stage=root.querySelector('.cad-stage'), previewCanvas=stage.querySelector('canvas');
+  let previewDimensions;
+  function previewMeasure(){
+    const inch=form.elements.units?.value==='inch';
+    stage.querySelector('.preview-dim').textContent=(previewDimensions||[]).map((v,i)=>'XYZ'[i]+' '+Number((v/(inch?25.4:1)).toFixed(2))).join(' · ')+(previewDimensions?(inch?' in':' mm'):'');
+  }
+  function resetPreview(){
+    stage.hidden=true;previewDimensions=null;previewMeasure();stage.querySelector('label').hidden=true;
+  }
   const titleEl=drop.querySelector('strong'), originalTitle=titleEl.textContent;
   let file, url, busy=false,enabled=false,info,fileVersion=0,sampleVersion=0;
   const state=message=>{status.textContent=message;};
@@ -211,12 +220,12 @@ function mountCad(root, entry) {
     art.removeAttribute('src');link.removeAttribute('href');openPdf?.removeAttribute('href');
   }
   function reject(reason){
-    fileVersion++;sampleVersion++;file=null;input.value='';clearResult();
+    resetPreview();fileVersion++;sampleVersion++;file=null;input.value='';clearResult();
     titleEl.textContent=originalTitle;state(reason);refresh();
   }
   async function select(f){
     if(busy||!enabled||!f)return;
-    const version=++fileVersion;sampleVersion++;clearResult();file=null;
+    resetPreview();const version=++fileVersion;sampleVersion++;clearResult();file=null;
     if(!accept.split(',').some(ext=>f.name.toLowerCase().endsWith(ext))){
       reject('Choose one of these file types: '+readable+'.');return;
     }
@@ -240,6 +249,19 @@ function mountCad(root, entry) {
     }catch{if(version===fileVersion)reject('The file could not be read. Select it again.');return;}
     if(version!==fileVersion)return;
     file=f;state('Selected · '+formatBytes(f.size)+extra);refresh();
+    if(isStep){
+      busy=true;refresh();state('Preparing model preview…');
+      try{
+        const response=await fetch('/api/cad/step-to-preview?quality=draft',{method:'POST',body:f});
+        const job=await readJob(response,state);
+        stage.hidden=false;
+        const setView=showWireframe(previewCanvas,job.info.preview);
+        const chooser=stage.querySelector('select');chooser.value='iso';chooser.onchange=()=>setView(chooser.value);
+        stage.querySelector('label').hidden=!setView;previewDimensions=job.info.dimensions;previewMeasure();
+        state('Preview ready · '+formatBytes(f.size)+extra);
+      }catch{resetPreview();state('Preview unavailable. You can still convert this file.');}
+      finally{busy=false;refresh();}
+    }
   }
   input.onchange=()=>{if(input.files.length)select(input.files[0]);};
   drop.ondragover=e=>e.preventDefault();
@@ -259,7 +281,7 @@ function mountCad(root, entry) {
       input.value='';await select(new File([blob],'clevis-bracket.step'));
     }catch{if(version===sampleVersion)reject('The sample could not be opened. Choose a STEP file from your device.');}
   };
-  form.elements.units?.addEventListener('change',()=>{if(isObj&&info){clearResult();state('Unit changed. Convert again to apply it.');}else measure();});
+  form.elements.units?.addEventListener('change',()=>{previewMeasure();if(isObj&&info){clearResult();state('Unit changed. Convert again to apply it.');}else measure();});
   form.elements.quality?.addEventListener('change',()=>{if(info){clearResult();state('Quality changed. Convert again to build this mesh.');}});
   refresh();
   fetch('/api/cad/status',{cache:'no-store'}).then(r=>r.json()).then(s=>{
@@ -273,11 +295,11 @@ function mountCad(root, entry) {
       const q=new URLSearchParams({quality:form.elements.quality?.value||'standard',units:form.elements.units?.value||'mm'});
       const r=await fetch('/api/cad/'+slug+'?'+q,{method:'POST',body:file,headers:{'Content-Type':'application/octet-stream'},cache:'no-store'});
       const job=await readJob(r,state);info=job.info;measure();
-      const view=showWireframe(canvas,info.preview);
+      const view=stage.hidden&&showWireframe(canvas,info.preview);
       if(view){
         views.hidden=false;const chooser=views.querySelector('select');chooser.value='iso';chooser.onchange=()=>view(chooser.value);
       }
-      result.querySelector('.cad-caption').textContent=info.preview?'Sampled wireframe · drag to rotate or choose a view. The download uses the full mesh.':'';
+      result.querySelector('.cad-caption').textContent=stage.hidden&&info.preview?'Sampled wireframe · drag to rotate or choose a view. The download uses the full mesh.':'';
       const mime={pdf:'application/pdf',svg:'image/svg+xml',stl:'model/stl',obj:'text/plain'}[extension]||'application/octet-stream';
       url=URL.createObjectURL(job.blob.slice(0,job.blob.size,mime));link.href=url;
       link.download=file.name.replace(/\.[^.]+$/,'')+'.'+extension;

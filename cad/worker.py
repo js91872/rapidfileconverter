@@ -114,6 +114,8 @@ def solid(slug, src, out, quality, units):
     info["triangles"]=len(faces)
     step=max(1,math.ceil(len(faces)/900))
     info["preview"]=[[points[i] for i in face] for face in faces[::step]]
+    if slug=="step-to-preview":
+        out.write_text("{}");return info
     if slug=="step-to-stl":
         write_stl(out,((points[a],points[b],points[c]) for a,b,c in faces));return info
     obj=out if slug=="step-to-obj" else Path("mesh.obj")
