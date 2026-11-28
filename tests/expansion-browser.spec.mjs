@@ -57,7 +57,9 @@ async function convertFixture(page,slug,name,buffer){
  await page.goto('http://127.0.0.1:8765/'+slug+'/');
  await page.locator('#workspace input[type=file]').setInputFiles({name,mimeType:'application/octet-stream',buffer});
  await page.getByRole('button',{name:'Convert',exact:true}).click();
- await expect(page.locator('[data-save]')).toBeEnabled({timeout:60000});
+ await expect(page.locator('[data-run]')).toBeEnabled({timeout:60000});
+ const status=await page.locator('#workspace [role=status]').innerText();
+ expect(await page.locator('[data-save]').isEnabled(),slug+': '+status).toBeTruthy();
  const [download]=await Promise.all([page.waitForEvent('download'),page.locator('[data-save]').click()]);
  return (await import('node:fs/promises')).readFile(await download.path());
 }
