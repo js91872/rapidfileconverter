@@ -1,3 +1,4 @@
+import knowledge from './knowledge-files.mjs';
 import {parse, stringify} from 'yaml';
 import {encode, decode} from '@toon-format/toon';
 import mammoth from 'mammoth/mammoth.browser.js';
@@ -19,7 +20,7 @@ const rows=[
  ['toon-to-json','TOON to JSON','Decode Token-Oriented Object Notation into readable JSON.','toon','json','items[2]{name,qty}:\n  bolt,4\n  nut,8','Decode TOON before passing data to a JSON-only API. Invalid input is rejected by the decoder. Formatting is normalized to two-space JSON indentation.'],
  ['docx-to-markdown','DOCX to Markdown','Extract editable Markdown from a Word document on your device.','docx','md','','Headings, paragraphs, links and lists are extracted from document structure. Tables, images, complex layouts, comments and tracked changes may not be preserved. This is not a visual replica of the original Word document.']
 ];
-export default rows.map(([slug,title,description,from,to,example,note])=>({
+export default [...rows.map(([slug,title,description,from,to,example,note])=>({
  slug,title,description,guide:'<h2>What the conversion preserves</h2><p>'+note+'</p><h2>How to convert</h2><p>Choose a local file'+(from==='docx'?'': ' or paste your source text')+', select Convert, review the output and download it. The converter processes the input in your browser without sending the file to a server.</p>',
  mount(root){
  root.innerHTML='<p><strong>0 KB file data uploaded</strong> · Processing on this device</p><label>Choose '+from.toUpperCase()+' file <input type="file" accept=".'+from+'"></label>'+(from==='docx'?'':'<label>Source text<textarea rows="10" style="width:100%"></textarea></label><button type="button" data-example>Try sample</button>')+'<button type="button" data-convert>Convert</button><p role="status" aria-live="polite"></p><label>Output<textarea data-output rows="12" readonly style="width:100%"></textarea></label><button type="button" data-download disabled>Download .'+to+'</button>';
@@ -35,4 +36,4 @@ export default rows.map(([slug,title,description,from,to,example,note])=>({
  }catch(e){status.textContent=e.message||'Conversion failed.';}finally{convert.disabled=false;}};
  download.onclick=()=>{const url=URL.createObjectURL(new Blob([output.value],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name+'.'+to;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
  }
-}));
+})), ...knowledge];
