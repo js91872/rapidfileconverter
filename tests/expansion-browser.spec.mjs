@@ -112,3 +112,22 @@ test('Capture actual website desktop and mobile screenshots',async({page})=>{
  await page.screenshot({path:'test-results/screenshots/'+name+'-'+device+'.png',fullPage:true,animations:'disabled'});
  }}
 });
+
+test('Parquet round trip preserves inventory records',async({page})=>{
+ test.setTimeout(120000);
+ const parquet=await convertFixture(page,'csv-to-parquet','inventory.csv',Buffer.from('name,qty\nbolt,4\nnut,8\n'));
+ const csv=await convertFixture(page,'parquet-to-csv','inventory.parquet',parquet);
+ expect(csv.toString().trim().split(/\r?\n/)).toEqual(['name,qty','bolt,4','nut,8']);
+ const json=await convertFixture(page,'parquet-to-json','inventory.parquet',parquet);
+ expect(JSON.parse(json.toString())).toEqual([{name:'bolt',qty:4},{name:'nut',qty:8}]);
+});
+test('AVIF to WebP preserves dimensions',async({page})=>{
+ test.setTimeout(90000);
+ const {execFileSync}=await import('node:child_process');
+ const avif=execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-f','lavfi','-i','color=c=red:s=32x24','-frames:v','1','-c:v','libaom-av1','-f','avif','-y','/tmp/rfc-fixture.avif']);
+ const {readFile}=await import('node:fs/promises');
+ const out=await convertFixture(page,'avif-to-webp','red.avif',await readFile('/tmp/rfc-fixture.avif'));
+ expect(out.toString('ascii',0,4)).toBe('RIFF');expect(out.toString('ascii',8,12)).toBe('WEBP');
+ const dimensions=await page.evaluate(async()=>{const img=document.querySelector('#workspace img');await img.decode();return [img.naturalWidth,img.naturalHeight];});
+ expect(dimensions).toEqual([32,24]);
+});
