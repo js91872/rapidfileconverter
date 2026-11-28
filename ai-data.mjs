@@ -1,6 +1,6 @@
 import {parse, stringify} from 'yaml';
 import {encode, decode} from '@toon-format/toon';
-import mammoth from 'mammoth/mammoth.browser';
+import mammoth from 'mammoth/mammoth.browser.js';
 import TurndownService from 'turndown';
 
 const sample='{"items":[{"name":"bolt","qty":4},{"name":"nut","qty":8}]}';
