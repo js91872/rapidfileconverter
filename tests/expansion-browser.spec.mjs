@@ -54,10 +54,11 @@ test('Malformed JSON does not enable download',async({page})=>{
 });
 
 async function convertFixture(page,slug,name,buffer){
+ page.on('console',msg=>{if(msg.text().startsWith('[audio engine]'))console.log(slug,msg.text());});
  await page.goto('http://127.0.0.1:8765/'+slug+'/');
  await page.locator('#workspace input[type=file]').setInputFiles({name,mimeType:'application/octet-stream',buffer});
  await page.getByRole('button',{name:'Convert',exact:true}).click();
- await expect(page.locator('[data-run]')).toBeEnabled({timeout:60000});
+ try{await expect(page.locator('[data-run]')).toBeEnabled({timeout:60000});}catch(e){throw Error(slug+': '+await page.locator('#workspace [role=status]').innerText()+'; '+e.message);}
  const status=await page.locator('#workspace [role=status]').innerText();
  expect(await page.locator('[data-save]').isEnabled(),slug+': '+status).toBeTruthy();
  const [download]=await Promise.all([page.waitForEvent('download'),page.locator('[data-save]').click()]);
