@@ -24,3 +24,31 @@ test('JSON to YAML conversion without network writes',async({page})=>{
  await expect(page.locator('[data-download]')).toBeEnabled();
  expect(writes).toEqual([]);
 });
+
+test('SVG calibration square exports 10 mm DXF lines',async({page})=>{
+ await page.goto('http://127.0.0.1:8765/svg-to-dxf/');
+ await page.locator('#workspace input[type=file]').setInputFiles({name:'square.svg',mimeType:'image/svg+xml',buffer:Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><path d="M0 0 L10 0 L10 10 L0 10 Z"/></svg>')});
+ await page.locator('[data-mm]').fill('1');
+ await page.getByRole('button',{name:'Convert',exact:true}).click();
+ await expect(page.locator('[role=status]')).toContainText('4 line segments');
+ const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download DXF'}).click()]);
+ const {readFile}=await import('node:fs/promises');const dxf=await readFile(await download.path(),'utf8');
+ expect(dxf).toContain('$INSUNITS');expect(dxf).toContain('11\r\n10\r\n');expect(dxf).toContain('21\r\n-10\r\n');
+});
+test('CSV to Parquet produces valid file signature',async({page})=>{
+ test.setTimeout(90000);
+ await page.goto('http://127.0.0.1:8765/csv-to-parquet/');
+ await page.locator('#workspace input[type=file]').setInputFiles({name:'inventory.csv',mimeType:'text/csv',buffer:Buffer.from('name,qty\nbolt,4\nnut,8\n')});
+ await page.getByRole('button',{name:'Convert',exact:true}).click();
+ await expect(page.locator('[data-save]')).toBeEnabled({timeout:60000});
+ const [download]=await Promise.all([page.waitForEvent('download'),page.locator('[data-save]').click()]);
+ const {readFile}=await import('node:fs/promises');const bytes=await readFile(await download.path());
+ expect(bytes.subarray(0,4).toString()).toBe('PAR1');expect(bytes.subarray(-4).toString()).toBe('PAR1');
+});
+test('Malformed JSON does not enable download',async({page})=>{
+ await page.goto('http://127.0.0.1:8765/json-to-yaml/');
+ await page.locator('#workspace textarea').first().fill('{bad');
+ await page.getByRole('button',{name:'Convert',exact:true}).click();
+ await expect(page.locator('[data-download]')).toBeDisabled();
+ await expect(page.locator('#workspace [role=status]')).not.toBeEmpty();
+});
