@@ -23,6 +23,7 @@
     "@jsquash/avif": "^2.1.0",
     "heic2any": "0.0.4",
     "@ffmpeg/ffmpeg": "0.12.15",
-    "@ffmpeg/core": "0.12.10"
+    "@ffmpeg/core": "0.12.10",
+    "three": "0.169.0"
   }
 }
