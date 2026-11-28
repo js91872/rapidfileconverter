@@ -8,7 +8,7 @@ function clevisDrawing() {
   const pos = p => project(p).map(v => v.toFixed(2)).join(',');
   const path = pts => 'M' + pts.map(pos).join('L') + 'Z';
   const face = (pts, fill) => '<path d="'+path(pts)+'" fill="'+fill+'"/>';
-  const top = '#f8d4cf', side = '#e9a59d', front = '#f1bcb5', line = '#9c332b';
+  const top = '#ffcfcd', side = '#ef827d', front = '#f7a29e', line = '#c32621';
   const base = [[0,0],[64,0],[64,40],[0,40]];
   const atZ = z => base.map(([x,y])=>[x,y,z]);
   const circle = (cx,cy,cz,r,plane) => Array.from({length:64},(_,i)=>{
