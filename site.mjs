@@ -5,6 +5,7 @@ import corel from './corel.mjs';
 import color from './color.mjs';
 import other from './other.mjs';
 import aiData from './ai-data.mjs';
+import audio from './audio.mjs';
 import {info} from './trust-pages.mjs';
 import {fileGuides} from './files-guides.mjs';
 import {hubGuides} from './hub-guides.mjs';
@@ -19,7 +20,8 @@ const hubs = [
   { slug:'coreldraw', module:'corel', title:'CorelDRAW', description:'Preview artwork and export it for print, editing or the web.', tools:corel },
   { slug:'color', module:'color', title:'Image & color', description:'Pick a pixel, translate color values or prepare an image for print.', tools:color },
   { slug:'files', module:'other', title:'Other files', description:'Work with calendar events, email, subtitles, transactions and tracks.', tools:other },
-  { slug:'ai-data', module:'ai-data', title:'AI & data', description:'Prepare structured data and Word documents for local knowledge workflows.', tools:aiData }
+  { slug:'ai-data', module:'ai-data', title:'AI & data', description:'Prepare structured data and Word documents for local knowledge workflows.', tools:aiData },
+  { slug:'audio', module:'audio', title:'Audio & media', description:'Convert Apple recordings and prepare efficient audio files for playback.', tools:audio }
 ];
 const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const json = o => JSON.stringify(o).replace(/</g,'\\u003c');
@@ -38,7 +40,7 @@ function faqHTML(faqs){return '<section class="faq"><h2>Questions before you con
 await fs.mkdir('dist',{recursive:true});
 await page('/','Rapid File Converter | CAD, CorelDRAW, image and file tools','Choose a converter for CAD models, CorelDRAW artwork, color values, calendar files and more.',home(hubs));
 for(const h of hubs){
- await page('/hubs/'+h.slug+'/',h.title+' tools | Rapid File Converter',h.description,`<section class="directory"><p class="crumbs"><a href="/">Home</a> / Tools</p><h1>${h.title} tools</h1><p class="lede">${esc(h.description)}</p>${cards(h.tools)}<article class="guide">${hubGuides[h.slug]||'<h2>Prepare data for your next workflow</h2><p>Convert configuration formats or extract Markdown from Word documents. Review the output before importing it into an application or sending it to an AI service.</p>'}</article></section>`);
+ await page('/hubs/'+h.slug+'/',h.title+' tools | Rapid File Converter',h.description,`<section class="directory"><p class="crumbs"><a href="/">Home</a> / Tools</p><h1>${h.title} tools</h1><p class="lede">${esc(h.description)}</p>${cards(h.tools)}<article class="guide">${hubGuides[h.slug]||(h.slug==='audio'?'<h2>Choose an audio format</h2><p>Use WAV for uncompressed PCM, MP3 for broad playback support, or Opus for efficient speech and music delivery. Keep the original recording before re-encoding.</p>':'<h2>Prepare data for your next workflow</h2><p>Convert configuration formats or extract Markdown from Word documents. Review the output before importing it into an application or sending it to an AI service.</p>')}</article></section>`);
  for(const t of h.tools){
   const isStep=t.slug==='step-to-3d-pdf';
   const faqs=isStep?stepFaqs:[];
