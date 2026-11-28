@@ -25,3 +25,15 @@ test('image dimensions can be read without raster decoding',()=>{
  assert.deepEqual(rasterSize(webp.buffer.slice(webp.byteOffset,webp.byteOffset+webp.byteLength)),[17,13]);
  assert.throws(()=>rasterSize(new Uint8Array([255,216,255,192,255,255,0]).buffer));
 });
+
+test('every numeric tool has a matching reverse direction and parseable worked example',async()=>{
+ const {default:tools}=await import('../color.mjs');
+ const numeric=tools.filter(t=>/^(hex|rgb|rgba|hsl|cmyk)-to-(hex|rgb|rgba|hsl|cmyk)$/.test(t.slug));
+ assert.equal(numeric.length,12);
+ for(const tool of numeric){
+  const [from,to]=tool.slug.split('-to-');
+  assert.ok(tools.some(t=>t.slug===to+'-to-'+from));
+  const codes=Array.from(tool.guide.matchAll(/<code>([^<]*)<\/code>/g),m=>m[1]);
+  assert.equal(formatColor(parseColor(codes[0],from),to),codes[1]);
+ }
+});

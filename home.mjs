@@ -57,10 +57,10 @@ export function home(hubs) {
     const [title,desc] = hubNotes[h.slug] || [h.title,h.description];
     return '<article id="hub-'+escape(h.slug)+'" class="hub-card"><header><h3><a href="/hubs/'+escape(h.slug)+'/">'+escape(title)+'</a></h3><span class="count">'+h.tools.length+' tools</span></header><p>'+escape(desc)+'</p><ul>'+h.tools.slice(0,4).map(t=>'<li><a href="/'+escape(t.slug)+'/">'+escape(t.title)+'</a></li>').join('')+'</ul><a class="hub-more" href="/hubs/'+escape(h.slug)+'/">View all '+h.tools.length+' tools <span aria-hidden="true">→</span></a></article>';
   }).join('');
-  return '<div class="home-lead"><div class="home-intro"><h1>File converters<span class="title-dot">.</span></h1><p>Convert a CAD part, prepare artwork for print, or find the right color value.</p><form id="converter-search" role="search"><label for="tool-query">Find a converter</label><div class="query-row"><input id="tool-query" type="search" placeholder="Try STEP to STL or RGB to HEX" autocomplete="off"><button type="submit">Search</button></div></form>'+
+  const results = '<section id="tool-search-results" aria-labelledby="result-title" hidden><div class="section-title"><h2 id="result-title" tabindex="-1">Matching tools</h2><button type="button" id="clear-query">Clear search</button></div><p id="result-count" role="status" aria-atomic="true"></p><ul class="search-list">'+entries.map(t=>'<li hidden data-slug="'+escape(t.slug)+'" data-hub="'+escape(t.hub)+'"><a href="/'+escape(t.slug)+'/"><strong>'+escape(t.title)+'</strong><span>'+escape(t.hub)+'</span></a></li>').join('')+'</ul></section>';
+  return '<div class="home-lead"><div class="home-intro"><h1>File converters<span class="title-dot">.</span></h1><p>Convert a CAD part, prepare artwork for print, or find the right color value.</p><form id="converter-search" role="search"><label for="tool-query">Find a converter</label><div class="query-row"><input id="tool-query" name="q" type="search" placeholder="Try STEP to STL or RGB to HEX" aria-controls="tool-search-results" enterkeyhint="search" autocomplete="off" spellcheck="false"><button type="submit">Search</button></div></form>'+results+
     (links.length?'<div class="popular"><span>Try</span>'+links.map(t=>'<a href="/'+escape(t.slug)+'/">'+escape(t.title.replace(/ converter$/i,''))+'</a>').join('')+'</div>':'')+
     '</div><figure class="part-figure">'+clevisDrawing()+'<figcaption><span>Clevis bracket</span><span>ISOMETRIC · mm</span></figcaption></figure></div>'+
-    '<section id="tool-search-results" aria-labelledby="result-title" hidden><div class="section-title"><h2 id="result-title">Search results</h2><button type="button" id="clear-query">Clear search</button></div><p id="result-count" role="status"></p><ul class="search-list">'+entries.map(t=>'<li hidden><a href="/'+escape(t.slug)+'/">'+escape(t.title)+'</a><span>'+escape(t.hub)+'</span></li>').join('')+'</ul></section>'+
     '<section class="home-directory" id="tool-index"><div class="section-title"><h2>Browse by file type</h2><span>'+entries.length+' converters &amp; tools</span></div><div class="hub-grid">'+cards+'</div></section>'+
     '<script>('+initSearch.toString()+')();</script>';
 }
@@ -78,23 +78,64 @@ function initSearch() {
     .replace(/\bicalendar\b/g, 'ics')
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
+  const count = document.getElementById('result-count');
+  const list = results.querySelector('ul');
+  const cleanWords = text => normalize(text).split(' ').filter(word => word && !['convert','converter','file','files','a','an','to','into','online'].includes(word));
+  const indexed = items.map(item => ({
+    item,
+    name:cleanWords(item.dataset.slug).join(' '),
+    terms:cleanWords(item.dataset.slug+' '+item.dataset.hub)
+  }));
   function filter() {
-    const query=normalize(input.value);
-    results.hidden=!query;
-    const terms=query.split(' ').filter(Boolean);
-    let count=0;
-    for(const item of items) {
-      const label=normalize(item.textContent);
-      item.hidden=!query || !terms.every(t=>label.includes(t));
-      if(!item.hidden) count++;
+    const query = normalize(input.value);
+    const words = cleanWords(query);
+    results.hidden = !query;
+    const matches = [];
+    for (const entry of indexed) {
+      const match = query && words.every(word => entry.terms.some(term => term.startsWith(word)));
+      entry.item.hidden = !match;
+      if (match) {
+        const phrase = words.join(' ');
+        const score = entry.name === phrase ? 0 : entry.name.startsWith(phrase+' ') ? 1 : entry.name.includes(phrase) ? 2 : 3;
+        matches.push({...entry,score});
+      }
     }
-    document.getElementById('result-count').textContent=count?(count+' matching '+(count===1?'tool':'tools')):'No matching tools. Try a file extension such as DXF or CDR.';
+    matches.sort((a,b) => a.score-b.score);
+    for (const entry of matches) list.append(entry.item);
+    count.textContent = !query ? '' : matches.length
+      ? matches.length+' matching '+(matches.length===1?'tool':'tools')
+      : 'No matching tools. Try a file extension such as DXF or CDR.';
+    return matches;
+  }
+  function clear() {
+    input.value='';
+    filter();
+    input.focus();
   }
   input.addEventListener('input',filter);
+  input.addEventListener('keydown',event=>{
+    if(event.key==='ArrowDown') {
+      const [first]=filter();
+      if(first) {event.preventDefault();first.item.querySelector('a').focus();}
+    }
+  });
   form.addEventListener('submit',event=>{
-    event.preventDefault();filter();
-    if(input.value.trim()) results.scrollIntoView({block:'start'});
+    event.preventDefault();
+    const [first]=filter();
+    if(first) first.item.querySelector('a').focus();
+    else if(input.value.trim()) document.getElementById('result-title').focus();
     else input.focus();
   });
-  document.getElementById('clear-query').addEventListener('click',()=>{input.value='';filter();input.focus();});
+  results.addEventListener('keydown',event=>{
+    if(event.key==='Escape') {event.preventDefault();clear();return;}
+    const links=Array.from(results.querySelectorAll('li:not([hidden]) a'));
+    const index=links.indexOf(event.target);
+    if(index<0 || !['ArrowUp','ArrowDown'].includes(event.key)) return;
+    event.preventDefault();
+    if(index===0 && event.key==='ArrowUp') input.focus();
+    else links[Math.min(links.length-1,index+(event.key==='ArrowDown'?1:-1))].focus();
+  });
+  document.getElementById('clear-query').addEventListener('click',clear);
+  const initial = new URLSearchParams(window.location.search).get('q');
+  if(initial) {input.value=initial;filter();}
 }
