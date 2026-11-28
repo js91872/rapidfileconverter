@@ -1,3 +1,4 @@
+import meshTools from './mesh-tools.mjs';
 const definitions = [
   ['step-to-stl','STEP to STL','.step,.stp','stl','Turn a solid model into a triangle mesh for your slicer. Check the dimensions before printing.'],
   ['step-to-obj','STEP to OBJ','.step,.stp','obj','Export the visible shape of a STEP or STP part as an OBJ mesh.'],
@@ -311,9 +312,9 @@ function mountCad(root, entry) {
   };
 }
 
-export default definitions.map(entry=>{
+export default [...definitions.map(entry=>{
   const [a,first,b,second]=guides[entry[0]];
   return {slug:entry[0],title:entry[1],description:entry[4],
     guide:`<h2>${a}</h2><p>${first}</p><h3>${b}</h3><p>${second}</p>`+(entry[0]==='prt-to-step'?prtExport:''),
     mount:root=>mountCad(root,entry)};
-});
+}), ...meshTools];
