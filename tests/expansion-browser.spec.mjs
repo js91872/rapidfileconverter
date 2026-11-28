@@ -85,3 +85,30 @@ test('EPUB chapter extraction follows spine order',async({page})=>{
  const zip=zipSync(Object.fromEntries(Object.entries(entries).map(([k,v])=>[k,strToU8(v)])));
  const out=await convertFixture(page,'epub-to-markdown','book.epub',Buffer.from(zip));expect(out.toString()).toMatch(/First chapter[\s\S]*Second chapter/);
 });
+
+test('PDF text extraction from known sample',async({page})=>{
+ test.setTimeout(90000);
+ const {readFile}=await import('node:fs/promises');
+ const bytes=await readFile('public/samples/clevis-bracket.pdf');
+ const out=await convertFixture(page,'pdf-to-markdown','clevis.pdf',bytes);
+ expect(out.toString()).toContain('## Page 1');
+ expect(out.toString().replace(/## Page \d+/g,'').trim().length).toBeGreaterThan(5);
+});
+test('DOCX preserves paragraph order',async({page})=>{
+ const {zipSync,strToU8}=await import('fflate');
+ const entries={'[Content_Types].xml':'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>','_rels/.rels':'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>','word/document.xml':'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Calibration document</w:t></w:r></w:p><w:p><w:r><w:t>Reference length is 10 mm.</w:t></w:r></w:p></w:body></w:document>'};
+ const zip=zipSync(Object.fromEntries(Object.entries(entries).map(([k,v])=>[k,strToU8(v)])));
+ await page.goto('http://127.0.0.1:8765/docx-to-markdown/');
+ await page.locator('#workspace input[type=file]').setInputFiles({name:'calibration.docx',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',buffer:Buffer.from(zip)});
+ await page.getByRole('button',{name:'Convert',exact:true}).click();
+ await expect(page.locator('[data-output]')).toHaveValue(/Calibration document[\s\S]*Reference length is 10 mm/);
+});
+test('Capture actual website desktop and mobile screenshots',async({page})=>{
+ const {mkdir}=await import('node:fs/promises');await mkdir('test-results/screenshots',{recursive:true});
+ for(const [slug,name] of [['','homepage'],['json-to-yaml/','json-yaml'],['glb-to-stl/','glb-stl'],['wav-to-opus/','audio'],['jxl-to-png/','image']]){
+ for(const [width,height,device] of [[1440,1000,'desktop'],[390,844,'mobile']]){
+ await page.setViewportSize({width,height});await page.goto('http://127.0.0.1:8765/'+slug);
+ if(slug)await expect(page.locator('#workspace input[type=file]')).toBeVisible();
+ await page.screenshot({path:'test-results/screenshots/'+name+'-'+device+'.png',fullPage:true,animations:'disabled'});
+ }}
+});
