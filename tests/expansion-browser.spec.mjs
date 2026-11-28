@@ -52,3 +52,36 @@ test('Malformed JSON does not enable download',async({page})=>{
  await expect(page.locator('[data-download]')).toBeDisabled();
  await expect(page.locator('#workspace [role=status]')).not.toBeEmpty();
 });
+
+async function convertFixture(page,slug,name,buffer){
+ await page.goto('http://127.0.0.1:8765/'+slug+'/');
+ await page.locator('#workspace input[type=file]').setInputFiles({name,mimeType:'application/octet-stream',buffer});
+ await page.getByRole('button',{name:'Convert',exact:true}).click();
+ await expect(page.locator('[data-save]')).toBeEnabled({timeout:60000});
+ const [download]=await Promise.all([page.waitForEvent('download'),page.locator('[data-save]').click()]);
+ return (await import('node:fs/promises')).readFile(await download.path());
+}
+test('WAV to Opus produces Ogg Opus audio',async({page})=>{
+ test.setTimeout(90000);
+ const n=8000,b=Buffer.alloc(44+n*2);
+ b.write('RIFF');b.writeUInt32LE(b.length-8,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(8000,24);b.writeUInt32LE(16000,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(n*2,40);
+ for(let i=0;i<n;i++)b.writeInt16LE(Math.round(5000*Math.sin(i*2*Math.PI*440/8000)),44+i*2);
+ const out=await convertFixture(page,'wav-to-opus','tone.wav',b);
+ expect(out.subarray(0,4).toString()).toBe('OggS');expect(out.includes(Buffer.from('OpusHead'))).toBeTruthy();
+});
+test('GLB triangle exports scaled binary STL',async({page})=>{
+ test.setTimeout(90000);
+ const bin=Buffer.alloc(36);[0,0,0,0.01,0,0,0,0.01,0].forEach((v,i)=>bin.writeFloatLE(v,i*4));
+ const model={asset:{version:'2.0'},scene:0,scenes:[{nodes:[0]}],nodes:[{mesh:0}],meshes:[{primitives:[{attributes:{POSITION:0}}]}],buffers:[{byteLength:36}],bufferViews:[{buffer:0,byteOffset:0,byteLength:36}],accessors:[{bufferView:0,componentType:5126,count:3,type:'VEC3',min:[0,0,0],max:[0.01,0.01,0]}]};
+ let json=Buffer.from(JSON.stringify(model));json=Buffer.concat([json,Buffer.alloc((4-json.length%4)%4,32)]);
+ const head=Buffer.alloc(20);head.writeUInt32LE(0x46546c67,0);head.writeUInt32LE(2,4);head.writeUInt32LE(28+json.length+bin.length,8);head.writeUInt32LE(json.length,12);head.writeUInt32LE(0x4e4f534a,16);
+ const chunk=Buffer.alloc(8);chunk.writeUInt32LE(bin.length);chunk.writeUInt32LE(0x004e4942,4);
+ const out=await convertFixture(page,'glb-to-stl','triangle.glb',Buffer.concat([head,json,chunk,bin]));
+ expect(out.length).toBe(134);expect(out.readUInt32LE(80)).toBe(1);expect(out.readFloatLE(108)).toBeCloseTo(10,4);
+});
+test('EPUB chapter extraction follows spine order',async({page})=>{
+ const {zipSync,strToU8}=await import('fflate');
+ const entries={'META-INF/container.xml':'<container xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="book.opf"/></rootfiles></container>','book.opf':'<package xmlns="http://www.idpf.org/2007/opf"><manifest><item id="a" href="a.xhtml"/><item id="b" href="b.xhtml"/></manifest><spine><itemref idref="b"/><itemref idref="a"/></spine></package>','a.xhtml':'<html xmlns="http://www.w3.org/1999/xhtml"><body><h1>Second chapter</h1></body></html>','b.xhtml':'<html xmlns="http://www.w3.org/1999/xhtml"><body><h1>First chapter</h1></body></html>'};
+ const zip=zipSync(Object.fromEntries(Object.entries(entries).map(([k,v])=>[k,strToU8(v)])));
+ const out=await convertFixture(page,'epub-to-markdown','book.epub',Buffer.from(zip));expect(out.toString()).toMatch(/First chapter[\s\S]*Second chapter/);
+});
