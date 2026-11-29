@@ -11,6 +11,7 @@ import {expansionGuides} from './expansion-guides.mjs';
 import {fileGuides} from './files-guides.mjs';
 import {hubGuides} from './hub-guides.mjs';
 import {relatedTools} from './related.mjs';
+import {guides} from './editorial-guides.mjs';
 import {launchContent} from './launch-content.mjs';
 import { home } from './home.mjs';
 import {guide as stepGuide, faqs as stepFaqs} from './step-guide.mjs';
@@ -33,7 +34,7 @@ const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const json = o => JSON.stringify(o).replace(/</g,'\\u003c');
 const routes = new Set();
 const headNav = hubs.map(h=>`<a href="/hubs/${h.slug}/">${h.title}</a>`).join('');
-const footer = `<footer class="sitefoot"><div class="wrap"><a class="brand" href="/">Rapid<span>File</span>Converter</a><nav aria-label="Site information"><a href="/about/">About</a> <a href="/contact/">Contact</a> <a href="/privacy/">Privacy</a> <a href="/terms/">Terms</a></nav></div></footer>`;
+const footer = `<footer class="sitefoot"><div class="wrap"><a class="brand" href="/">Rapid<span>File</span>Converter</a><nav aria-label="Site information"><a href="/guides/">Guides</a> <a href="/about/">About</a> <a href="/contact/">Contact</a> <a href="/privacy/">Privacy</a> <a href="/terms/">Terms</a></nav></div></footer>`;
 async function page(route,title,desc,body,{schema=[],script=''}={}) {
  if(routes.has(route)) throw Error('Duplicate route '+route);
  routes.add(route);
@@ -58,10 +59,13 @@ for(const h of hubs){
   const schema=[{'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[['Home','/'],[h.title,'/hubs/'+h.slug+'/'],[t.title,route]].map(([name,p],i)=>({'@type':'ListItem',position:i+1,name,item:base+p}))}];
   if(faqs.length)schema.push({'@context':'https://schema.org','@type':'FAQPage',mainEntity:faqs.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))});
   const related=relatedTools(t,h.tools);
-  const body=`${crumbs(h)}<header class="tool-heading"><h1>${esc(title)}</h1><p class="lede">${esc(t.description)}</p></header><section class="workspace" id="workspace" aria-label="Conversion workspace"><p>Opening converter…</p></section><noscript>Enable JavaScript to use this converter.</noscript>${['step-to-stl','step-to-obj','step-to-3d-pdf'].includes(t.slug)?'<aside class="sample-part"><strong>Try the clevis bracket</strong><p>This sample is 64 × 40 × 49 mm with a 12 mm pin bore. Compare those dimensions after conversion.</p><a download href="/samples/clevis-bracket.step">Download sample STEP (30 KB)</a>'+(isStep?' &nbsp; <a download href="/samples/clevis-bracket.pdf">Download its interactive 3D PDF</a>':'')+'</aside>':''}<article class="guide">${isStep?stepGuide:t.guide||''}${fileGuides[t.slug]||''}${expansionGuides[t.slug]||''}${practicalHTML}${faqs.length?faqHTML(faqs):''}</article>${related.length?'<nav aria-label="Related tools" class="related"><h2>Related tools</h2>'+related.map(x=>'<a href="/'+x.slug+'/">'+esc(x.title)+'</a>').join(' ')+'</nav>':''}<p class="hub-back"><a href="/hubs/${h.slug}/">All ${h.title} tools →</a></p>`;
+  const reading=guides.filter(g=>g.tool===t.slug).map(g=>`<p><a href="/guides/${g.slug}/">${esc(g.title)}</a></p>`).join('');
+  const body=`${crumbs(h)}<header class="tool-heading"><h1>${esc(title)}</h1><p class="lede">${esc(t.description)}</p></header><section class="workspace" id="workspace" aria-label="Conversion workspace"><p>Opening converter…</p></section><noscript>Enable JavaScript to use this converter.</noscript>${['step-to-stl','step-to-obj','step-to-3d-pdf'].includes(t.slug)?'<aside class="sample-part"><strong>Try the clevis bracket</strong><p>This sample is 64 × 40 × 49 mm with a 12 mm pin bore. Compare those dimensions after conversion.</p><a download href="/samples/clevis-bracket.step">Download sample STEP (30 KB)</a>'+(isStep?' &nbsp; <a download href="/samples/clevis-bracket.pdf">Download its interactive 3D PDF</a>':'')+'</aside>':''}<article class="guide">${isStep?stepGuide:t.guide||''}${fileGuides[t.slug]||''}${expansionGuides[t.slug]||''}${practicalHTML}${reading}${faqs.length?faqHTML(faqs):''}</article>${related.length?'<nav aria-label="Related tools" class="related"><h2>Related tools</h2>'+related.map(x=>'<a href="/'+x.slug+'/">'+esc(x.title)+'</a>').join(' ')+'</nav>':''}<p class="hub-back"><a href="/hubs/${h.slug}/">All ${h.title} tools →</a></p>`;
   await page(route,title+' | Rapid File Converter',t.description,body,{schema,script:`<script type="module">import('/${h.module}.mjs').then(tools=>{const tool=tools.default.find(t=>t.slug===${json(t.slug)});return tool.mount(document.getElementById('workspace'));}).catch(()=>document.getElementById('workspace').textContent='This converter could not open. Reload the page and try again.');</script>`});
  }
 }
+await page('/guides/','File conversion guides | Rapid File Converter','Practical guidance on choosing file formats and checking conversion results.', '<article class="guide"><h1>File conversion guides</h1><p>Choose a format for your next task and learn how to check the output.</p><ul>'+guides.map(g=>'<li><a href="/guides/'+g.slug+'/">'+esc(g.title)+'</a></li>').join('')+'</ul></article>');
+for(const g of guides) await page('/guides/'+g.slug+'/',g.title+' | Rapid File Converter',g.intro,`<article class="guide"><p class="crumbs"><a href="/guides/">Guides</a></p><h1>${esc(g.title)}</h1><p class="lede">${esc(g.intro)}</p><h2>Practical example</h2><p>${esc(g.example)}</p><h2>What conversion cannot guarantee</h2><p>${esc(g.limit)}</p><p><a href="/${g.tool}/">Open the relevant converter</a></p></article>`);
 for(const [slug,[title,desc,body]] of Object.entries(info)) await page('/'+slug+'/',title+' | Rapid File Converter',desc,`<article class="guide trust"><h1>${title}</h1><p class="lede">${desc}</p>${body}</article>`);
 await fs.writeFile('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+[...routes].map(r=>'<url><loc>'+base+r+'</loc></url>').join('')+'</urlset>');
 await fs.writeFile('dist/robots.txt','User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: '+base+'/sitemap.xml\n');
