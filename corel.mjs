@@ -103,7 +103,7 @@ function mount(root, tool) {
         ${paged ? '<label>Drawing page<input type="number" value="1" min="1" max="5000" name="page" required></label>' : ""}
         ${raster ? '<label>Longest edge (pixels)<select name="pixels"><option>800</option><option selected>1600</option><option>2400</option><option>4096</option></select></label>' : ""}
       </div>
-      <p>Server processing · Up to 20 MiB. Temporary files are removed after each completed request.</p>
+      <p>Server processing · Up to 20 MiB. CDR packages must also unpack to no more than 192 MiB; complex drawings may exceed processing limits. For large artwork, split pages or export locally in CorelDRAW. Temporary files are removed after each completed request.</p>
       <button type="submit" disabled>${viewer ? "Preview page" : "Convert to " + tool.extension.toUpperCase()}</button>
       <p role="status" aria-live="polite">Checking the conversion service…</p>
     </form>
