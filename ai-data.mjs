@@ -1,8 +1,7 @@
 import knowledge from './knowledge-files.mjs';
 import {parse, stringify} from 'yaml';
 import {encode, decode} from '@toon-format/toon';
-import mammoth from 'mammoth/mammoth.browser.js';
-import TurndownService from 'turndown';
+
 
 const sample='{"items":[{"name":"bolt","qty":4},{"name":"nut","qty":8}]}';
 function jsonValue(raw){return JSON.parse(raw);}
@@ -30,7 +29,7 @@ export default [...rows.map(([slug,title,description,from,to,example,note])=>({
  file.onchange=async()=>{reset();selected=file.files[0]||null;if(!selected)return;name=selected.name.replace(/\.[^.]+$/,'');if(selected.size>10*1024*1024){selected=null;file.value='';status.textContent='Choose a file no larger than 10 MB.';return;}if(source){try{source.value=await selected.text();}catch(e){status.textContent=e.message;}}};
  if(source){source.oninput=reset;root.querySelector('[data-example]').onclick=()=>{file.value='';selected=null;name='converted';source.value=example;reset();};}
  convert.onclick=async()=>{reset();convert.disabled=true;try{
- if(from==='docx'){if(!selected)throw Error('Choose a DOCX file first.');const result=await mammoth.convertToHtml({arrayBuffer:await selected.arrayBuffer()});const td=new TurndownService({headingStyle:'atx',codeBlockStyle:'fenced'});td.remove(['script','style','iframe','img']);output.value=td.turndown(result.value);status.textContent=result.messages.length?'Converted with '+result.messages.length+' document warnings. Review output.':'Converted. Review output before downloading.';}
+ if(from==='docx'){if(!selected)throw Error('Choose a DOCX file first.');const {default:mammoth}=await import('mammoth/mammoth.browser.js');const {default:TurndownService}=await import('turndown');const result=await mammoth.convertToHtml({arrayBuffer:await selected.arrayBuffer()});const td=new TurndownService({headingStyle:'atx',codeBlockStyle:'fenced'});td.remove(['script','style','iframe','img']);output.value=td.turndown(result.value);status.textContent=result.messages.length?'Converted with '+result.messages.length+' document warnings. Review output.':'Converted. Review output before downloading.';}
  else {if(!source.value.trim())throw Error('Enter source text first.');if(source.value.length>10*1024*1024)throw Error('Input exceeds the 10 MB limit.');output.value=conversions[slug](source.value);status.textContent='Converted. Review output before downloading.';}
  download.disabled=false;
  }catch(e){status.textContent=e.message||'Conversion failed.';}finally{convert.disabled=false;}};
