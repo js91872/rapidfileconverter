@@ -27,3 +27,29 @@ for(const p of pages){
  for(const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) JSON.parse(m[1]);
 }
 console.log('Validated headings, canonicals, sitemap, links and structured data on '+pages.length+' pages.');
+
+const origin='https://rapidfileconverter.com';
+const urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
+assert.equal(new Set(urls).size,urls.length,'Duplicate sitemap URLs');
+assert.equal(urls.length,pages.length,'Sitemap must match generated HTML inventory');
+const titles=new Set(),descriptions=new Set(),incoming=new Map(pages.map(p=>['/'+p.slice(5,-10),0]));
+for(const p of pages){
+ const html=await fs.readFile(p,'utf8');
+ const title=html.match(/<title>([^<]+)<\/title>/)?.[1];
+ const desc=html.match(/<meta name="description" content="([^"]+)"/)?.[1];
+ assert.ok(title&&desc,p+' missing metadata');
+ assert.ok(!titles.has(title),p+' duplicate title');titles.add(title);
+ assert.ok(!descriptions.has(desc),p+' duplicate description');descriptions.add(desc);
+ assert.equal((html.match(/rel="canonical"/g)||[]).length,1,p+' canonical count');
+ assert.ok(!/<meta[^>]+name=["'](?:robots|googlebot)["'][^>]+content=["'][^"']*noindex/i.test(html),p+' unexpected noindex');
+ for(const m of html.matchAll(/href="(\/[^"#?]*)"/g))if(incoming.has(m[1])&&m[1]!=='/'+p.slice(5,-10))incoming.set(m[1],incoming.get(m[1])+1);
+}
+for(const [route,count] of incoming)assert.ok(count>0||route==='/',route+' orphan page');
+const robots=await fs.readFile('dist/robots.txt','utf8');
+assert.ok(robots.includes('Sitemap: '+origin+'/sitemap.xml'));
+assert.ok(!/^Disallow:\s*\/\s*$/m.test(robots),'Global crawl block');
+if(process.env.RFC_PHASE2_PREVIEW!=='1'&&pages.some(p=>p==='dist/editorial-policy/index.html')){
+ assert.equal(pages.length,61,'Unexpected launch inventory');
+ for(const slug of ['m4a-to-opus','json-to-toon','heic-to-avif','usdz-to-glb','rgb-to-hex'])assert.ok(!urls.includes(origin+'/'+slug+'/'),'Backup exposed: '+slug);
+}
+console.log('Validated unique metadata, sitemap parity, indexability and internal discovery.');
