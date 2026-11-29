@@ -1,5 +1,7 @@
 import TurndownService from 'turndown';
 const rows=[
+ ['pdf-to-text','PDF to Text','Extract selectable text from a PDF into a plain text file.','pdf','txt','Scanned pages require OCR. Reading order is approximate; compare columns and tables against the original.'],
+ ['csv-to-json','CSV to JSON','Convert a CSV table into a JSON array of records.','csv','json','The first row supplies field names. Values are kept as strings to preserve leading zeros; empty values may become null. Check headers and delimiters before importing.'],
  ['pdf-to-markdown','PDF to Markdown','Extract selectable PDF text into Markdown with page headings.','pdf','md','Text-based PDFs only. Reading order is approximate; tables, equations, columns and scanned pages require manual review. No OCR is performed.'],
  ['epub-to-markdown','EPUB to Markdown','Extract chapters from DRM-free EPUB books into Markdown.','epub','md','Chapters follow the EPUB spine. Images and complex layout are omitted; headings, lists and links are retained where possible. Encrypted books are not supported.'],
  ['epub-to-txt','EPUB to TXT','Extract readable chapter text from a DRM-free EPUB.','epub','txt','Formatting and images are omitted. Chapter order follows the EPUB spine. Encrypted books are not supported.'],
@@ -8,7 +10,7 @@ const rows=[
  ['csv-to-parquet','CSV to Parquet','Convert CSV rows to a compressed Parquet dataset.','csv','parquet','Column types are inferred automatically. Review leading zeros, date formats and mixed-type columns before relying on the output.']
 ];
 const textDecoder=new TextDecoder();
-async function pdfMarkdown(file){
+async function pdfMarkdown(file,markdown=true){
  const pdfjs=await import('pdfjs-dist');
  pdfjs.GlobalWorkerOptions.workerSrc='/pdf.worker.min.mjs';
  const doc=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false}).promise;
@@ -19,7 +21,7 @@ async function pdfMarkdown(file){
  const p=await doc.getPage(i), t=await p.getTextContent();
  let lines=[],line='',lastY=null;
  for(const item of t.items){if(!('str' in item))continue;const y=item.transform[5];if(lastY!==null&&Math.abs(y-lastY)>3&&line){lines.push(line.trim());line='';}line+=(line?' ':'')+item.str;count+=item.str.trim().length;lastY=y;if(item.hasEOL){lines.push(line.trim());line='';lastY=null;}}
- if(line)lines.push(line.trim());pages.push('## Page '+i+'\n\n'+(lines.filter(Boolean).join('\n')||'[No selectable text on this page]'));p.cleanup();
+ if(line)lines.push(line.trim());pages.push((markdown?'## Page ':'Page ')+i+'\n\n'+(lines.filter(Boolean).join('\n')||'[No selectable text on this page]'));p.cleanup();
  }
  if(!count)throw Error('No selectable text found. This PDF may require OCR.');
  return pages.join('\n\n')+'\n';
@@ -51,7 +53,7 @@ async function data(file,from,to){
  const worker=new Worker(bundle.mainWorker),db=new duck.AsyncDuckDB(new duck.VoidLogger(),worker);
  let conn;
  try{await db.instantiate(bundle.mainModule);await db.registerFileBuffer('input.'+from,new Uint8Array(await file.arrayBuffer()));conn=await db.connect();
- const source=from==='csv'?"read_csv_auto('input.csv', header=true)":"read_parquet('input.parquet')";
+ const source=from==='csv'?"read_csv_auto('input.csv', header=true, all_varchar="+(to==='json'?'true':'false')+")":"read_parquet('input.parquet')";
  const format=to==='csv'?'CSV, HEADER true':to==='json'?'JSON, ARRAY true':'PARQUET, COMPRESSION ZSTD';
  await conn.query("COPY (SELECT * FROM "+source+") TO 'output."+to+"' (FORMAT "+format+")");
  const bytes=await db.copyFileToBuffer('output.'+to);if(bytes.byteLength>100*1024*1024)throw Error('Output exceeds 100 MB.');
@@ -63,6 +65,6 @@ export default rows.map(([slug,title,description,from,to,note])=>({slug,title,de
  const input=root.querySelector('input'),run=root.querySelector('[data-run]'),save=root.querySelector('[data-save]'),status=root.querySelector('[role=status]'),preview=root.querySelector('textarea');let output=null,name='';
  input.onchange=()=>{output=null;save.disabled=true;preview.value='';status.textContent='';};
  run.onclick=async()=>{const file=input.files[0];if(!file||file.size>25*1024*1024){status.textContent='Choose a file up to 25 MB.';return;}run.disabled=true;input.disabled=true;save.disabled=true;output=null;preview.value='';status.textContent='Converting locally…';
- try{output=from==='pdf'?await pdfMarkdown(file):from==='epub'?await epub(file,to==='md'):await data(file,from,to);name=file.name.replace(/\.[^.]+$/,'')+'.'+to;preview.value=to==='parquet'?'Parquet binary output: '+output.byteLength+' bytes':(typeof output==='string'?output.slice(0,20000):textDecoder.decode(output.slice(0,20000)));save.disabled=false;status.textContent='Conversion complete. Preview limited to the first 20,000 characters or bytes.';}catch(e){status.textContent=e.message||'Conversion failed.';}finally{run.disabled=false;input.disabled=false;}};
+ try{output=from==='pdf'?await pdfMarkdown(file,to==='md'):from==='epub'?await epub(file,to==='md'):await data(file,from,to);name=file.name.replace(/\.[^.]+$/,'')+'.'+to;preview.value=to==='parquet'?'Parquet binary output: '+output.byteLength+' bytes':(typeof output==='string'?output.slice(0,20000):textDecoder.decode(output.slice(0,20000)));save.disabled=false;status.textContent='Conversion complete. Preview limited to the first 20,000 characters or bytes.';}catch(e){status.textContent=e.message||'Conversion failed.';}finally{run.disabled=false;input.disabled=false;}};
  save.onclick=()=>{if(output===null)return;const url=URL.createObjectURL(new Blob([output],{type:to==='parquet'?'application/octet-stream':'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 }}));
