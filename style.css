@@ -236,3 +236,8 @@ details{border-bottom:1px solid var(--line);padding:9px 0}summary{font-weight:62
 .workspace[data-tool="pdf-to-cdr"]{min-height:340px}
 .workspace[data-tool="step-to-3d-pdf"] .cad-status,.workspace[data-tool="pdf-to-cdr"] [role=status]{display:block;min-height:3em}
 @media(max-width:720px){.workspace[data-tool="step-to-3d-pdf"]{min-height:530px}.workspace[data-tool="pdf-to-cdr"]{min-height:380px}.workspace[data-tool="pdf-to-markdown"],.workspace[data-tool="pdf-to-text"],.workspace[data-tool="parquet-to-csv"],.workspace[data-tool="csv-to-json"]{min-height:560px}}
+
+/* Keep audio controls and following content stable during module startup. */
+.workspace[data-tool="caf-to-mp3"]{min-height:300px}
+.workspace[data-tool="caf-to-mp3"]>label{display:block;margin:8px 0}
+@media(max-width:720px){.workspace[data-tool="caf-to-mp3"]{min-height:480px}.workspace[data-tool="caf-to-mp3"]>label{display:grid;gap:4px}}
