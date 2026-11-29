@@ -300,3 +300,56 @@ export const launchContent = {
     ]
   }
 };
+
+export const evidence = {
+  "avif-to-png": [
+    "Use PNG for editing transparent artwork; retain AVIF for compact delivery.",
+    "The supplied chart has 64 × 48 = 3,072 pixels. An uncompressed 8-bit RGBA representation requires 12,288 bytes before container overhead; the actual PNG size depends on compression.",
+    "Compare decoded dimensions and alpha in an editor; the opaque chart checks dimensions but not transparency."
+  ],
+  "jfif-to-jpg": [
+    "Try renaming a copy first if the receiving application only checks the extension. Re-encode when a fresh JPEG is required.",
+    "The supplied JFIF fixture is a JPEG file copied with a .jfif extension. Compare the original and renamed copy byte for byte before deciding to re-encode.",
+    "Check the JPEG signature and dimensions. Do not interpret a smaller output as proof of unchanged quality."
+  ],
+  "step-to-stl": [
+    "Use STEP for exact surface exchange and STL for a slicer that needs triangles.",
+    "The supplied clevis has a 12 mm bore. If a slicer interprets millimetres as inches, that feature becomes 304.8 mm, a 25.4-fold scale error.",
+    "Measure the bore and bounding box; inspect curved surfaces and mesh closure before printing."
+  ],
+  "csv-to-json": [
+    "Keep CSV for tabular exchange; use JSON when the receiving system expects named fields.",
+    "The supplied inventory should yield two objects, with id values \"001\" and \"002\" and qty values \"4\" and \"8\" as strings.",
+    "Parse the output and check record count, keys and exact string values. A spreadsheet may remove leading zeros when reopened."
+  ],
+  "glb-to-stl": [
+    "Use GLB for textured scenes and STL for triangle-based printing workflows.",
+    "The supplied triangle has two perpendicular 0.01 m edges, equivalent to 10 mm. A binary STL with one triangle occupies 134 bytes: 80-byte header, 4-byte count and 50-byte record.",
+    "Check both dimensions and triangle count. This open triangle is a scale fixture, not a printable solid."
+  ],
+  "svg-to-dxf": [
+    "Use SVG for illustration and DXF for geometry exchange with CAD or cutting software.",
+    "The supplied square has four 10-unit sides. At 1 mm per unit its perimeter is 40 mm. The expected DXF contains four line segments.",
+    "Measure the sides in CAD and check closure. Screen coordinates may be reflected vertically during conversion."
+  ],
+  "pdf-to-markdown": [
+    "Use Markdown for searchable notes and retrieval pipelines, and retain PDF for authoritative layout.",
+    "A page with two columns may extract text in an unexpected order. Compare a known sentence and its adjacent text rather than relying on the presence of a heading.",
+    "Inspect table rows and page boundaries before indexing; do not use extracted text as an authoritative replacement for the original."
+  ],
+  "parquet-to-csv": [
+    "Keep Parquet for typed analytical data; use CSV for simple spreadsheet interchange.",
+    "A nullable integer column and a text identifier column may look similar after CSV export, but CSV does not preserve the original type schema.",
+    "Compare row counts and null handling with the original query. Import identifiers explicitly as text."
+  ],
+  "pdf-to-cdr": [
+    "Use native CorelDRAW when editable artwork is required. PDF is a delivery format, not a guarantee of editable objects.",
+    "A PDF containing a raster logo cannot recover the original vector paths simply by saving to CDR. Outlined text may remain shapes rather than editable text.",
+    "Open the output in CorelDRAW and inspect objects, fonts and page dimensions. The online writer requires a configured native engine; the Windows script requires installed CorelDRAW."
+  ],
+  "step-to-3d-pdf": [
+    "Use interactive PDF for review and STEP for engineering exchange.",
+    "The supplied clevis PDF is intended for a compatible desktop viewer. A static browser preview is not evidence that the embedded model is missing.",
+    "Inspect the PDF for a 3D annotation and PRC stream, then rotate the model in a compatible viewer. Keep the original STEP for dimensional approval."
+  ]
+};
