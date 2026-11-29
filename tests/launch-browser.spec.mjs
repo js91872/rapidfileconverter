@@ -11,3 +11,17 @@ async function convert(page,slug,name,buffer){await page.goto(base+slug+'/');awa
 test('New image conversions produce correct signatures',async({page})=>{test.setTimeout(180000);for(const [ext,codec] of [['avif','libaom-av1'],['jpg','mjpeg'],['webp','libwebp'],['png','png']])execFileSync('ffmpeg',['-loglevel','error','-f','lavfi','-i','color=c=blue:s=64x48','-frames:v','1','-c:v',codec,'-threads','1','-y','/tmp/launch-image.'+ext]);execFileSync('heif-enc',['/tmp/launch-image.png','-o','/tmp/launch-image.heic']);for(const [slug,ext] of [['avif-to-png','avif'],['avif-to-jpg','avif'],['heic-to-jpg','heic'],['jfif-to-jpg','jpg'],['webp-to-jpg','webp']]){const out=await convert(page,slug,'image.'+(slug==='jfif-to-jpg'?'jfif':ext),await readFile('/tmp/launch-image.'+ext));expect(out.subarray(0,slug.endsWith('png')?8:2).toString('hex')).toBe(slug.endsWith('png')?'89504e470d0a1a0a':'ffd8');}});
 test('CSV identifiers retain leading zeros',async({page})=>{const out=await convert(page,'csv-to-json','records.csv',Buffer.from('id,name\n001,bolt\n'));expect(JSON.parse(out.toString())).toEqual([{id:'001',name:'bolt'}]);});
 test('PDF to text does not insert Markdown page headings',async({page})=>{const out=await convert(page,'pdf-to-text','sample.pdf',await readFile('public/samples/clevis-bracket.pdf'));expect(out.toString()).toContain('Page 1');expect(out.toString()).not.toContain('## Page');});
+
+test('Published sample files are downloadable and linked',async({page})=>{
+ for(const [slug,name] of [['csv-to-json','inventory.csv'],['json-to-yaml','configuration.json'],['yaml-to-json','configuration.yaml'],['svg-to-dxf','calibration-square.svg'],['eml-to-pdf','delivery-example.eml'],['pdf-to-text','clevis-bracket.pdf'],['pdf-to-markdown','clevis-bracket.pdf']]){
+ await page.goto(base+slug+'/');await expect(page.locator('a[download][href="/samples/'+name+'"]')).toBeVisible();expect((await fetch(base+'samples/'+name)).ok).toBeTruthy();
+ }
+});
+test('Published CSV fixture produces expected records',async({page})=>{
+ const out=await convert(page,'csv-to-json','inventory.csv',await readFile('public/samples/inventory.csv'));
+ expect(JSON.parse(out.toString())).toEqual([{id:'001',name:'bolt',qty:'4'},{id:'002',name:'nut',qty:'8'}]);
+});
+test('Published SVG fixture produces calibrated DXF',async({page})=>{
+ await page.goto(base+'svg-to-dxf/');await page.locator('#workspace input[type=file]').setInputFiles('public/samples/calibration-square.svg');await page.locator('[data-mm]').fill('1');await page.getByRole('button',{name:'Convert',exact:true}).click();await expect(page.locator('[role=status]')).toContainText('4 line segments');
+ const [d]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download DXF'}).click()]);const out=await readFile(await d.path(),'utf8');expect(out).toContain('11\r\n10\r\n');expect(out).toContain('21\r\n-10\r\n');
+});
