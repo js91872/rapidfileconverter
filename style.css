@@ -229,3 +229,10 @@ details{border-bottom:1px solid var(--line);padding:9px 0}summary{font-weight:62
 .workspace pre,.guide pre{max-width:100%;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:720px){.mast nav a{font-size:.95rem;line-height:1.3}.mast .brand{font-size:1.15rem}.mast .brand::before{width:32px;height:32px}.processing-note{font-size:.9rem}.workspace button{max-width:100%;white-space:normal}.guide a{overflow-wrap:anywhere}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Reserve the initial converter footprint while its module loads. */
+.workspace[data-tool="pdf-to-markdown"],.workspace[data-tool="pdf-to-text"],.workspace[data-tool="parquet-to-csv"],.workspace[data-tool="csv-to-json"]{min-height:530px}
+.workspace[data-tool="step-to-3d-pdf"]{min-height:430px}
+.workspace[data-tool="pdf-to-cdr"]{min-height:340px}
+.workspace[data-tool="step-to-3d-pdf"] .cad-status,.workspace[data-tool="pdf-to-cdr"] [role=status]{display:block;min-height:3em}
+@media(max-width:720px){.workspace[data-tool="step-to-3d-pdf"]{min-height:530px}.workspace[data-tool="pdf-to-cdr"]{min-height:380px}.workspace[data-tool="pdf-to-markdown"],.workspace[data-tool="pdf-to-text"],.workspace[data-tool="parquet-to-csv"],.workspace[data-tool="csv-to-json"]{min-height:560px}}
