@@ -34,6 +34,15 @@ const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const json = o => JSON.stringify(o).replace(/</g,'\\u003c');
 const routes = new Set();
 const samples = {
+ "avif-to-png":["color-chart.avif","Synthetic color chart","Expected: 64 × 48 PNG."],
+ "avif-to-jpg":["color-chart.avif","Synthetic color chart","Expected: 64 × 48 JPEG."],
+ "heic-to-jpg":["color-chart.heic","Synthetic color chart","Expected: 64 × 48 JPEG."],
+ "jfif-to-jpg":["color-chart.jfif","Synthetic color chart","Expected: 64 × 48 JPEG."],
+ "webp-to-jpg":["color-chart.webp","Synthetic color chart","Expected: 64 × 48 JPEG."],
+ "jxl-to-jpg":["color-chart.jxl","Synthetic color chart","Expected: 64 × 48 JPEG."],
+ "docx-to-markdown":["calibration.docx","Synthetic calibration document","Expected: text including Reference length is 10 mm."],
+ "glb-to-stl":["triangle.glb","Single triangle model","Expected: one triangle with 10 mm sides using metre-to-mm scaling."],
+ "caf-to-mp3":["tone.caf","One-second synthetic 440 Hz tone","Expected: playable MP3 with approximately one second duration."],
  'csv-to-json':['inventory.csv','Inventory with leading-zero identifiers','Expected: two JSON records with id strings 001 and 002.'],
  'json-to-yaml':['configuration.json','Nested configuration','Expected: enabled is true, items contains bolt and nut, quantity is 4.'],
  'yaml-to-json':['configuration.yaml','Nested configuration','Expected: equivalent JSON values and types.'],
