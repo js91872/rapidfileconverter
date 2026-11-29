@@ -160,3 +160,246 @@ export const guides = [
     "limit": "Increasing MP3 bitrate cannot restore detail already lost in the source."
   }
 ];
+
+export const guideDetails = {
+  "heic-vs-jpg": {
+    "choice": "Use JPEG for upload forms and older editors; retain HEIC for the original photo archive.",
+    "steps": [
+      "Check the original pixel dimensions",
+      "export a copy",
+      "open it in the recipient's application",
+      "compare orientation and skin tones."
+    ],
+    "trouble": "If the upload still fails, check its byte limit rather than repeatedly converting the same JPEG.",
+    "label": "Apple image format guidance",
+    "url": "https://support.apple.com/en-us/116944"
+  },
+  "avif-vs-png": {
+    "choice": "Choose PNG for transparent assets in editors that cannot open AVIF; retain AVIF for supported web delivery.",
+    "steps": [
+      "Open the PNG over a checkerboard",
+      "inspect semi-transparent edges",
+      "compare dimensions",
+      "check file size."
+    ],
+    "trouble": "A larger PNG is normal because lossless storage is different from AVIF compression.",
+    "label": "MDN image format guide",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Image_types"
+  },
+  "avif-vs-jpg": {
+    "choice": "Choose JPEG for photo compatibility, PNG when transparency is required.",
+    "steps": [
+      "Export at two quality settings",
+      "compare fine detail at 100% zoom",
+      "inspect shadows",
+      "retain the smaller acceptable copy."
+    ],
+    "trouble": "A solid background replacing transparency is expected in JPEG; select a suitable background before conversion.",
+    "label": "MDN image format guide",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Image_types"
+  },
+  "jfif-vs-jpeg": {
+    "choice": "If the file is already JPEG encoded, changing the extension may be sufficient; convert only when a recipient needs a newly encoded image.",
+    "steps": [
+      "Keep a copy",
+      "check that the original opens",
+      "try a .jpg extension on the copy",
+      "use conversion if necessary."
+    ],
+    "trouble": "Renaming does not repair corrupt data or turn an unrelated format into JPEG.",
+    "label": "JPEG standards overview",
+    "url": "https://jpeg.org/jpeg/"
+  },
+  "webp-and-jpeg-xl": {
+    "choice": "Keep modern originals for storage; choose JPEG for older software and PNG for transparent still images.",
+    "steps": [
+      "Check whether the source is animated",
+      "export a still image",
+      "compare dimensions and background",
+      "open in the target editor."
+    ],
+    "trouble": "Missing animation is expected in a still JPEG export, not evidence that the original was damaged.",
+    "label": "MDN image format guide",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Image_types"
+  },
+  "step-vs-stl": {
+    "choice": "Use STEP for CAD handoff and STL for mesh-based slicing.",
+    "steps": [
+      "Open the STEP model",
+      "note a known dimension",
+      "export STL",
+      "select the correct units in the slicer and inspect the mesh."
+    ],
+    "trouble": "A 12 mm feature appearing as 0.012 mm indicates a likely metre-to-millimetre mismatch. Faceting requires a finer mesh export.",
+    "label": "Library of Congress STEP format description",
+    "url": "https://www.loc.gov/preservation/digital/formats/fdd/fdd000448.shtml"
+  },
+  "interactive-3d-pdf": {
+    "choice": "Use an interactive PDF for review and STEP for downstream CAD editing.",
+    "steps": [
+      "Download the sample PDF",
+      "open in a trusted compatible desktop viewer",
+      "inspect the model tree and rotation controls",
+      "share the original STEP separately if editing is needed."
+    ],
+    "trouble": "If only a poster appears, check viewer support and its 3D security settings. Do not enable active content in untrusted files.",
+    "label": "Adobe 3D PDF help",
+    "url": "https://helpx.adobe.com/acrobat/using/displaying-3d-models-pdfs.html"
+  },
+  "glb-for-3d-printing": {
+    "choice": "Use GLB for visual scenes and STL for static printable geometry.",
+    "steps": [
+      "Identify the intended static model",
+      "select millimetre scaling",
+      "export",
+      "run the slicer's mesh repair and wall-thickness checks."
+    ],
+    "trouble": "A textured surface may look detailed in GLB but print smooth if that detail exists only in the texture.",
+    "label": "Khronos glTF specification",
+    "url": "https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html"
+  },
+  "svg-dxf-cutting": {
+    "choice": "Use SVG for vector artwork and DXF for CAD linework accepted by the machine software.",
+    "steps": [
+      "Convert lettering to outlines",
+      "remove unsupported masks and symbols",
+      "export a calibration square",
+      "inspect closed contours and scale."
+    ],
+    "trouble": "If the cutter traverses a line twice, inspect overlapping entities. Test on scrap material before committing a job.",
+    "label": "W3C SVG specification",
+    "url": "https://www.w3.org/TR/SVG2/"
+  },
+  "3mf-vs-stl": {
+    "choice": "Prefer 3MF when your slicer supports the project information; use STL for simple mesh exchange.",
+    "steps": [
+      "Record object count and units",
+      "export",
+      "import into the destination slicer",
+      "restore required material and print settings."
+    ],
+    "trouble": "If separate objects become one mesh, return to the original 3MF and export the objects separately using compatible software.",
+    "label": "3MF specifications",
+    "url": "https://3mf.io/specification/"
+  },
+  "pdf-markdown-ai": {
+    "choice": "Use Markdown for text-oriented retrieval, retaining PDF for page layout and figures.",
+    "steps": [
+      "Extract text",
+      "compare page headings and reference numbers",
+      "repair broken tables",
+      "keep source page references in the indexed material."
+    ],
+    "trouble": "If the output is empty, inspect whether the PDF contains scanned images. Use OCR separately and verify its output.",
+    "label": "PDF.js project",
+    "url": "https://mozilla.github.io/pdf.js/"
+  },
+  "word-markdown": {
+    "choice": "Use DOCX for rich layout and Markdown for version-controlled text documentation.",
+    "steps": [
+      "Apply heading styles in Word",
+      "convert a copy",
+      "inspect nested lists and links",
+      "restore missing image references manually."
+    ],
+    "trouble": "Bold paragraphs are not necessarily structural headings. Correct the source styles before repeating conversion.",
+    "label": "CommonMark specification",
+    "url": "https://spec.commonmark.org/"
+  },
+  "pdf-text-extraction": {
+    "choice": "Choose plain text for search and text processing, PDF for the visual record.",
+    "steps": [
+      "Select a known sentence in the PDF",
+      "extract",
+      "search for it",
+      "compare columns and page boundaries."
+    ],
+    "trouble": "Garbled characters may indicate missing font character mappings; OCR or another extraction method may be necessary.",
+    "label": "PDF.js project",
+    "url": "https://mozilla.github.io/pdf.js/"
+  },
+  "email-pdf-records": {
+    "choice": "Use PDF for reading and EML for original message preservation.",
+    "steps": [
+      "Save the original EML",
+      "convert a permitted copy",
+      "verify sender, date and body",
+      "archive attachments separately."
+    ],
+    "trouble": "Missing inline images or attachments may reflect the export method. Never assume a PDF preserves complete message evidence.",
+    "label": "RFC 5322 message format",
+    "url": "https://www.rfc-editor.org/rfc/rfc5322"
+  },
+  "csv-json-identifiers": {
+    "choice": "Use strings for identifiers and explicit numeric conversion only for fields that represent quantities.",
+    "steps": [
+      "Download the inventory sample",
+      "convert",
+      "inspect quoted identifiers",
+      "compare record counts and field names."
+    ],
+    "trouble": "If 001 becomes 1 in a spreadsheet, import the identifier column as text. Formatting cannot reliably restore unknown leading zeros.",
+    "label": "RFC 8259 JSON",
+    "url": "https://www.rfc-editor.org/rfc/rfc8259"
+  },
+  "json-vs-yaml": {
+    "choice": "Use JSON for strict interchange and YAML for human-edited configuration when supported.",
+    "steps": [
+      "Convert the sample",
+      "inspect booleans and arrays",
+      "parse the output with the destination application",
+      "compare values."
+    ],
+    "trouble": "Tabs, duplicate keys and ambiguous scalar types can cause failures. Use consistent spaces and explicit quoting.",
+    "label": "YAML specification",
+    "url": "https://yaml.org/spec/1.2.2/"
+  },
+  "parquet-vs-csv": {
+    "choice": "Keep Parquet for typed analytical storage and use CSV for portable tabular exchange.",
+    "steps": [
+      "Export a small file",
+      "compare row counts",
+      "inspect nulls, timestamps and identifiers",
+      "import using explicit spreadsheet column types."
+    ],
+    "trouble": "CSV cannot preserve nested schemas or distinguish all null and empty-string representations. Keep the Parquet source.",
+    "label": "Apache Parquet documentation",
+    "url": "https://parquet.apache.org/docs/"
+  },
+  "pdf-coreldraw-editing": {
+    "choice": "Use native CDR for ongoing editing and PDF for exchange or review.",
+    "steps": [
+      "Identify whether the PDF contains selectable text or vector objects",
+      "convert a copy",
+      "open in CorelDRAW",
+      "inspect object selection and fonts."
+    ],
+    "trouble": "A flattened image cannot recover original layers. Use the original artwork or manually reconstruct necessary vectors.",
+    "label": "CorelDRAW documentation",
+    "url": "https://product.corel.com/help/CorelDRAW/"
+  },
+  "cdr-print-proof": {
+    "choice": "Use PDF for proofing while keeping the original CDR for corrections.",
+    "steps": [
+      "Ask the printer for trim, bleed and color requirements",
+      "export",
+      "inspect every page",
+      "confirm fonts and output intent in a suitable preflight tool."
+    ],
+    "trouble": "A screen preview cannot establish press-ready color or bleed compliance. Obtain printer approval.",
+    "label": "Adobe print production guidance",
+    "url": "https://helpx.adobe.com/acrobat/using/print-production-tools-overview.html"
+  },
+  "caf-mp3-recordings": {
+    "choice": "Keep CAF as the source and use MP3 for compatible listening copies.",
+    "steps": [
+      "Select a suitable bitrate",
+      "convert",
+      "compare duration",
+      "listen at the beginning, middle and end."
+    ],
+    "trouble": "An unsupported codec inside CAF may prevent conversion. Use the originating application to export PCM WAV if available.",
+    "label": "Apple CAF specification",
+    "url": "https://developer.apple.com/library/archive/documentation/MusicAudio/Reference/CAFSpec/CAF_intro/CAF_intro.html"
+  }
+};
