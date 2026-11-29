@@ -45,7 +45,7 @@ const samples = {
 function sampleHTML(slug){const s=samples[slug];return s?`<aside class="sample-part"><h2>Try a sample file</h2><p>${esc(s[1])}. ${esc(s[2])}</p><a download href="/samples/${esc(s[0])}">Download ${esc(s[0])}</a></aside>`:'';}
 
 const headNav = hubs.map(h=>`<a href="/hubs/${h.slug}/">${h.title}</a>`).join('');
-const footer = `<footer class="sitefoot"><div class="wrap"><a class="brand" href="/">Rapid<span>File</span>Converter</a><nav aria-label="Site information"><a href="/guides/">Guides</a> <a href="/about/">About</a> <a href="/contact/">Contact</a> <a href="/privacy/">Privacy</a> <a href="/terms/">Terms</a></nav></div></footer>`;
+const footer = `<footer class="sitefoot"><div class="wrap"><a class="brand" href="/">Rapid<span>File</span>Converter</a><nav aria-label="Site information"><a href="/guides/">Guides</a> <a href="/about/">About</a> <a href="/contact/">Contact</a> <a href="/privacy/">Privacy</a> <a href="/terms/">Terms</a> <a href="/disclaimer/">Disclaimer</a> <a href="/editorial-policy/">Editorial policy</a> <a href="/conversion-methodology/">Methodology</a> <a href="/advertising-disclosure/">Advertising disclosure</a></nav></div></footer>`;
 async function page(route,title,desc,body,{schema=[],script=''}={}) {
  if(routes.has(route)) throw Error('Duplicate route '+route);
  routes.add(route);
