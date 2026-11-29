@@ -1,0 +1,9 @@
+From: dispatch@example.com
+To: buyer@example.com
+Subject: Sample delivery confirmation
+Date: Sat, 28 Nov 2026 10:00:00 +0000
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+
+Order SAMPLE-001 contains four bolts and eight nuts.
+This is fictional test data.

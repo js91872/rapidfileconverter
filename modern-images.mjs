@@ -1,4 +1,9 @@
 const rows=[
+["avif-to-png","AVIF to PNG","Convert AVIF still images to PNG.","avif","png","PNG preserves decoded transparency; HDR and metadata are not retained."],
+["avif-to-jpg","AVIF to JPG","Convert AVIF still images to JPEG.","avif","jpeg","JPEG flattens transparency and uses lossy compression."],
+["heic-to-jpg","HEIC to JPG","Convert a single iPhone HEIC photo to JPEG.","heic","jpeg","Live Photo video, HDR and metadata are not retained."],
+["jfif-to-jpg","JFIF to JPG","Save a JFIF image as a JPEG file.","jfif","jpeg","JFIF already uses JPEG compression; this tool re-encodes the image, which can reduce quality."],
+["webp-to-jpg","WebP to JPG","Convert a still WebP image to JPEG.","webp","jpeg","Animation is not preserved; transparent areas use the selected background."],
  ['jxl-to-jpg','JXL to JPG','Convert a JPEG XL image into a widely supported JPEG.','jxl','jpeg','JPEG does not support transparency. Transparent pixels are flattened on the selected background. This export is lossy.'],
  ['jxl-to-png','JXL to PNG','Decode a JPEG XL image and save its pixels as PNG.','jxl','png','PNG preserves the decoded 8-bit pixels and alpha channel, but does not restore information lost in the source. HDR and original metadata are not preserved.'],
  ['avif-to-webp','AVIF to WebP','Convert an AVIF image to WebP for use on the web.','avif','webp','WebP quality affects size and detail. Transparency is retained where supported. This tool exports a single still image, not an animation.'],

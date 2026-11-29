@@ -11,24 +11,41 @@ import {expansionGuides} from './expansion-guides.mjs';
 import {fileGuides} from './files-guides.mjs';
 import {hubGuides} from './hub-guides.mjs';
 import {relatedTools} from './related.mjs';
+import {guides,guideDetails} from './editorial-guides.mjs';
+import {launchContent} from './launch-content.mjs';
 import { home } from './home.mjs';
 import {guide as stepGuide, faqs as stepFaqs} from './step-guide.mjs';
 
 const base = 'https://rapidfileconverter.com';
 const repo = 'https://github.com/js91872/rapidfileconverter';
-const hubs = [
+const allHubs = [
   { slug:'cad', module:'cad', title:'CAD & 3D', description:'Move between CAD solids, printable meshes and drawings for review.', tools:cad },
   { slug:'coreldraw', module:'corel', title:'CorelDRAW', description:'Preview artwork and export it for print, editing or the web.', tools:corel },
-  { slug:'color', module:'color', title:'Image & color', description:'Pick a pixel, translate color values or prepare an image for print.', tools:color },
-  { slug:'files', module:'other', title:'Other files', description:'Work with calendar events, email, subtitles, transactions and tracks.', tools:other },
+  { slug:'color', module:'color', title:'Images', description:'Convert HEIC, AVIF, WebP, JFIF and JPEG XL still images.', tools:color },
+  { slug:'files', module:'other', title:'Email files', description:'Save email messages as readable PDF documents.', tools:other },
   { slug:'ai-data', module:'ai-data', title:'AI & data', description:'Prepare Markdown documents, structured data and analytical files for local knowledge workflows.', tools:aiData },
-  { slug:'audio', module:'audio', title:'Audio & media', description:'Convert Apple recordings and prepare efficient audio files for playback.', tools:audio }
+  { slug:'audio', module:'audio', title:'Audio & media', description:'Convert Apple recordings and prepare efficient audio files for playback.', tools:audio.filter(t=>t.slug!=='m4a-to-opus') }
 ];
+const launch = ["avif-to-png","avif-to-jpg","heic-to-jpg","jfif-to-jpg","webp-to-jpg","jxl-to-jpg","step-to-stl","step-to-3d-pdf","glb-to-stl","step-to-obj","svg-to-dxf","dxf-to-svg","pdf-to-markdown","docx-to-markdown","pdf-to-text","eml-to-pdf","csv-to-json","json-to-yaml","parquet-to-csv","pdf-to-cdr","cdr-to-pdf","caf-to-mp3","cdr-to-svg","3mf-to-stl","yaml-to-json"];
+const available = new Set(allHubs.flatMap(h=>h.tools.map(t=>t.slug)));
+for(const slug of launch)if(!available.has(slug))throw Error('Missing launch tool '+slug);
+const hubs = process.env.RFC_PHASE2_PREVIEW==='1'?allHubs:allHubs.map(h=>({...h,tools:launch.map(s=>h.tools.find(t=>t.slug===s)).filter(Boolean)})).filter(h=>h.tools.length);
 const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const json = o => JSON.stringify(o).replace(/</g,'\\u003c');
 const routes = new Set();
+const samples = {
+ 'csv-to-json':['inventory.csv','Inventory with leading-zero identifiers','Expected: two JSON records with id strings 001 and 002.'],
+ 'json-to-yaml':['configuration.json','Nested configuration','Expected: enabled is true, items contains bolt and nut, quantity is 4.'],
+ 'yaml-to-json':['configuration.yaml','Nested configuration','Expected: equivalent JSON values and types.'],
+ 'svg-to-dxf':['calibration-square.svg','10 mm calibration square','Expected: four line segments and 10 mm sides at 1 mm per coordinate unit.'],
+ 'eml-to-pdf':['delivery-example.eml','Fictional delivery email','Expected: readable subject, sender and order SAMPLE-001.'],
+ 'pdf-to-text':['clevis-bracket.pdf','Clevis review PDF','Expected: selectable text only; the 3D model is not exported.'],
+ 'pdf-to-markdown':['clevis-bracket.pdf','Clevis review PDF','Expected: page headings and available selectable text.']
+};
+function sampleHTML(slug){const s=samples[slug];return s?`<aside class="sample-part"><h2>Try a sample file</h2><p>${esc(s[1])}. ${esc(s[2])}</p><a download href="/samples/${esc(s[0])}">Download ${esc(s[0])}</a></aside>`:'';}
+
 const headNav = hubs.map(h=>`<a href="/hubs/${h.slug}/">${h.title}</a>`).join('');
-const footer = `<footer class="sitefoot"><div class="wrap"><a class="brand" href="/">Rapid<span>File</span>Converter</a><nav aria-label="Site information"><a href="/about/">About</a> <a href="/contact/">Contact</a> <a href="/privacy/">Privacy</a> <a href="/terms/">Terms</a></nav></div></footer>`;
+const footer = `<footer class="sitefoot"><div class="wrap"><a class="brand" href="/">Rapid<span>File</span>Converter</a><nav aria-label="Site information"><a href="/guides/">Guides</a> <a href="/about/">About</a> <a href="/contact/">Contact</a> <a href="/privacy/">Privacy</a> <a href="/terms/">Terms</a> <a href="/disclaimer/">Disclaimer</a> <a href="/editorial-policy/">Editorial policy</a> <a href="/conversion-methodology/">Methodology</a> <a href="/advertising-disclosure/">Advertising disclosure</a></nav></div></footer>`;
 async function page(route,title,desc,body,{schema=[],script=''}={}) {
  if(routes.has(route)) throw Error('Duplicate route '+route);
  routes.add(route);
@@ -45,16 +62,22 @@ for(const h of hubs){
  await page('/hubs/'+h.slug+'/',h.title+' tools | Rapid File Converter',h.description,`<section class="directory"><p class="crumbs"><a href="/">Home</a> / Tools</p><h1>${h.title} tools</h1><p class="lede">${esc(h.description)}</p>${cards(h.tools)}<article class="guide">${hubGuides[h.slug]||(h.slug==='audio'?'<h2>Choose an audio format</h2><p>Use WAV for uncompressed PCM, MP3 for broad playback support, or Opus for efficient speech and music delivery. Keep the original recording before re-encoding.</p>':'<h2>Prepare data for your next workflow</h2><p>Convert configuration formats or extract Markdown from Word documents. Review the output before importing it into an application or sending it to an AI service.</p>')}</article></section>`);
  for(const t of h.tools){
   const isStep=t.slug==='step-to-3d-pdf';
-  const faqs=isStep?stepFaqs:[];
+  const practical=launchContent[t.slug];
+  const faqs=isStep?stepFaqs:practical?.faqs||[];
+  const practicalHTML=practical?`<section><h2>${esc(practical.title)}</h2><p><strong>Example:</strong> ${esc(practical.example)}.</p><p><strong>Check the result:</strong> ${esc(practical.check)}</p><p><strong>Limitations:</strong> ${esc(practical.limit)}</p></section>`:'';
   const route='/'+t.slug+'/';
   const title=isStep?"STEP to 3D PDF converter":t.title;
   const schema=[{'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[['Home','/'],[h.title,'/hubs/'+h.slug+'/'],[t.title,route]].map(([name,p],i)=>({'@type':'ListItem',position:i+1,name,item:base+p}))}];
   if(faqs.length)schema.push({'@context':'https://schema.org','@type':'FAQPage',mainEntity:faqs.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))});
   const related=relatedTools(t,h.tools);
-  const body=`${crumbs(h)}<header class="tool-heading"><h1>${esc(title)}</h1><p class="lede">${esc(t.description)}</p></header><section class="workspace" id="workspace" aria-label="Conversion workspace"><p>Opening converter…</p></section><noscript>Enable JavaScript to use this converter.</noscript>${['step-to-stl','step-to-obj','step-to-3d-pdf'].includes(t.slug)?'<aside class="sample-part"><strong>Try the clevis bracket</strong><p>This sample is 64 × 40 × 49 mm with a 12 mm pin bore. Compare those dimensions after conversion.</p><a download href="/samples/clevis-bracket.step">Download sample STEP (30 KB)</a>'+(isStep?' &nbsp; <a download href="/samples/clevis-bracket.pdf">Download its interactive 3D PDF</a>':'')+'</aside>':''}<article class="guide">${isStep?stepGuide:t.guide||''}${fileGuides[t.slug]||''}${expansionGuides[t.slug]||''}${faqs.length?faqHTML(faqs):''}</article>${related.length?'<nav aria-label="Related tools" class="related"><h2>Related tools</h2>'+related.map(x=>'<a href="/'+x.slug+'/">'+esc(x.title)+'</a>').join(' ')+'</nav>':''}<p class="hub-back"><a href="/hubs/${h.slug}/">All ${h.title} tools →</a></p>`;
+  const reading=guides.filter(g=>g.tool===t.slug).map(g=>`<p><a href="/guides/${g.slug}/">${esc(g.title)}</a></p>`).join('');
+  const body=`${crumbs(h)}<header class="tool-heading"><h1>${esc(title)}</h1><p class="lede">${esc(t.description)}</p></header><section class="workspace" id="workspace" aria-label="Conversion workspace"><p>Opening converter…</p></section><noscript>Enable JavaScript to use this converter.</noscript>${sampleHTML(t.slug)}${['step-to-stl','step-to-obj','step-to-3d-pdf'].includes(t.slug)?'<aside class="sample-part"><strong>Try the clevis bracket</strong><p>This sample is 64 × 40 × 49 mm with a 12 mm pin bore. Compare those dimensions after conversion.</p><a download href="/samples/clevis-bracket.step">Download sample STEP (30 KB)</a>'+(isStep?' &nbsp; <a download href="/samples/clevis-bracket.pdf">Download its interactive 3D PDF</a>':'')+'</aside>':''}<article class="guide">${isStep?stepGuide:t.guide||''}${fileGuides[t.slug]||''}${expansionGuides[t.slug]||''}${practicalHTML}${reading}${faqs.length?faqHTML(faqs):''}</article>${related.length?'<nav aria-label="Related tools" class="related"><h2>Related tools</h2>'+related.map(x=>'<a href="/'+x.slug+'/">'+esc(x.title)+'</a>').join(' ')+'</nav>':''}<p class="hub-back"><a href="/hubs/${h.slug}/">All ${h.title} tools →</a></p>`;
   await page(route,title+' | Rapid File Converter',t.description,body,{schema,script:`<script type="module">import('/${h.module}.mjs').then(tools=>{const tool=tools.default.find(t=>t.slug===${json(t.slug)});return tool.mount(document.getElementById('workspace'));}).catch(()=>document.getElementById('workspace').textContent='This converter could not open. Reload the page and try again.');</script>`});
  }
 }
+await page('/guides/','File conversion guides | Rapid File Converter','Practical guidance on choosing file formats and checking conversion results.', '<article class="guide"><h1>File conversion guides</h1><p>Choose a format for your next task and learn how to check the output.</p><ul>'+guides.map(g=>'<li><a href="/guides/'+g.slug+'/">'+esc(g.title)+'</a></li>').join('')+'</ul></article>');
+function guideDetailHTML(g){const d=guideDetails[g.slug];if(!d)throw Error('Missing guide detail '+g.slug);return `<h2>Which format should you choose?</h2><p>${esc(d.choice)}</p><h2>Step-by-step checks</h2><ol>${d.steps.map(s=>'<li>'+esc(s)+'</li>').join('')}</ol><h2>Troubleshooting</h2><p>${esc(d.trouble)}</p><h2>Further reading</h2><p><a href="${esc(d.url)}">${esc(d.label)}</a> · <a href="/conversion-methodology/">Our conversion methodology</a></p>`;}
+for(const g of guides) await page('/guides/'+g.slug+'/',g.title+' | Rapid File Converter',g.intro,`<article class="guide"><p class="crumbs"><a href="/guides/">Guides</a></p><h1>${esc(g.title)}</h1><p class="lede">${esc(g.intro)}</p><h2>Practical example</h2><p>${esc(g.example)}</p>${sampleHTML(g.tool)}${guideDetailHTML(g)}<h2>What conversion cannot guarantee</h2><p>${esc(g.limit)}</p><p><a href="/${g.tool}/">Open the relevant converter</a></p></article>`);
 for(const [slug,[title,desc,body]] of Object.entries(info)) await page('/'+slug+'/',title+' | Rapid File Converter',desc,`<article class="guide trust"><h1>${title}</h1><p class="lede">${desc}</p>${body}</article>`);
 await fs.writeFile('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+[...routes].map(r=>'<url><loc>'+base+r+'</loc></url>').join('')+'</urlset>');
 await fs.writeFile('dist/robots.txt','User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: '+base+'/sitemap.xml\n');
