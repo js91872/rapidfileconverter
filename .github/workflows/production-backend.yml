@@ -11,6 +11,13 @@ jobs:
       - run: docker compose build
       - run: docker compose up -d
       - run: python3 tests/production_backend.py
+      - run: docker compose down
+      - name: Validate restricted VPS profile
+        run: |
+          docker compose -f compose.yaml -f compose.vps.yaml config --quiet
+          docker compose -f compose.yaml -f compose.vps.yaml up -d --no-build
+          python3 tests/production_backend.py
+          docker stats --no-stream
       - if: always()
         run: docker compose logs --no-color
       - if: always()
