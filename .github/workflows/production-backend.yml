@@ -17,6 +17,7 @@ jobs:
           docker compose -f compose.yaml -f compose.vps.yaml config --quiet
           docker compose -f compose.yaml -f compose.vps.yaml up -d --no-build
           python3 tests/production_backend.py
+          python3 tests/overload.py
           docker stats --no-stream
       - if: always()
         run: docker compose logs --no-color
