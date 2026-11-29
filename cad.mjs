@@ -184,8 +184,8 @@ function mountCad(root, entry) {
     <canvas width="620" height="320" hidden tabindex="0" aria-label="Sampled wireframe. Drag or use the arrow keys to rotate." style="touch-action:none;max-width:100%;height:auto"></canvas>
     <label class="cad-views" hidden>Wireframe view <select><option value="iso">Isometric</option><option value="front">Front</option><option value="side">Side</option><option value="top">Top</option></select></label>
     <p class="cad-caption"></p><img class="cad-artwork" alt="Converted vector drawing" hidden style="max-height:380px;object-fit:contain">
-    <a class="download">Download ${extension.toUpperCase()}</a>
-    ${extension==='pdf'?'<p><a class="cad-open" target="_blank" rel="noopener">Open PDF in a new tab</a></p>':''}</div>`;
+    <a class="download" href="#workspace">Download ${extension.toUpperCase()}</a>
+    ${extension==='pdf'?'<p><a class="cad-open" href="#workspace" target="_blank" rel="noopener">Open PDF in a new tab</a></p>':''}</div>`;
 
   const form=root.querySelector('form'),input=form.querySelector('input'),button=form.querySelector('[type=submit]');
   const status=root.querySelector('.cad-status'),result=root.querySelector('.cad-result'),link=result.querySelector('.download');
@@ -218,7 +218,7 @@ function mountCad(root, entry) {
   function clearResult(){
     if(url)URL.revokeObjectURL(url);url=null;info=null;
     result.hidden=true;canvas.hidden=true;views.hidden=true;art.hidden=true;
-    art.removeAttribute('src');link.removeAttribute('href');openPdf?.removeAttribute('href');
+    art.removeAttribute('src');link.setAttribute("href","#workspace");openPdf?.setAttribute("href","#workspace");
   }
   function reject(reason){
     resetPreview();fileVersion++;sampleVersion++;file=null;input.value='';clearResult();
