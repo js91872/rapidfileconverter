@@ -19,10 +19,10 @@ const repo = 'https://github.com/js91872/rapidfileconverter';
 const allHubs = [
   { slug:'cad', module:'cad', title:'CAD & 3D', description:'Move between CAD solids, printable meshes and drawings for review.', tools:cad },
   { slug:'coreldraw', module:'corel', title:'CorelDRAW', description:'Preview artwork and export it for print, editing or the web.', tools:corel },
-  { slug:'color', module:'color', title:'Image & color', description:'Pick a pixel, translate color values or prepare an image for print.', tools:color },
-  { slug:'files', module:'other', title:'Other files', description:'Work with calendar events, email, subtitles, transactions and tracks.', tools:other },
+  { slug:'color', module:'color', title:'Images', description:'Convert HEIC, AVIF, WebP, JFIF and JPEG XL still images.', tools:color },
+  { slug:'files', module:'other', title:'Email files', description:'Save email messages as readable PDF documents.', tools:other },
   { slug:'ai-data', module:'ai-data', title:'AI & data', description:'Prepare Markdown documents, structured data and analytical files for local knowledge workflows.', tools:aiData },
-  { slug:'audio', module:'audio', title:'Audio & media', description:'Convert Apple recordings and prepare efficient audio files for playback.', tools:audio }
+  { slug:'audio', module:'audio', title:'Audio & media', description:'Convert Apple recordings and prepare efficient audio files for playback.', tools:audio.filter(t=>t.slug!=='m4a-to-opus') }
 ];
 const launch = ["avif-to-png","avif-to-jpg","heic-to-jpg","jfif-to-jpg","webp-to-jpg","jxl-to-jpg","step-to-stl","step-to-3d-pdf","glb-to-stl","step-to-obj","svg-to-dxf","dxf-to-svg","pdf-to-markdown","docx-to-markdown","pdf-to-text","eml-to-pdf","csv-to-json","json-to-yaml","parquet-to-csv","pdf-to-cdr","cdr-to-pdf","caf-to-mp3","cdr-to-svg","3mf-to-stl","yaml-to-json"];
 const available = new Set(allHubs.flatMap(h=>h.tools.map(t=>t.slug)));
