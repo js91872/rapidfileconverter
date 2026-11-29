@@ -1,13 +1,13 @@
 # Rapid File Converter
 
-Four searchable tool collections for CAD models, CorelDRAW artwork, image and color work, and everyday files. The frontend is pre-rendered HTML with a small ES module for each hub. The site has no frontend package dependencies, tracking scripts or advertising slots.
+Six searchable tool collections, with 25 launch converters and 20 supporting guides. The frontend is pre-rendered HTML with bundled browser conversion libraries. This release includes no tracking scripts or advertising slots.
 
 ## Run the website
 
 From the repository root on a Linux host with Docker and the Compose plugin:
 
 ```bash
-docker compose up -d --build
+docker compose -f compose.yaml -f compose.vps.yaml up -d --build
 curl -fsS http://127.0.0.1:3172/api/cad/status
 curl -fsS http://127.0.0.1:3172/api/corel/capabilities
 ```
@@ -18,9 +18,11 @@ The same-origin gateway serves four components: static pages, a CAD worker, a Co
 
 ## Frontend preview
 
-With Node.js 20 or later:
+With Node.js 22, ffmpeg, libjxl-tools and libheif-examples installed:
 
 ```bash
+npm install
+node generate-samples.mjs
 npm run build
 npm run check
 python3 -m http.server --directory dist 8080
@@ -30,7 +32,7 @@ The static preview runs the browser-only tools. File tools that need a worker re
 
 ## Processing model
 
-Numeric color tools, pixel selection, subtitles and bank-statement CSV exports work in the browser. The workspace for each server-backed tool describes its limits and output. Do not deploy client-side code that claims an upload is private to the device when it calls a worker.
+Sixteen launch tools work in the browser; eight use server workers and PDF-to-CDR offers an assisted desktop workflow. The workspace for each server-backed tool describes its limits and output. Do not deploy client-side code that claims an upload is private to the device when it calls a worker.
 
 ## Project layout
 
@@ -49,3 +51,19 @@ The original sample bracket in `public/samples/clevis-bracket.step` is 64 × 40 
 Run the browser logic tests with `node --test tests/*.test.mjs`. After installing both Python requirements files and Ghostscript, run `python -m unittest discover -s tests`. CAD checks depend on the native engines described in the CAD worker setup.
 
 After starting the stack, `python3 deploy/check.py` sends the included clevis to the live gateway and checks the returned PDF, embedded PRC marker and dimensions. Follow this with a rotation check in desktop Acrobat Reader.
+
+## Shared VPS release procedure
+
+Use the restricted Compose profile on the shared 2-vCPU, 8-GiB host. Before exposing the domain, check free disk and available memory, confirm port 3172 is unused, and build during a quiet period. Build-time resource use is not covered by runtime container limits. Do not prune unrelated images or restart other websites.
+
+```bash
+docker compose -f compose.yaml -f compose.vps.yaml config --quiet
+docker compose -f compose.yaml -f compose.vps.yaml ps
+python3 tests/production_backend.py
+python3 tests/overload.py
+docker stats --no-stream
+```
+
+For private CDR validation, transfer an authorized small fixture directly to the host, outside the repository and public web root. Run `RFC_REQUIRE_CDR=1 RFC_CDR_FIXTURE=/absolute/private/sample.cdr python3 tests/production_backend.py`. Do not commit customer artwork. Inspect PDF and SVG fidelity separately. Remove the private fixture when finished. Keep the 192 MiB unpacked CDR package limit and 1 GiB Corel container limit.
+
+Only after local checks pass, configure a separate HTTPS virtual host, validate Nginx configuration before reload, verify all existing sites, and check the new site's sitemap, robots and canonical URLs. Roll back by disabling only the new virtual host and stopping only this Compose project. Confirm a private contact channel and actual logging retention before public launch.
