@@ -16,7 +16,7 @@ import {guide as stepGuide, faqs as stepFaqs} from './step-guide.mjs';
 
 const base = 'https://rapidfileconverter.com';
 const repo = 'https://github.com/js91872/rapidfileconverter';
-const hubs = [
+const allHubs = [
   { slug:'cad', module:'cad', title:'CAD & 3D', description:'Move between CAD solids, printable meshes and drawings for review.', tools:cad },
   { slug:'coreldraw', module:'corel', title:'CorelDRAW', description:'Preview artwork and export it for print, editing or the web.', tools:corel },
   { slug:'color', module:'color', title:'Image & color', description:'Pick a pixel, translate color values or prepare an image for print.', tools:color },
@@ -24,6 +24,10 @@ const hubs = [
   { slug:'ai-data', module:'ai-data', title:'AI & data', description:'Prepare Markdown documents, structured data and analytical files for local knowledge workflows.', tools:aiData },
   { slug:'audio', module:'audio', title:'Audio & media', description:'Convert Apple recordings and prepare efficient audio files for playback.', tools:audio }
 ];
+const launch = ["avif-to-png","avif-to-jpg","heic-to-jpg","jfif-to-jpg","webp-to-jpg","jxl-to-jpg","step-to-stl","step-to-3d-pdf","glb-to-stl","step-to-obj","svg-to-dxf","dxf-to-svg","pdf-to-markdown","docx-to-markdown","pdf-to-text","eml-to-pdf","csv-to-json","json-to-yaml","parquet-to-csv","pdf-to-cdr","cdr-to-pdf","caf-to-mp3","cdr-to-svg","3mf-to-stl","yaml-to-json"];
+const available = new Set(allHubs.flatMap(h=>h.tools.map(t=>t.slug)));
+for(const slug of launch)if(!available.has(slug))throw Error('Missing launch tool '+slug);
+const hubs = process.env.RFC_PHASE2_PREVIEW==='1'?allHubs:allHubs.map(h=>({...h,tools:launch.map(s=>h.tools.find(t=>t.slug===s)).filter(Boolean)})).filter(h=>h.tools.length);
 const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const json = o => JSON.stringify(o).replace(/</g,'\\u003c');
 const routes = new Set();
