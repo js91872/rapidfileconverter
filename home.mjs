@@ -46,7 +46,7 @@ const hubNotes = {
   cad: ['CAD & 3D','Drawings, parts and printable meshes.'],
   coreldraw: ['CorelDRAW','Artwork for editing, proofing and print.'],
   color: ['Images','Convert photos and web images.'],
-  files: ['Other file formats','Calendars, messages, subtitles and data files.']
+  files: ['Other file formats','Save email messages as PDF documents.']
 };
 
 export function home(hubs) {
