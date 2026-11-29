@@ -403,3 +403,106 @@ export const guideDetails = {
     "url": "https://developer.apple.com/library/archive/documentation/MusicAudio/Reference/CAFSpec/CAF_intro/CAF_intro.html"
   }
 };
+
+export const guidePractice = {
+  "heic-vs-jpg": [
+    "A 4032 × 3024 photo contains 12,192,768 pixels. Changing format alone need not reduce those dimensions. If a portal imposes a pixel limit, resize a separate copy in an image editor.",
+    "heic-to-jpg",
+    "avif-to-jpg"
+  ],
+  "avif-vs-png": [
+    "A 64 × 48 RGBA image has 12,288 bytes of raw pixel data at eight bits per channel. Compressed file sizes cannot be inferred from that figure. Test transparent artwork separately from opaque photographs.",
+    "avif-to-png",
+    "avif-to-jpg"
+  ],
+  "avif-vs-jpg": [
+    "For a product photo on a white page, white is a sensible flattening background. For a logo used on multiple backgrounds, retain an alpha-capable format instead. Compare edges against the actual destination background.",
+    "avif-to-jpg",
+    "avif-to-png"
+  ],
+  "jfif-vs-jpeg": [
+    "A filename change preserves every byte of the original file. A fresh JPEG encode does not necessarily do so. If the renamed copy opens and uploads successfully, there may be no need for another lossy encode.",
+    "jfif-to-jpg",
+    "webp-to-jpg"
+  ],
+  "webp-and-jpeg-xl": [
+    "A still JPEG cannot carry the frame timing of an animated WebP. If the recipient needs motion, send the original or use a supported animation format rather than treating a single frame as a complete conversion.",
+    "webp-to-jpg",
+    "jxl-to-jpg"
+  ],
+  "step-vs-stl": [
+    "A 12 mm hole interpreted as 12 inches becomes 304.8 mm. Check a known dimension before adjusting mesh quality: scale errors and faceting are separate problems.",
+    "step-to-stl",
+    "step-to-obj"
+  ],
+  "interactive-3d-pdf": [
+    "For a supplier review, send the PDF for visual discussion and the controlled STEP revision for geometry exchange. A screenshot of the PDF cannot substitute for the interactive model or approved drawing.",
+    "step-to-3d-pdf",
+    "step-to-stl"
+  ],
+  "glb-for-3d-printing": [
+    "The sample triangle has 0.01 m legs, equivalent to 10 mm. A one-triangle binary STL has 134 bytes. This checks scale and structure, but the open triangle is not a printable volume.",
+    "glb-to-stl",
+    "3mf-to-stl"
+  ],
+  "svg-dxf-cutting": [
+    "A square with coordinates from 0 to 10 at 1 mm per unit should have 10 mm sides and a 40 mm perimeter. Check both before using the same scale for a larger drawing.",
+    "svg-to-dxf",
+    "dxf-to-svg"
+  ],
+  "3mf-vs-stl": [
+    "For a two-part assembly, compare the relative position of both parts after export. A correct overall size does not establish that component placement, material assignments or print settings survived.",
+    "3mf-to-stl",
+    "glb-to-stl"
+  ],
+  "pdf-markdown-ai": [
+    "Keep a page identifier alongside each extracted section so a retrieved answer can be checked against its source. A table with part numbers and quantities should be compared row by row before ingestion.",
+    "pdf-to-markdown",
+    "pdf-to-text"
+  ],
+  "word-markdown": [
+    "A heading styled as Heading 2 should remain subordinate to Heading 1. A visually bold paragraph may not become a Markdown heading. Inspect the hierarchy rather than only the rendered font size.",
+    "docx-to-markdown",
+    "pdf-to-markdown"
+  ],
+  "pdf-text-extraction": [
+    "Search for a distinctive part number before and after extraction. If the number is present but its description appears in another column, the text exists but its reading order needs correction.",
+    "pdf-to-text",
+    "pdf-to-markdown"
+  ],
+  "email-pdf-records": [
+    "The fictional delivery sample contains order SAMPLE-001. Verify the subject and order reference in the PDF. Preserve the EML separately because message headers and attachments may matter later.",
+    "eml-to-pdf",
+    "pdf-to-text"
+  ],
+  "csv-json-identifiers": [
+    "The sample inventory contains 001 and 002. These are identifiers, not quantities. JSON strings preserve the leading zeros; converting them to numbers changes their meaning.",
+    "csv-to-json",
+    "json-to-yaml"
+  ],
+  "json-vs-yaml": [
+    "In the supplied configuration, enabled is a boolean and quantity is a number. Quoting either value changes its type in JSON. Compare parsed values rather than comparing indentation or line order.",
+    "json-to-yaml",
+    "yaml-to-json"
+  ],
+  "parquet-vs-csv": [
+    "An empty string and a missing value can become indistinguishable in a CSV export. Record the source schema and null convention before moving the data into a spreadsheet.",
+    "parquet-to-csv",
+    "csv-to-json"
+  ],
+  "pdf-coreldraw-editing": [
+    "A scanned logo is pixels, not editable vector paths. A native CDR save can contain that bitmap without reconstructing the original artwork. Test object selection and text editability in CorelDRAW; the online writer requires a configured native engine.",
+    "pdf-to-cdr",
+    "cdr-to-svg"
+  ],
+  "cdr-print-proof": [
+    "For an A4 job with 3 mm bleed on every edge, the artwork including bleed spans 216 × 303 mm. Confirm the actual printer specification and PDF page boxes; a larger page alone does not establish correct bleed.",
+    "cdr-to-pdf",
+    "cdr-to-svg"
+  ],
+  "caf-mp3-recordings": [
+    "At 128 kbit/s, one minute of constant-bitrate audio is approximately 960,000 bytes before metadata. Actual size varies with encoding mode. Compare duration and playback, not size alone.",
+    "caf-to-mp3",
+    "caf-to-mp3"
+  ]
+};
