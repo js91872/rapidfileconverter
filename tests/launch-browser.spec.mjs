@@ -25,3 +25,23 @@ test('Published SVG fixture produces calibrated DXF',async({page})=>{
  await page.goto(base+'svg-to-dxf/');await page.locator('#workspace input[type=file]').setInputFiles('public/samples/calibration-square.svg');await page.locator('[data-mm]').fill('1');await page.getByRole('button',{name:'Convert',exact:true}).click();await expect(page.locator('[role=status]')).toContainText('4 line segments');
  const [d]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download DXF'}).click()]);const out=await readFile(await d.path(),'utf8');expect(out).toContain('11\r\n10\r\n');expect(out).toContain('21\r\n-10\r\n');
 });
+
+test('Launch pages remain within mobile and desktop viewports',async({page})=>{
+ test.setTimeout(180000);
+ for(const width of [360,390,1440]){
+ await page.setViewportSize({width,height:900});
+ for(const route of ['',...launch.map(s=>s+'/'),'guides/','privacy/','editorial-policy/']){
+ await page.goto(base+route);await expect(page.locator('h1')).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),route+' at '+width).toBeTruthy();
+ }
+ }
+});
+test('Capture focused launch desktop and mobile screenshots',async({page})=>{
+ test.setTimeout(90000);
+ for(const [name,width,height] of [['desktop',1440,1000],['mobile',390,844]]){
+ await page.setViewportSize({width,height});
+ for(const route of ['', 'heic-to-jpg/','step-to-stl/','csv-to-json/','guides/','editorial-policy/']){
+ await page.goto(base+route);await page.screenshot({path:'test-results/launch/'+(route.replaceAll('/','')||'home')+'-'+name+'.png',fullPage:true});
+ }
+ }
+});
