@@ -212,3 +212,11 @@ details{border-bottom:1px solid var(--line);padding:9px 0}summary{font-weight:62
 .hub-card:nth-child(n){border-left:0}
 .hub-card:nth-child(n+2){border-top:1px solid var(--line)}
 }
+
+/* Keep intrinsic file inputs and CAD grid tracks inside narrow screens. */
+.cad-form,.file-workspace,.corel-form,.workspace .cad-settings{grid-template-columns:minmax(0,1fr);min-width:0;max-width:100%;width:100%}
+.cad-form>*,.file-workspace>*,.corel-form>*,.cad-settings>*,.cad-options>label,.corel-options>label{min-width:0;max-width:100%}
+.workspace .cad-drop,.workspace .corel-drop,.workspace .dropzone{grid-template-columns:minmax(0,1fr);min-width:0;max-width:100%}
+.workspace input[type=file]{width:100%;min-width:0;max-width:100%}
+.cad-stage,.cad-result,.cad-options,.corel-options{min-width:0;max-width:100%}
+@media(max-width:720px){.workspace label{max-width:100%;min-width:0}.workspace select{width:100%;min-width:0}.tool-head h1{overflow-wrap:anywhere}.workspace .cad-drop,.workspace .corel-drop,.workspace .dropzone{padding:14px}.cad-stage{width:100%}.cad-stage label{flex-wrap:wrap}.workspace fieldset{max-width:100%}}
