@@ -1,0 +1,17 @@
+import fs from 'node:fs/promises';
+import {execFileSync} from 'node:child_process';
+import {zipSync,strToU8} from 'fflate';
+const dir='public/samples';
+await fs.mkdir(dir,{recursive:true});
+const run=(cmd,args)=>execFileSync(cmd,args,{stdio:'inherit'});
+for(const [ext,codec] of [['png','png'],['jpg','mjpeg'],['webp','libwebp'],['avif','libaom-av1']])run('ffmpeg',['-loglevel','error','-f','lavfi','-i','testsrc=size=64x48:rate=1','-frames:v','1','-c:v',codec,'-threads','1','-y',dir+'/color-chart.'+ext]);
+await fs.copyFile(dir+'/color-chart.jpg',dir+'/color-chart.jfif');
+run('heif-enc',[dir+'/color-chart.png','-o',dir+'/color-chart.heic']);
+run('cjxl',[dir+'/color-chart.png',dir+'/color-chart.jxl']);
+run('ffmpeg',['-loglevel','error','-f','lavfi','-i','sine=frequency=440:duration=1','-c:a','pcm_s16le','-y',dir+'/tone.caf']);
+const entries={'[Content_Types].xml':'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>','_rels/.rels':'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>','word/document.xml':'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Calibration document</w:t></w:r></w:p><w:p><w:r><w:t>Reference length is 10 mm.</w:t></w:r></w:p></w:body></w:document>'};
+await fs.writeFile(dir+'/calibration.docx',zipSync(Object.fromEntries(Object.entries(entries).map(([k,v])=>[k,strToU8(v)]))));
+const bin=Buffer.alloc(36);[0,0,0,.01,0,0,0,.01,0].forEach((v,i)=>bin.writeFloatLE(v,i*4));
+const model={asset:{version:'2.0'},scene:0,scenes:[{nodes:[0]}],nodes:[{mesh:0}],meshes:[{primitives:[{attributes:{POSITION:0}}]}],buffers:[{byteLength:36}],bufferViews:[{buffer:0,byteOffset:0,byteLength:36}],accessors:[{bufferView:0,componentType:5126,count:3,type:'VEC3',min:[0,0,0],max:[.01,.01,0]}]};
+let j=Buffer.from(JSON.stringify(model));j=Buffer.concat([j,Buffer.alloc((4-j.length%4)%4,32)]);const h=Buffer.alloc(20);h.writeUInt32LE(0x46546c67,0);h.writeUInt32LE(2,4);h.writeUInt32LE(28+j.length+bin.length,8);h.writeUInt32LE(j.length,12);h.writeUInt32LE(0x4e4f534a,16);const ch=Buffer.alloc(8);ch.writeUInt32LE(bin.length,0);ch.writeUInt32LE(0x004e4942,4);await fs.writeFile(dir+'/triangle.glb',Buffer.concat([h,j,ch,bin]));
+console.log('Generated synthetic image, audio, DOCX and GLB fixtures.');
