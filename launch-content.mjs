@@ -358,7 +358,7 @@ export const converterDepth = {
   "avif-to-png": [
     [
       "Convert a transparent AVIF without adding a background",
-      "Select a single .avif image, click Convert and inspect the preview before downloading PNG. There is no JPEG-style quality slider because the output uses PNG compression. The converter draws the decoded image onto a browser canvas and exports PNG. It does not deliberately flatten transparent pixels onto a solid background."
+      "Select an .avif image, click Convert and inspect the preview before downloading PNG. There is no JPEG-style quality slider because the output uses PNG compression. The converter draws the decoded image onto a browser canvas and exports PNG. It does not deliberately flatten transparent pixels onto a solid background."
     ],
     [
       "Check the output for your editing workflow",
@@ -1130,3 +1130,6 @@ for (const [slug,heading,body] of [
     "Before sharing a STEP to 3D PDF export, confirm that the recipient can open interactive 3D content in a trusted desktop viewer. Retain the STEP model for engineering changes."
   ]
 ]) converterDepth[slug].push([heading,body]);
+
+// Keep one answer for each repeated question.
+for (const slug of ['3mf-to-stl','pdf-to-markdown','eml-to-pdf','parquet-to-csv']) launchContent[slug].faqs.shift();
