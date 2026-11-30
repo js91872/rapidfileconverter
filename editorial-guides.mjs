@@ -749,3 +749,110 @@ Object.assign(guideDepth, {
     ]
   ]
 });
+
+Object.assign(guideDepth, {
+  "pdf-markdown-ai": [
+    [
+      "Why Markdown is useful for document retrieval",
+      "PDF is designed to preserve the appearance of a page, whereas Markdown expresses text structure using headings, lists and links. For a search or retrieval-augmented generation workflow, a readable text representation can be easier to divide into meaningful sections. However, Markdown is not inherently more accurate than PDF. The quality of the extracted text, its organization and its connection to the original document determine whether it is useful."
+    ],
+    [
+      "Check the PDF before extracting",
+      "Try selecting a sentence and copying it into a plain text editor. If nothing is selectable, the document may consist of scanned images. If the pasted text contains unexpected characters, the PDF may have incomplete font mappings. The Rapid File Converter tool extracts available text using PDF.js; it does not perform OCR or reconstruct every table and diagram. Use an appropriate OCR workflow for scanned documents and review the recognized text separately."
+    ],
+    [
+      "Preserve technical identifiers and units",
+      "Consider a fictional spare-parts table containing part number 00124, quantity 2 and tightening torque 45 N·m. If the extracted text loses the leading zeros or separates the torque from its associated component, the resulting knowledge base can return misleading answers. Compare identifiers, decimal separators, symbols and units against the source. Keep each value associated with its original heading or table row."
+    ],
+    [
+      "Prepare sections for indexing",
+      "Divide the reviewed text at meaningful topic boundaries rather than cutting every fixed number of characters without regard to context. Keep a section title, source filename, revision and page reference with each passage. If a warning applies to the procedure that follows, preserve that relationship. Remove repeated running headers only when they do not carry useful revision or identification information."
+    ],
+    [
+      "Handle tables and illustrations deliberately",
+      "A two-column service procedure may extract in the wrong order, and a table may appear as a sequence of unrelated words. Reconstruct important tables manually or use a specialized extraction method, then compare the result with the PDF. Preserve references to figures when an illustration is needed to understand the instructions. Do not invent captions or describe unseen diagram details."
+    ],
+    [
+      "Validate before using the document with AI",
+      "Choose several questions whose answers you can verify directly in the original PDF. Check whether the extracted text contains the complete supporting passage and whether the retrieval system returns the correct revision. Keep the PDF available for citation and visual review. A successful Markdown download is only the beginning of a reliable knowledge-base workflow, not proof that an AI system will answer correctly."
+    ]
+  ],
+  "word-markdown": [
+    [
+      "Prepare the Word document using styles",
+      "Markdown represents semantic structure rather than fixed page layout. In Word, use Heading 1, Heading 2 and Heading 3 styles for the actual hierarchy instead of manually increasing font size or applying bold. Use real numbered lists and bullet lists rather than typing numbers or symbols into ordinary paragraphs. This gives the conversion engine more useful structural information."
+    ],
+    [
+      "Understand what happens to formatting",
+      "A DOCX file can contain headers, footers, page breaks, floating images, text boxes, comments and tracked changes. Markdown has no universal equivalent for many of these features. The site's browser conversion uses Mammoth and Turndown to transform supported document content into Markdown. Do not expect a page-perfect copy or assume that every embedded object is retained."
+    ],
+    [
+      "A worked technical procedure",
+      "Imagine a fictional instruction titled Inspection, with a subordinate heading Preparation, followed by three numbered steps and a warning paragraph. After conversion, confirm that Preparation remains subordinate to Inspection, that the steps remain in their intended order and that the warning is still associated with the relevant procedure. If the source relies on a colored text box to identify a warning, add an explicit textual label in the reviewed Markdown."
+    ],
+    [
+      "Manage illustrations and references",
+      "Technical publications often depend on numbered figures, callouts and cross-references. Keep the original DOCX and its approved illustrations. Check whether image references in the Markdown resolve to usable files in the destination system. If images are missing or represented differently, export authorized illustrations separately and restore their references. Do not assume that Word's automatic figure numbering remains dynamic in Markdown."
+    ],
+    [
+      "Check tables and links in the destination",
+      "Simple tables can be represented by Markdown extensions, but merged cells, nested tables and complex layouts may not translate cleanly. CommonMark itself does not define pipe-table syntax. Preview the output in the actual documentation platform and verify every important table value and hyperlink. If the platform does not support the required structure, use a supported alternative rather than relying on appearance in another editor."
+    ],
+    [
+      "Keep revision control separate from conversion",
+      "Use the converted Markdown as a reviewed working copy, not as an automatically approved replacement for a released manual. Record the source revision and compare changes before publishing. Resolve tracked changes and comments in the authorized source workflow first. Review warnings, part numbers and procedure order with the responsible document owner before releasing the new format."
+    ]
+  ],
+  "pdf-text-extraction": [
+    [
+      "Selectable text is not the same as reading order",
+      "A PDF may store individual text fragments at positions on a page rather than as a continuous paragraph. A viewer can display those fragments in the correct visual arrangement while an extractor returns them in a different sequence. Multi-column pages, sidebars and tables are especially susceptible. Always compare the extracted sequence with the visible document."
+    ],
+    [
+      "Distinguish scanned and digitally generated documents",
+      "Try selecting a known sentence in the PDF viewer. A scanned page may contain only an image, or it may contain an invisible OCR text layer. The presence of selectable text does not establish that recognition is accurate. This converter reads available text objects and does not add an OCR layer. If OCR is needed, use an appropriate tool and verify the recognized content."
+    ],
+    [
+      "Find errors using known reference values",
+      "Choose a distinctive reference number, a date and a measurement from the original document. Search for them in the extracted text and inspect their surrounding sentences. A fictional identifier such as AB-0012 must not become AB-001Z or lose its leading zeros. Compare minus signs, decimal points, degree symbols and accented characters when they affect meaning."
+    ],
+    [
+      "Deal with columns, headers and broken words",
+      "Repeated page headers may interrupt sentences, while a word split at the end of a printed line may appear as two fragments. Repair these only after checking the source. A hyphen in a part number may be meaningful and must not be removed by a blanket cleanup rule. Keep page boundaries or source references when the text will be used for search or citation."
+    ],
+    [
+      "Choose a suitable output for the next task",
+      "Plain text is convenient for keyword search, text comparison and simple processing. Markdown can add explicit section structure when the extracted material will be edited or indexed. Retain the PDF when exact visual arrangement, signatures, illustrations or page layout matter. Neither text format automatically preserves the complete visual or legal meaning of the source."
+    ],
+    [
+      "Troubleshoot empty or garbled output",
+      "If extraction returns no useful text, check for scanned pages, password restrictions or unsupported document structures. If characters are garbled, compare the same passage in another authorized viewer or extraction application. OCR may help with missing character mappings but can introduce new recognition errors. Do not treat a readable-looking result as verified until critical values have been checked."
+    ]
+  ],
+  "email-pdf-records": [
+    [
+      "Understand the difference between EML and PDF",
+      "An EML file can preserve an Internet message's headers, MIME body parts and attachments. A PDF is a presentation-oriented copy that can be convenient for reading, printing and sharing. The PDF does not necessarily retain every header, attachment or authentication-related field. Keep the original EML when the message may need to be examined later."
+    ],
+    [
+      "Prepare a message for conversion",
+      "Export the message as EML using the options provided by your email application. A screenshot or copied body text is not the same as an original message file. Confirm that you are authorized to process the message, especially when it contains customer information or confidential attachments. This site's EML to PDF tool uses server processing, so consult the privacy policy before uploading sensitive records."
+    ],
+    [
+      "Verify the message fields",
+      "Compare the sender, recipients, subject, displayed date and body with the original message. For the fictional delivery sample on this site, check that order reference SAMPLE-001 and the stated quantities remain readable. Pay attention to the displayed time zone when chronology matters. A visible From field alone does not establish the sender's identity or prove message authenticity."
+    ],
+    [
+      "Handle attachments and inline images separately",
+      "An email can include attached documents, embedded images and links to remote content. A PDF rendering may omit some of these items or represent them differently. Save authorized attachments separately and record their relationship to the original message. Avoid opening unexpected attachments or enabling remote content simply to reproduce the original appearance."
+    ],
+    [
+      "Organize a business record",
+      "For a fictional purchase-order correspondence, retain the EML and its associated attachments in the approved records system, then create a PDF reading copy if useful. Use a consistent filename containing a non-sensitive reference and date. Keep related messages in chronological order. Follow your organization's retention and access rules rather than assuming that a converted PDF replaces the original record."
+    ],
+    [
+      "When the PDF is not enough",
+      "If a dispute, audit or formal investigation requires original message metadata, consult the responsible records or legal professional about preservation requirements. Do not modify the original EML to make its PDF easier to read. For confidential correspondence that cannot leave an approved environment, use an authorized local email or PDF application instead of an online server converter."
+    ]
+  ]
+});
