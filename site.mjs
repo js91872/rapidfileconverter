@@ -1,3 +1,30 @@
+const seoDescriptions = {
+  "avif-to-png": "Convert AVIF to PNG online in your browser. Preserve decoded transparency, preview your image and download a PNG copy.",
+  "avif-to-jpg": "Convert AVIF to JPG online with adjustable JPEG quality and background color for compatible photo uploads.",
+  "heic-to-jpg": "Convert HEIC to JPG in your browser for iPhone photo sharing and compatible image uploads.",
+  "jfif-to-jpg": "Convert JFIF to JPG online, preview the JPEG image and download a compatible copy.",
+  "webp-to-jpg": "Convert WebP to JPG with adjustable JPEG quality and a background color for transparent images.",
+  "jxl-to-jpg": "Convert JXL to JPG in your browser for sharing JPEG XL images with older applications.",
+  "step-to-stl": "Convert STEP to STL for 3D printing with adjustable mesh quality. Check dimensions before importing into your slicer.",
+  "step-to-3d-pdf": "Convert STEP to 3D PDF with an interactive embedded model for review in compatible desktop PDF viewers.",
+  "step-to-obj": "Convert STEP to OBJ meshes for visualization and rendering. Choose mesh quality and check model dimensions.",
+  "glb-to-stl": "Convert GLB to STL in your browser for 3D printing. Check model scale and mesh geometry before slicing.",
+  "svg-to-dxf": "Convert SVG to DXF for CAD and cutting workflows. Adjust scale and curve segmentation before exporting.",
+  "dxf-to-svg": "Convert DXF to SVG for technical illustrations and web graphics. Review exported drawing geometry.",
+  "3mf-to-stl": "Convert 3MF to STL for compatible 3D printing workflows. Check part placement and dimensions before slicing.",
+  "pdf-to-markdown": "Convert PDF to Markdown locally for notes and AI workflows. Extract selectable text and review reading order.",
+  "docx-to-markdown": "Convert DOCX to Markdown in your browser. Extract Word headings, lists and links for text-based documentation.",
+  "pdf-to-text": "Convert PDF to text locally and download TXT files. Extract selectable text without OCR or file uploads.",
+  "eml-to-pdf": "Convert EML to PDF for readable email records. Review message details and keep the original email for attachments.",
+  "csv-to-json": "Convert CSV to JSON in your browser. Preserve text identifiers and review records before downloading.",
+  "json-to-yaml": "Convert JSON to YAML locally using pasted text or a file. Preview and download the converted configuration.",
+  "yaml-to-json": "Convert YAML to JSON locally. Preview structured data and download JSON for compatible applications.",
+  "parquet-to-csv": "Convert Parquet to CSV in your browser for spreadsheet analysis. Review exported data before opening in Excel.",
+  "pdf-to-cdr": "Convert PDF to CDR using a native CorelDRAW workflow. Check online writer availability or use the supported Windows method.",
+  "cdr-to-pdf": "Convert CDR to PDF for sharing CorelDRAW artwork. Check page dimensions, fonts and layout after export.",
+  "cdr-to-svg": "Convert CDR to SVG for web artwork and vector illustrations. Select a page and inspect the exported drawing.",
+  "caf-to-mp3": "Convert CAF to MP3 in your browser with adjustable bitrate for compatible audio playback."
+};
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import cad from './cad.mjs';
@@ -98,7 +125,7 @@ for(const h of hubs){
   const related=relatedTools(t,h.tools);
   const reading=guides.filter(g=>g.tool===t.slug).map(g=>`<p><a href="/guides/${g.slug}/">${esc(g.title)}</a></p>`).join('');
   const body=`${crumbs(h)}<header class="tool-heading"><h1>${esc(title)}</h1><p class="lede">${esc(t.description)}</p>${processingHTML(t.slug)}</header><section class="workspace" data-tool="${esc(t.slug)}" id="workspace" aria-label="Conversion workspace"><p>Opening converter…</p></section><noscript>Enable JavaScript to use this converter.</noscript>${sampleHTML(t.slug)}${['step-to-stl','step-to-obj','step-to-3d-pdf'].includes(t.slug)?'<aside class="sample-part"><strong>Try the clevis bracket</strong><p>This sample is 64 × 40 × 49 mm with a 12 mm pin bore. Compare those dimensions after conversion.</p><a download href="/samples/clevis-bracket.step">Download sample STEP (30 KB)</a>'+(isStep?' &nbsp; <a download href="/samples/clevis-bracket.pdf">Download its interactive 3D PDF</a>':'')+'</aside>':''}<article class="guide">${isStep?stepGuide:t.guide||''}${fileGuides[t.slug]||''}${expansionGuides[t.slug]||''}${practicalHTML}${(converterDepth[t.slug]||[]).map(([heading,body])=>`<section><h2>${esc(heading)}</h2><p>${esc(body)}</p></section>`).join('')}${evidence[t.slug]?`<section><h2>Check your ${esc(t.slug.replaceAll('-',' ').toUpperCase().replace(' TO ',' to '))} conversion</h2><p>${esc(evidence[t.slug][0])}</p><p><strong>Reference example:</strong> ${esc(evidence[t.slug][1])}</p><p><strong>Acceptance check:</strong> ${esc(evidence[t.slug][2])}</p></section>`:''}${verifiedSampleHTML(t.slug)}${reading}${faqs.length?faqHTML(faqs):''}</article>${related.length?'<nav aria-label="Related tools" class="related"><h2>Related tools</h2>'+related.map(x=>'<a href="/'+x.slug+'/">'+esc(x.title)+'</a>').join(' ')+'</nav>':''}<p class="hub-back"><a href="/hubs/${h.slug}/">All ${h.title} tools →</a></p>`;
-  await page(route,title+' | Rapid File Converter',t.description,body,{schema,script:`<script type="module">import('/${h.module}.mjs').then(tools=>{const tool=tools.default.find(t=>t.slug===${json(t.slug)});return tool.mount(document.getElementById('workspace'));}).catch(()=>document.getElementById('workspace').textContent='This converter could not open. Reload the page and try again.');</script>`});
+  await page(route,title+' | Rapid File Converter',seoDescriptions[t.slug]||t.description,body,{schema,script:`<script type="module">import('/${h.module}.mjs').then(tools=>{const tool=tools.default.find(t=>t.slug===${json(t.slug)});return tool.mount(document.getElementById('workspace'));}).catch(()=>document.getElementById('workspace').textContent='This converter could not open. Reload the page and try again.');</script>`});
  }
 }
 await page('/guides/','File conversion guides | Rapid File Converter','Practical guidance on choosing file formats and checking conversion results.', '<article class="guide"><h1>File conversion guides</h1><p>Choose a format for your next task and learn how to check the output.</p><ul>'+guides.map(g=>'<li><a href="/guides/'+g.slug+'/">'+esc(g.title)+'</a></li>').join('')+'</ul></article>');
