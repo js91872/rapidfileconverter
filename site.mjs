@@ -11,7 +11,7 @@ import {expansionGuides} from './expansion-guides.mjs';
 import {fileGuides} from './files-guides.mjs';
 import {hubGuides} from './hub-guides.mjs';
 import {relatedTools} from './related.mjs';
-import {guides,guideDetails,guidePractice} from './editorial-guides.mjs';
+import {guides,guideDetails,guidePractice,guideDepth} from './editorial-guides.mjs';
 import {launchContent,evidence} from './launch-content.mjs';
 import { home } from './home.mjs';
 import {guide as stepGuide, faqs as stepFaqs} from './step-guide.mjs';
@@ -93,7 +93,7 @@ for(const h of hubs){
 }
 await page('/guides/','File conversion guides | Rapid File Converter','Practical guidance on choosing file formats and checking conversion results.', '<article class="guide"><h1>File conversion guides</h1><p>Choose a format for your next task and learn how to check the output.</p><ul>'+guides.map(g=>'<li><a href="/guides/'+g.slug+'/">'+esc(g.title)+'</a></li>').join('')+'</ul></article>');
 function guideDetailHTML(g){const d=guideDetails[g.slug];if(!d)throw Error('Missing guide detail '+g.slug);return `<h2>Which format should you choose?</h2><p>${esc(d.choice)}</p><h2>Step-by-step checks</h2><ol>${d.steps.map(s=>'<li>'+esc(s)+'</li>').join('')}</ol><h2>Troubleshooting</h2><p>${esc(d.trouble)}</p><h2>Further reading</h2><p><a href="${esc(d.url)}">${esc(d.label)}</a> · <a href="/conversion-methodology/">Our conversion methodology</a></p>`;}
-for(const g of guides) await page('/guides/'+g.slug+'/',g.title+' | Rapid File Converter',g.intro,`<article class="guide"><p class="crumbs"><a href="/guides/">Guides</a></p><h1>${esc(g.title)}</h1><p class="lede">${esc(g.intro)}</p><h2>Practical example</h2><p>${esc(g.example)}</p>${sampleHTML(g.tool)}${guideDetailHTML(g)}<h2>Worked example and decision check</h2><p>${esc(guidePractice[g.slug][0])}</p><p>Related converters: ${[...new Set(guidePractice[g.slug].slice(1))].map(slug=>`<a href="/${esc(slug)}/">${esc(allHubs.flatMap(h=>h.tools).find(t=>t.slug===slug).title)}</a>`).join(' · ')}</p><h2>What conversion cannot guarantee</h2><p>${esc(g.limit)}</p><p><a href="/${g.tool}/">Open the relevant converter</a></p></article>`);
+for(const g of guides) await page('/guides/'+g.slug+'/',g.title+' | Rapid File Converter',g.intro,`<article class="guide"><p class="crumbs"><a href="/guides/">Guides</a></p><h1>${esc(g.title)}</h1><p class="lede">${esc(g.intro)}</p><h2>Practical example</h2><p>${esc(g.example)}</p>${sampleHTML(g.tool)}${(guideDepth[g.slug]||[]).map(([heading,body])=>`<h2>${esc(heading)}</h2><p>${esc(body)}</p>`).join('')}${guideDetailHTML(g)}<h2>Worked example and decision check</h2><p>${esc(guidePractice[g.slug][0])}</p><p>Related converters: ${[...new Set(guidePractice[g.slug].slice(1))].map(slug=>`<a href="/${esc(slug)}/">${esc(allHubs.flatMap(h=>h.tools).find(t=>t.slug===slug).title)}</a>`).join(' · ')}</p><h2>What conversion cannot guarantee</h2><p>${esc(g.limit)}</p><p><a href="/${g.tool}/">Open the relevant converter</a></p></article>`);
 for(const [slug,[title,desc,body]] of Object.entries(info)) await page('/'+slug+'/',title+' | Rapid File Converter',desc,`<article class="guide trust"><h1>${title}</h1><p class="lede">${desc}</p>${body}</article>`);
 await fs.writeFile('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+[...routes].map(r=>'<url><loc>'+base+r+'</loc></url>').join('')+'</urlset>');
 await fs.writeFile('dist/robots.txt','User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: '+base+'/sitemap.xml\n');
