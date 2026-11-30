@@ -506,3 +506,133 @@ export const guidePractice = {
     "caf-to-mp3"
   ]
 };
+
+
+export const guideDepth = {
+  "step-vs-stl": [
+    [
+      "What actually changes during export",
+      "STEP can describe curved surfaces and solid boundaries mathematically. STL approximates those surfaces with flat triangles. A circular bore therefore becomes a polygonal boundary, even when the original CAD model contains an exact circle. Keep STEP as the master when another engineer needs to modify geometry. A mesh export is a separate deliverable, not a replacement for the CAD model."
+    ],
+    [
+      "Selecting mesh resolution",
+      "Start with standard resolution and inspect curved features rather than assuming the largest file is best. Fine tessellation increases triangle count, processing time and file size. Flat faces need fewer triangles than curved surfaces. For a small bore, compare the exported diameter and the appearance of its circumference in the destination software. The appropriate deviation depends on the intended use and manufacturing tolerance."
+    ],
+    [
+      "Checking a supplier handoff",
+      "Record the source revision, intended units and one known overall dimension. Import the STL into the slicer and check the bounding dimensions, then examine internal holes and thin walls. If a slicer reports non-manifold edges or missing surfaces, return to the CAD source and inspect whether the model is a closed solid. Automatic mesh repair can change geometry; compare the repaired result before accepting it."
+    ],
+    [
+      "When STL is the wrong deliverable",
+      "For CNC machining or editable mechanical design, ask the recipient whether STEP is accepted. An STL cannot reliably recover exact cylindrical surfaces, design constraints or feature history. Even STEP may not preserve the original application’s parametric history. Provide the approved drawing separately when tolerances, material and finish matter."
+    ]
+  ],
+  "interactive-3d-pdf": [
+    [
+      "What makes the PDF interactive",
+      "A 3D PDF can contain an embedded model alongside a normal page representation. A compatible viewer can display and rotate that model, whereas an ordinary PDF containing screenshots cannot. The sample on this site is intended to demonstrate the difference. Embedded geometry is useful for communication but should not be assumed to retain every property of the source CAD assembly."
+    ],
+    [
+      "Prepare the model before sharing",
+      "Remove components and internal geometry that the recipient does not need to see, using your authorized CAD application. Check the assembly revision and orientation. A review copy should contain only information approved for release; a hidden component or an internal model detail may still be present in the embedded data. Do not treat a static preview as proof that confidential geometry was removed."
+    ],
+    [
+      "Review the file on the receiving computer",
+      "Open the PDF in a compatible desktop viewer, not just a browser tab. Follow the viewer’s security guidance for trusted 3D documents. Rotate the model, zoom into the clevis bore and inspect the available model controls. If the recipient cannot access interactive content, supply approved static views as a fallback. Do not ask recipients to disable security globally."
+    ],
+    [
+      "Use in technical publications",
+      "A service instruction can use a 3D model to clarify component orientation or access, while numbered illustrations and written instructions explain the actual procedure. Keep revision identifiers consistent between the model, drawing and publication. An interactive review file does not establish torque values, assembly clearances or service procedures; those must come from approved technical information."
+    ]
+  ],
+  "glb-for-3d-printing": [
+    [
+      "Visual appearance versus printable shape",
+      "GLB can contain mesh geometry, textures, materials, transforms and animation. A painted bolt head or a normal-map detail may look three-dimensional on screen without adding physical geometry. STL records triangles only. If a detail must appear on the printed part, it needs to exist in the actual mesh."
+    ],
+    [
+      "Units and transforms",
+      "glTF uses metres for linear distances. Slicers commonly interpret STL coordinates as millimetres. A model spanning 0.25 metres should therefore span 250 millimetres when the conversion is intended to preserve physical scale. Check the imported bounding box and a known feature. Scene transforms can affect placement and orientation, so inspect the assembled output rather than relying on individual mesh dimensions."
+    ],
+    [
+      "Prepare a printable volume",
+      "Look for open boundaries, intersecting surfaces, reversed faces and walls thinner than the intended printing process can reproduce. A visually convincing scene can consist of disconnected surfaces. Use mesh inspection in the destination slicer and repair deliberately. Inspect the layer preview for missing regions and unexpected internal walls."
+    ],
+    [
+      "Choose the right source",
+      "For a decorative object, a mesh may be adequate. For a dimension-critical mechanical part, obtain the original CAD geometry where possible. Converting GLB to STL does not add engineering tolerances or turn a visual model into a validated mechanical design."
+    ]
+  ],
+  "svg-dxf-cutting": [
+    [
+      "Separate appearance from cutting geometry",
+      "SVG may use fills, strokes, clipping masks and text to describe an illustration. A cutting workflow usually needs explicit paths. A thick stroke on screen is not necessarily a pair of cutting contours. Decide whether the intended cut follows the centreline or the outline, and prepare the artwork accordingly before conversion."
+    ],
+    [
+      "Establish scale with a calibration shape",
+      "An SVG viewBox defines a coordinate system, not by itself a physical cutting size. Use a known reference shape and choose the conversion scale deliberately. For example, a 10-unit square at one millimetre per unit should import as 10 by 10 millimetres. If the machine software reports a different size, correct the scale before preparing the production job."
+    ],
+    [
+      "Inspect paths before sending to the machine",
+      "Convert lettering to outlines in the source editor when required. Remove duplicate paths, hidden objects and unsupported effects. Check whether contours that should be closed actually meet at their endpoints. Curves may be represented by short line segments in this converter; inspect smoothness and entity count in the destination application."
+    ],
+    [
+      "Prepare the cutting job separately",
+      "DXF conversion does not determine kerf compensation, cutting order, material settings or safe machine operation. Set these in the approved machine software and follow its operating instructions. Inspect a preview and use an appropriate test piece before committing valuable material."
+    ]
+  ],
+  "3mf-vs-stl": [
+    [
+      "What is inside a 3MF project",
+      "3MF is a package format that can describe meshes, objects, units and build placement. Some applications also store slicer-specific settings or additional project information. STL has no equivalent project structure. A successful geometry export therefore does not mean the original printing project has been reproduced."
+    ],
+    [
+      "Multiple objects and placement",
+      "Before converting a multi-object file, record the number of parts and their relative placement. A combined STL may contain disconnected shells without preserving separate object identities. If each part needs its own material or orientation, use the original project or export separate meshes in a compatible application."
+    ],
+    [
+      "Verify physical dimensions",
+      "3MF can declare a unit, whereas STL does not carry an explicit unit declaration. Check the imported dimensions in the slicer. Compare the height of a known feature and the overall bounding box. A correct bounding box alone cannot establish that every component is in the correct position."
+    ],
+    [
+      "Rebuild the print setup",
+      "Review supports, layer height, material assignments and orientation in the destination slicer. Inspect the layer preview for missing or merged features. Keep the original 3MF because it may contain settings that cannot be recovered from the STL."
+    ]
+  ],
+  "pdf-coreldraw-editing": [
+    [
+      "Identify the PDF contents first",
+      "A PDF page may contain text objects, vector paths, raster images or a mixture. Zooming in can reveal pixelation but is not a complete test of editability. In a suitable PDF or drawing application, inspect whether text and individual objects can be selected. A scanned document normally contains a raster representation rather than the original drawing objects."
+    ],
+    [
+      "Native CDR versus an intermediate format",
+      "A native CDR file must be written by software that supports the format. Renaming a PDF or SVG to .cdr does not create a valid CorelDRAW document. Rapid File Converter offers a Windows-assisted method using an installed licensed copy of CorelDRAW. The online native writer is not available unless a compatible worker has been configured."
+    ],
+    [
+      "A practical editing workflow",
+      "Keep the source PDF unchanged. Open a copy in CorelDRAW, review the import options available in your version, and save under a new CDR filename. Check text, clipping, gradients and page dimensions before editing. If fonts are missing, obtain authorized fonts or ask for artwork with outlined lettering; outlines preserve appearance but remove ordinary text editing."
+    ],
+    [
+      "When to request original artwork",
+      "If a logo is flattened into a bitmap, importing it into CDR will not recreate the original layers. Vector tracing can approximate shapes but requires inspection and cleanup. For packaging, technical illustrations or brand-critical work, request the original editable artwork whenever possible. Compare a fresh PDF proof against the supplied PDF before approving the result."
+    ]
+  ],
+  "cdr-print-proof": [
+    [
+      "Start with the printer’s specification",
+      "Ask for the required trim size, bleed, color profile, font handling and PDF standard before exporting. Requirements differ by printing process and supplier. A PDF that opens correctly on screen is not automatically ready for press. Keep the original CDR as the editable master."
+    ],
+    [
+      "Check page geometry",
+      "For an A4 document with 3 mm bleed on each side, the artwork including bleed spans 216 by 303 mm. Check the PDF page boxes in a suitable preflight application, not just the visible page size. Artwork intended to reach the trim edge must extend into the required bleed region. Crop marks and safe margins are separate considerations."
+    ],
+    [
+      "Inspect fonts, images and color",
+      "Compare each exported page with the source. Look for substituted fonts, missing symbols, shifted text, clipped artwork and unexpected transparency changes. Check image resolution at the final printed size. A screen preview cannot establish correct CMYK separations, spot colors or output intent; use suitable preflight software and the printer’s requirements."
+    ],
+    [
+      "Understand the online conversion limits",
+      "This site uses a server-side drawing import and PDF export workflow rather than a native CorelDRAW installation for CDR to PDF. Compatibility varies by CDR version and drawing features. The upload limit is 20 MiB and compressed drawing packages must unpack to no more than 192 MiB. Large or complex artwork may need local export in CorelDRAW. Treat the result as a review copy until its fidelity and print requirements have been checked."
+    ]
+  ]
+};
