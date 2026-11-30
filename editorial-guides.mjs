@@ -1325,3 +1325,89 @@ for (const [slug,title,heading,paragraph] of [
   guide.title = title;
   guideDepth[slug].unshift([heading,paragraph]);
 }
+
+for (const [slug,intro] of [
+  [
+    "heic-vs-jpg",
+    "HEIC vs JPG: compare compatibility, compression and photo quality before exporting iPhone images."
+  ],
+  [
+    "avif-vs-png",
+    "AVIF vs PNG: compare transparency, compression and image quality for editing and web delivery."
+  ],
+  [
+    "avif-vs-jpg",
+    "AVIF vs JPG: compare photo compression, compatibility and quality when choosing an image format."
+  ],
+  [
+    "jfif-vs-jpeg",
+    "JFIF vs JPG: understand JPEG file extensions, when renaming works and when to convert an image."
+  ],
+  [
+    "webp-and-jpeg-xl",
+    "Compare WebP and JPEG XL compatibility, transparency and image quality before exporting a JPEG copy."
+  ],
+  [
+    "step-vs-stl",
+    "STEP vs STL: understand CAD geometry, mesh quality and scale before preparing a model for 3D printing."
+  ],
+  [
+    "interactive-3d-pdf",
+    "Learn how to create an interactive 3D PDF from STEP and check viewer compatibility before sharing CAD models."
+  ],
+  [
+    "glb-for-3d-printing",
+    "Prepare GLB models for 3D printing by checking mesh geometry, scale and material limitations."
+  ],
+  [
+    "svg-dxf-cutting",
+    "SVG vs DXF: compare vector and CAD formats for laser cutting, including scale and curve accuracy."
+  ],
+  [
+    "3mf-vs-stl",
+    "3MF vs STL: compare print settings, geometry and slicer compatibility before converting a 3D model."
+  ],
+  [
+    "pdf-markdown-ai",
+    "Learn how PDF to Markdown extraction can prepare selectable text for AI and RAG, and how to check reading order."
+  ],
+  [
+    "word-markdown",
+    "Word to Markdown: prepare DOCX headings, lists and links for text-based technical documentation."
+  ],
+  [
+    "pdf-text-extraction",
+    "Learn how to extract text from PDF files, check reading order and identify when scanned pages require OCR."
+  ],
+  [
+    "email-pdf-records",
+    "Learn how to save EML email files as PDF records while retaining original headers and attachments."
+  ],
+  [
+    "csv-json-identifiers",
+    "Learn how CSV to JSON conversion can preserve leading zeros in identifiers and how to validate exported records."
+  ],
+  [
+    "json-vs-yaml",
+    "JSON vs YAML: compare syntax, configuration structure and conversion limitations."
+  ],
+  [
+    "parquet-vs-csv",
+    "Parquet vs CSV: compare typed schemas, file size and spreadsheet compatibility before exporting data."
+  ],
+  [
+    "pdf-coreldraw-editing",
+    "Learn how PDF to CDR conversion works in CorelDRAW and why flattened artwork may remain uneditable."
+  ],
+  [
+    "cdr-print-proof",
+    "Learn how to check CDR to PDF exports for page dimensions, fonts, artwork and print requirements."
+  ],
+  [
+    "caf-mp3-recordings",
+    "Learn how CAF to MP3 conversion works and choose bitrate settings for sharing Apple audio recordings."
+  ]
+]) guides.find(g=>g.slug===slug).intro=intro;
+guides.find(g=>g.slug==='caf-mp3-recordings').title='CAF to MP3: how to convert Apple audio recordings';
+guideDepth['caf-mp3-recordings'][0][0]='CAF to MP3 bitrate settings';
+guideDepth['pdf-coreldraw-editing'][0][0]='Preparing artwork for PDF to CDR conversion';
