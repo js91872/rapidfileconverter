@@ -14,6 +14,12 @@ curl -fsS http://127.0.0.1:3172/api/corel/capabilities
 
 Open http://127.0.0.1:3172/ on the host. To serve a public domain, proxy HTTPS traffic from your existing web server to that address. Set the outer proxy's upload limit to 36 MB and read timeout to 260 seconds, and disable response buffering for the streaming CAD API. The workers enforce smaller limits per format. Use a separate virtual host from Navorika.
 
+### External reverse proxy configuration
+
+The default gateway binds only to loopback. If a hosting provider's reverse proxy cannot reach loopback, set `RFC_BIND_ADDRESS` in the untracked local `.env` file to an interface reachable by that proxy. Use `0.0.0.0` only when necessary and restrict inbound TCP 3172 to the provider's verified proxy network using a provider firewall or Docker-aware host firewall. Do not assume UFW alone filters published Docker ports. Never expose worker ports. Keep SSH access and other sites unaffected.
+
+For an existing deployment with a manually edited Compose file, inspect `git diff -- compose.yaml` first. Preserve any unrelated local settings. Back up the file outside the repository, configure the local environment, and reconcile the old bind-address edit before pulling the new revision. Check `docker compose -f compose.yaml -f compose.vps.yaml config` for the expected published address before recreating the web container. Verify local and public HTTPS access after the update.
+
 The same-origin gateway serves four components: static pages, a CAD worker, a Corel artwork worker and a Python image/file service. Keep worker ports off the public network. Verify the two capability endpoints and run sample files before making the installation public. Some export formats require separately provisioned engines; availability depends on the running installation.
 
 ## Frontend preview
