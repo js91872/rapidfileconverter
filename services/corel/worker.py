@@ -101,7 +101,7 @@ def validate_cdr(path):
         with zipfile.ZipFile(path) as archive:
             entries = archive.infolist()
             if len(entries) > 5000 or sum(e.file_size for e in entries) > 192 * 1024 * 1024:
-                raise ConversionError("The drawing package exceeds the unpacked size limit.")
+                raise ConversionError("This CDR expands beyond 192 MiB or contains too many internal files. Save a smaller drawing, split its pages in CorelDRAW, or export locally. A small upload can still require substantial memory.")
             if any(e.filename.lower() in ("content/riffdata.cdr", "content/root.dat") for e in entries):
                 return
     raise ConversionError("This file does not contain a supported CorelDRAW drawing.")

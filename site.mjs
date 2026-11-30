@@ -11,8 +11,8 @@ import {expansionGuides} from './expansion-guides.mjs';
 import {fileGuides} from './files-guides.mjs';
 import {hubGuides} from './hub-guides.mjs';
 import {relatedTools} from './related.mjs';
-import {guides,guideDetails} from './editorial-guides.mjs';
-import {launchContent} from './launch-content.mjs';
+import {guides,guideDetails,guidePractice,guideDepth} from './editorial-guides.mjs';
+import {launchContent,evidence,converterDepth} from './launch-content.mjs';
 import { home } from './home.mjs';
 import {guide as stepGuide, faqs as stepFaqs} from './step-guide.mjs';
 
@@ -34,6 +34,15 @@ const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const json = o => JSON.stringify(o).replace(/</g,'\\u003c');
 const routes = new Set();
 const samples = {
+ "avif-to-png":["color-chart.avif","Synthetic color chart","Expected: 64 × 48 PNG."],
+ "avif-to-jpg":["color-chart.avif","Synthetic color chart","Expected: 64 × 48 JPEG."],
+ "heic-to-jpg":["color-chart.heic","Synthetic color chart","Expected: 64 × 48 JPEG."],
+ "jfif-to-jpg":["color-chart.jfif","Synthetic color chart","Expected: 64 × 48 JPEG."],
+ "webp-to-jpg":["color-chart.webp","Synthetic color chart","Expected: 64 × 48 JPEG."],
+ "jxl-to-jpg":["color-chart.jxl","Synthetic color chart","Expected: 64 × 48 JPEG."],
+ "docx-to-markdown":["calibration.docx","Synthetic calibration document","Expected: text including Reference length is 10 mm."],
+ "glb-to-stl":["triangle.glb","Single triangle model","Expected: one triangle with 10 mm sides using metre-to-mm scaling."],
+ "caf-to-mp3":["tone.caf","One-second synthetic 440 Hz tone","Expected: playable MP3 with approximately one second duration."],
  'csv-to-json':['inventory.csv','Inventory with leading-zero identifiers','Expected: two JSON records with id strings 001 and 002.'],
  'json-to-yaml':['configuration.json','Nested configuration','Expected: enabled is true, items contains bolt and nut, quantity is 4.'],
  'yaml-to-json':['configuration.yaml','Nested configuration','Expected: equivalent JSON values and types.'],
@@ -42,14 +51,31 @@ const samples = {
  'pdf-to-text':['clevis-bracket.pdf','Clevis review PDF','Expected: selectable text only; the 3D model is not exported.'],
  'pdf-to-markdown':['clevis-bracket.pdf','Clevis review PDF','Expected: page headings and available selectable text.']
 };
+const verifiedSamples = {
+ 'avif-to-png': ['Decoded sample image','The automated browser test converted the published AVIF sample and verified the eight-byte PNG signature. This checks format recognition, not alpha fidelity or every AVIF variant.'],
+ 'csv-to-json': ['Inventory sample result','The automated test parsed the downloaded JSON and confirmed both records, including the string identifiers 001 and 002 and string quantities 4 and 8.'],
+ 'pdf-to-text': ['Sample PDF text result','The automated test downloaded the extracted text and checked for the Page 1 label. This does not establish complete reading-order accuracy.'],
+ 'svg-to-dxf': ['Calibration square result','The automated test reported four line segments and checked a 10-unit DXF coordinate at the selected scale of 1 mm per SVG unit. Verify the complete drawing in CAD before use.']
+};
+function verifiedSampleHTML(slug){
+ const v=verifiedSamples[slug];if(!v)return '';
+ return `<section><h2>${esc(v[0])}</h2><p>${esc(v[1])}</p><p>Tested on 30 November 2026 using synthetic or public sample files. <a href="https://github.com/js91872/rapidfileconverter/actions/runs/46358295526">View the browser validation run</a>. Try the sample above to reproduce the conversion.</p></section>`;
+}
 function sampleHTML(slug){const s=samples[slug];return s?`<aside class="sample-part"><h2>Try a sample file</h2><p>${esc(s[1])}. ${esc(s[2])}</p><a download href="/samples/${esc(s[0])}">Download ${esc(s[0])}</a></aside>`:'';}
 
+const serverLaunch = new Set(['step-to-stl','step-to-obj','step-to-3d-pdf','dxf-to-svg','3mf-to-stl','cdr-to-pdf','cdr-to-svg','eml-to-pdf']);
+function processingHTML(slug){
+ if(!launch.includes(slug))return '';
+ const mode=slug==='pdf-to-cdr'?'assisted':serverLaunch.has(slug)?'server':'local';
+ const copy={local:'On your device — file contents are processed in your browser.',server:'Server conversion — your file is sent to a conversion worker.',assisted:'CorelDRAW required — use the local Windows method or a configured online writer.'};
+ return '<p class="processing-note" data-processing="'+mode+'">'+copy[mode]+' <a href="/privacy/">Privacy details</a></p>';
+}
 const headNav = hubs.map(h=>`<a href="/hubs/${h.slug}/">${h.title}</a>`).join('');
 const footer = `<footer class="sitefoot"><div class="wrap"><a class="brand" href="/">Rapid<span>File</span>Converter</a><nav aria-label="Site information"><a href="/guides/">Guides</a> <a href="/about/">About</a> <a href="/contact/">Contact</a> <a href="/privacy/">Privacy</a> <a href="/terms/">Terms</a> <a href="/disclaimer/">Disclaimer</a> <a href="/editorial-policy/">Editorial policy</a> <a href="/conversion-methodology/">Methodology</a> <a href="/advertising-disclosure/">Advertising disclosure</a></nav></div></footer>`;
 async function page(route,title,desc,body,{schema=[],script=''}={}) {
  if(routes.has(route)) throw Error('Duplicate route '+route);
  routes.add(route);
- const html=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><meta name="theme-color" content="#e5322d"><link rel="canonical" href="${base}${route}"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css">${schema.map(s=>`<script type="application/ld+json">${json(s)}</script>`).join('')}</head><body><a class="skip" href="#content">Skip to content</a><header class="mast"><div class="wrap"><a class="brand" aria-label="Rapid File Converter home" href="/">Rapid<span>File</span>Converter</a><nav class="nav" aria-label="Conversion hubs">${headNav}</nav></div></header><main class="wrap" id="content">${body}</main>${footer}${script}</body></html>`;
+ const html=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><meta name="theme-color" content="#e5322d"><link rel="canonical" href="${base}${route}"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css">${[{"@context":"https://schema.org","@type":"WebSite","@id":base+"/#website",name:"Rapid File Converter",url:base+"/",publisher:{"@type":"Organization","@id":base+"/#publisher",name:"Rapid File Converter",url:base+"/",}},...schema].map(s=>`<script type="application/ld+json">${json(s)}</script>`).join('')}</head><body><a class="skip" href="#content">Skip to content</a><header class="mast"><div class="wrap"><a class="brand" aria-label="Rapid File Converter home" href="/">Rapid<span>File</span>Converter</a><nav class="nav" aria-label="Conversion hubs">${headNav}</nav></div></header><main class="wrap" id="content">${body}</main>${footer}${script}</body></html>`;
  const dir=path.join('dist',route);await fs.mkdir(dir,{recursive:true});await fs.writeFile(path.join(dir,'index.html'),html);
 }
 function cards(tools){return '<ul class="tool-list">'+tools.map(t=>`<li><a href="/${t.slug}/"><strong>${esc(t.title)}</strong><span>${esc(t.description)}</span></a></li>`).join('')+'</ul>'}
@@ -71,13 +97,13 @@ for(const h of hubs){
   if(faqs.length)schema.push({'@context':'https://schema.org','@type':'FAQPage',mainEntity:faqs.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))});
   const related=relatedTools(t,h.tools);
   const reading=guides.filter(g=>g.tool===t.slug).map(g=>`<p><a href="/guides/${g.slug}/">${esc(g.title)}</a></p>`).join('');
-  const body=`${crumbs(h)}<header class="tool-heading"><h1>${esc(title)}</h1><p class="lede">${esc(t.description)}</p></header><section class="workspace" id="workspace" aria-label="Conversion workspace"><p>Opening converter…</p></section><noscript>Enable JavaScript to use this converter.</noscript>${sampleHTML(t.slug)}${['step-to-stl','step-to-obj','step-to-3d-pdf'].includes(t.slug)?'<aside class="sample-part"><strong>Try the clevis bracket</strong><p>This sample is 64 × 40 × 49 mm with a 12 mm pin bore. Compare those dimensions after conversion.</p><a download href="/samples/clevis-bracket.step">Download sample STEP (30 KB)</a>'+(isStep?' &nbsp; <a download href="/samples/clevis-bracket.pdf">Download its interactive 3D PDF</a>':'')+'</aside>':''}<article class="guide">${isStep?stepGuide:t.guide||''}${fileGuides[t.slug]||''}${expansionGuides[t.slug]||''}${practicalHTML}${reading}${faqs.length?faqHTML(faqs):''}</article>${related.length?'<nav aria-label="Related tools" class="related"><h2>Related tools</h2>'+related.map(x=>'<a href="/'+x.slug+'/">'+esc(x.title)+'</a>').join(' ')+'</nav>':''}<p class="hub-back"><a href="/hubs/${h.slug}/">All ${h.title} tools →</a></p>`;
+  const body=`${crumbs(h)}<header class="tool-heading"><h1>${esc(title)}</h1><p class="lede">${esc(t.description)}</p>${processingHTML(t.slug)}</header><section class="workspace" data-tool="${esc(t.slug)}" id="workspace" aria-label="Conversion workspace"><p>Opening converter…</p></section><noscript>Enable JavaScript to use this converter.</noscript>${sampleHTML(t.slug)}${['step-to-stl','step-to-obj','step-to-3d-pdf'].includes(t.slug)?'<aside class="sample-part"><strong>Try the clevis bracket</strong><p>This sample is 64 × 40 × 49 mm with a 12 mm pin bore. Compare those dimensions after conversion.</p><a download href="/samples/clevis-bracket.step">Download sample STEP (30 KB)</a>'+(isStep?' &nbsp; <a download href="/samples/clevis-bracket.pdf">Download its interactive 3D PDF</a>':'')+'</aside>':''}<article class="guide">${isStep?stepGuide:t.guide||''}${fileGuides[t.slug]||''}${expansionGuides[t.slug]||''}${practicalHTML}${(converterDepth[t.slug]||[]).map(([heading,body])=>`<section><h2>${esc(heading)}</h2><p>${esc(body)}</p></section>`).join('')}${evidence[t.slug]?`<section><h2>Compare and verify your conversion</h2><p>${esc(evidence[t.slug][0])}</p><p><strong>Reference example:</strong> ${esc(evidence[t.slug][1])}</p><p><strong>Acceptance check:</strong> ${esc(evidence[t.slug][2])}</p></section>`:''}${verifiedSampleHTML(t.slug)}${reading}${faqs.length?faqHTML(faqs):''}</article>${related.length?'<nav aria-label="Related tools" class="related"><h2>Related tools</h2>'+related.map(x=>'<a href="/'+x.slug+'/">'+esc(x.title)+'</a>').join(' ')+'</nav>':''}<p class="hub-back"><a href="/hubs/${h.slug}/">All ${h.title} tools →</a></p>`;
   await page(route,title+' | Rapid File Converter',t.description,body,{schema,script:`<script type="module">import('/${h.module}.mjs').then(tools=>{const tool=tools.default.find(t=>t.slug===${json(t.slug)});return tool.mount(document.getElementById('workspace'));}).catch(()=>document.getElementById('workspace').textContent='This converter could not open. Reload the page and try again.');</script>`});
  }
 }
 await page('/guides/','File conversion guides | Rapid File Converter','Practical guidance on choosing file formats and checking conversion results.', '<article class="guide"><h1>File conversion guides</h1><p>Choose a format for your next task and learn how to check the output.</p><ul>'+guides.map(g=>'<li><a href="/guides/'+g.slug+'/">'+esc(g.title)+'</a></li>').join('')+'</ul></article>');
 function guideDetailHTML(g){const d=guideDetails[g.slug];if(!d)throw Error('Missing guide detail '+g.slug);return `<h2>Which format should you choose?</h2><p>${esc(d.choice)}</p><h2>Step-by-step checks</h2><ol>${d.steps.map(s=>'<li>'+esc(s)+'</li>').join('')}</ol><h2>Troubleshooting</h2><p>${esc(d.trouble)}</p><h2>Further reading</h2><p><a href="${esc(d.url)}">${esc(d.label)}</a> · <a href="/conversion-methodology/">Our conversion methodology</a></p>`;}
-for(const g of guides) await page('/guides/'+g.slug+'/',g.title+' | Rapid File Converter',g.intro,`<article class="guide"><p class="crumbs"><a href="/guides/">Guides</a></p><h1>${esc(g.title)}</h1><p class="lede">${esc(g.intro)}</p><h2>Practical example</h2><p>${esc(g.example)}</p>${sampleHTML(g.tool)}${guideDetailHTML(g)}<h2>What conversion cannot guarantee</h2><p>${esc(g.limit)}</p><p><a href="/${g.tool}/">Open the relevant converter</a></p></article>`);
+for(const g of guides) await page('/guides/'+g.slug+'/',g.title+' | Rapid File Converter',g.intro,`<article class="guide"><p class="crumbs"><a href="/guides/">Guides</a></p><h1>${esc(g.title)}</h1><p class="lede">${esc(g.intro)}</p><p>Published by <a href="/about/">Rapid File Converter</a> · <a href="/editorial-policy/">Editorial policy</a></p><h2>Practical example</h2><p>${esc(g.example)}</p>${sampleHTML(g.tool)}${(guideDepth[g.slug]||[]).map(([heading,body])=>`<h2>${esc(heading)}</h2><p>${esc(body)}</p>`).join('')}${guideDetailHTML(g)}<h2>Worked example and decision check</h2><p>${esc(guidePractice[g.slug][0])}</p><p>Related converters: ${[...new Set(guidePractice[g.slug].slice(1))].map(slug=>`<a href="/${esc(slug)}/">${esc(allHubs.flatMap(h=>h.tools).find(t=>t.slug===slug).title)}</a>`).join(' · ')}</p><h2>What conversion cannot guarantee</h2><p>${esc(g.limit)}</p><p><a href="/${g.tool}/">Open the relevant converter</a></p></article>`,{schema:[{"@context":"https://schema.org","@type":"Article",headline:g.title,description:g.intro,mainEntityOfPage:base+"/guides/"+g.slug+"/",author:{"@type":"Organization","@id":base+"/#publisher",name:"Rapid File Converter",url:base+"/about/"},publisher:{"@id":base+"/#publisher"}}]});
 for(const [slug,[title,desc,body]] of Object.entries(info)) await page('/'+slug+'/',title+' | Rapid File Converter',desc,`<article class="guide trust"><h1>${title}</h1><p class="lede">${desc}</p>${body}</article>`);
 await fs.writeFile('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+[...routes].map(r=>'<url><loc>'+base+r+'</loc></url>').join('')+'</urlset>');
 await fs.writeFile('dist/robots.txt','User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: '+base+'/sitemap.xml\n');

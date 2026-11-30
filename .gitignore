@@ -5,3 +5,7 @@ node_modules/
 .pytest_cache/
 .codex/
 .openai/
+
+# Host-specific deployment settings
+.env
+compose.yaml.bak

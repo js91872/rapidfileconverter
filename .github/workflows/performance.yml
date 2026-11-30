@@ -1,0 +1,37 @@
+name: Launch performance and accessibility
+on:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  lighthouse:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg libjxl-tools libheif-examples libheif-plugin-x265
+      - run: npm install --no-audit --no-fund
+      - run: node generate-samples.mjs && npm run build && npm run check
+      - run: npm install --prefix /tmp/rfc-audit --no-audit --no-fund lighthouse@12.8.2
+      - name: Audit representative pages on mobile and desktop
+        run: |
+          mkdir -p lighthouse-reports
+          python3 -m http.server 8768 --bind 127.0.0.1 --directory dist >/tmp/rfc-http.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8768/ >/dev/null && break; sleep 1; done
+          for mode in mobile desktop; do
+            for route in home avif-to-png step-to-3d-pdf pdf-to-cdr pdf-to-markdown parquet-to-csv caf-to-mp3 guides privacy; do
+              url="http://127.0.0.1:8768/$route/"
+              if [ "$route" = home ]; then url="http://127.0.0.1:8768/"; fi
+              args=()
+              if [ "$mode" = desktop ]; then args+=(--preset=desktop); fi
+              /tmp/rfc-audit/node_modules/.bin/lighthouse "$url" "${args[@]}" --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path="lighthouse-reports/$mode-$route.json" --quiet
+            done
+          done
+      - run: node tests/performance-gate.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-reports
+          path: lighthouse-reports/

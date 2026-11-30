@@ -1,4 +1,3 @@
-import TurndownService from 'turndown';
 const rows=[
  ['pdf-to-text','PDF to Text','Extract selectable text from a PDF into a plain text file.','pdf','txt','Scanned pages require OCR. Reading order is approximate; compare columns and tables against the original.'],
  ['csv-to-json','CSV to JSON','Convert a CSV table into a JSON array of records.','csv','json','The first row supplies field names. Values are kept as strings to preserve leading zeros; empty values may become null. Check headers and delimiters before importing.'],
@@ -38,6 +37,7 @@ async function epub(file,markdown){
  const root=elements(xml(read('META-INF/container.xml')),'rootfile')[0]?.getAttribute('full-path');if(!root)throw Error('EPUB package not found.');
  const pkg=xml(read(root)),manifest=new Map(elements(pkg,'item').map(x=>[x.getAttribute('id'),x.getAttribute('href')]));
  const spine=elements(pkg,'itemref');if(!spine.length||spine.length>500)throw Error('Unsupported EPUB chapter count.');
+ const {default:TurndownService}=await import('turndown');
  const td=new TurndownService({headingStyle:'atx',codeBlockStyle:'fenced'});td.remove(['script','style','img','iframe','svg']);
  const chapters=[];
  for(const ref of spine){const href=manifest.get(ref.getAttribute('idref'));if(!href)throw Error('Missing chapter reference.');

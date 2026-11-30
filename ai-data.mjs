@@ -1,8 +1,7 @@
 import knowledge from './knowledge-files.mjs';
 import {parse, stringify} from 'yaml';
 import {encode, decode} from '@toon-format/toon';
-import mammoth from 'mammoth/mammoth.browser.js';
-import TurndownService from 'turndown';
+
 
 const sample='{"items":[{"name":"bolt","qty":4},{"name":"nut","qty":8}]}';
 function jsonValue(raw){return JSON.parse(raw);}
@@ -21,7 +20,7 @@ const rows=[
  ['docx-to-markdown','DOCX to Markdown','Extract editable Markdown from a Word document on your device.','docx','md','','Headings, paragraphs, links and lists are extracted from document structure. Tables, images, complex layouts, comments and tracked changes may not be preserved. This is not a visual replica of the original Word document.']
 ];
 export default [...rows.map(([slug,title,description,from,to,example,note])=>({
- slug,title,description,guide:'<h2>What the conversion preserves</h2><p>'+note+'</p><h2>How to convert</h2><p>Choose a local file'+(from==='docx'?'': ' or paste your source text')+', select Convert, review the output and download it. The converter processes the input in your browser without sending the file to a server.</p>',
+ slug,title,description,guide:'<h2>What the conversion preserves</h2><p>'+note+'</p>',
  mount(root){
  root.innerHTML='<p><strong>0 KB file data uploaded</strong> · Processing on this device</p><label>Choose '+from.toUpperCase()+' file <input type="file" accept=".'+from+'"></label>'+(from==='docx'?'':'<label>Source text<textarea rows="10" style="width:100%"></textarea></label><button type="button" data-example>Try sample</button>')+'<button type="button" data-convert>Convert</button><p role="status" aria-live="polite"></p><label>Output<textarea data-output rows="12" readonly style="width:100%"></textarea></label><button type="button" data-download disabled>Download .'+to+'</button>';
  const file=root.querySelector('input'), source=root.querySelector('textarea:not([data-output])'), output=root.querySelector('[data-output]'), status=root.querySelector('[role=status]'), download=root.querySelector('[data-download]'), convert=root.querySelector('[data-convert]');
@@ -30,7 +29,7 @@ export default [...rows.map(([slug,title,description,from,to,example,note])=>({
  file.onchange=async()=>{reset();selected=file.files[0]||null;if(!selected)return;name=selected.name.replace(/\.[^.]+$/,'');if(selected.size>10*1024*1024){selected=null;file.value='';status.textContent='Choose a file no larger than 10 MB.';return;}if(source){try{source.value=await selected.text();}catch(e){status.textContent=e.message;}}};
  if(source){source.oninput=reset;root.querySelector('[data-example]').onclick=()=>{file.value='';selected=null;name='converted';source.value=example;reset();};}
  convert.onclick=async()=>{reset();convert.disabled=true;try{
- if(from==='docx'){if(!selected)throw Error('Choose a DOCX file first.');const result=await mammoth.convertToHtml({arrayBuffer:await selected.arrayBuffer()});const td=new TurndownService({headingStyle:'atx',codeBlockStyle:'fenced'});td.remove(['script','style','iframe','img']);output.value=td.turndown(result.value);status.textContent=result.messages.length?'Converted with '+result.messages.length+' document warnings. Review output.':'Converted. Review output before downloading.';}
+ if(from==='docx'){if(!selected)throw Error('Choose a DOCX file first.');const {default:mammoth}=await import('mammoth/mammoth.browser.js');const {default:TurndownService}=await import('turndown');const result=await mammoth.convertToHtml({arrayBuffer:await selected.arrayBuffer()});const td=new TurndownService({headingStyle:'atx',codeBlockStyle:'fenced'});td.remove(['script','style','iframe','img']);output.value=td.turndown(result.value);status.textContent=result.messages.length?'Converted with '+result.messages.length+' document warnings. Review output.':'Converted. Review output before downloading.';}
  else {if(!source.value.trim())throw Error('Enter source text first.');if(source.value.length>10*1024*1024)throw Error('Input exceeds the 10 MB limit.');output.value=conversions[slug](source.value);status.textContent='Converted. Review output before downloading.';}
  download.disabled=false;
  }catch(e){status.textContent=e.message||'Conversion failed.';}finally{convert.disabled=false;}};

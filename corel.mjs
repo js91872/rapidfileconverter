@@ -103,14 +103,14 @@ function mount(root, tool) {
         ${paged ? '<label>Drawing page<input type="number" value="1" min="1" max="5000" name="page" required></label>' : ""}
         ${raster ? '<label>Longest edge (pixels)<select name="pixels"><option>800</option><option selected>1600</option><option>2400</option><option>4096</option></select></label>' : ""}
       </div>
-      <p>Server processing · Up to 20 MiB. Temporary files are removed after each completed request.</p>
+      <p>Server processing · Up to 20 MiB. CDR packages must also unpack to no more than 192 MiB; complex drawings may exceed processing limits. For large artwork, split pages or export locally in CorelDRAW. Temporary files are removed after each completed request.</p>
       <button type="submit" disabled>${viewer ? "Preview page" : "Convert to " + tool.extension.toUpperCase()}</button>
       <p role="status" aria-live="polite">Checking the conversion service…</p>
     </form>
-    ${writer ? "" : '<figure class="corel-saved-preview" hidden><img alt="Original page miniature stored in the CDR" style="max-width:100%;height:auto"><figcaption>Original miniature saved by CorelDRAW · read on this device. Compare the layout and lettering with your export.</figcaption><a download>Download the saved miniature (PNG)</a></figure>'}
+    ${writer ? "" : '<figure class="corel-saved-preview" hidden><img alt="Original page miniature stored in the CDR" style="max-width:100%;height:auto"><figcaption>Original miniature saved by CorelDRAW · read on this device. Compare the layout and lettering with your export.</figcaption><a href="#workspace" download>Download the saved miniature (PNG)</a></figure>'}
     <section class="corel-output" aria-label="Conversion result" hidden>
       <img hidden alt="Converted drawing page" style="max-width:100%;height:auto">
-      <p class="corel-file-details"></p><a class="btn" download>Download ${tool.extension.toUpperCase()}</a>
+      <p class="corel-file-details"></p><a class="btn" href="#workspace" download>Download ${tool.extension.toUpperCase()}</a>
     </section>
     ${writer ? '<p><a href="/downloads/pdf-to-cdr.vbs" download="pdf-to-cdr.vbs">Download the local Windows conversion script</a> · Requires installed CorelDRAW.</p>' : ""}`;
   const form = root.querySelector("form");
@@ -133,7 +133,7 @@ function mount(root, tool) {
     if (savedAddress) URL.revokeObjectURL(savedAddress);
     savedAddress = undefined;
     saved.hidden = true;
-    saved.querySelector("a").removeAttribute("href");
+    saved.querySelector("a").setAttribute("href","#workspace");
     try {
       const blob = await savedPreview(fileInput.files[0], paged ? Number(form.elements.page.value) : 1);
       if (!blob || request !== previewRequest) return;
@@ -157,7 +157,7 @@ function mount(root, tool) {
     result.hidden = true;
     preview.hidden = true;
     preview.removeAttribute("src");
-    link.removeAttribute("href");
+    link.setAttribute("href","#workspace");
     if (address) URL.revokeObjectURL(address);
     address = undefined;
   }

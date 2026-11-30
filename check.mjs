@@ -53,3 +53,25 @@ if(process.env.RFC_PHASE2_PREVIEW!=='1'&&pages.some(p=>p==='dist/editorial-polic
  for(const slug of ['m4a-to-opus','json-to-toon','heic-to-avif','usdz-to-glb','rgb-to-hex'])assert.ok(!urls.includes(origin+'/'+slug+'/'),'Backup exposed: '+slug);
 }
 console.log('Validated unique metadata, sitemap parity, indexability and internal discovery.');
+
+/* Report actual rendered editorial depth; word counts are diagnostics, not search ranking rules. */
+const audit=[];
+const paragraphs=new Map();
+for(const p of pages){
+ const html=await fs.readFile(p,'utf8');
+ const article=html.match(/<article class="guide[^"]*">([\s\S]*?)<\/article>/)?.[1];
+ if(!article)continue;
+ const plain=s=>s.replace(/<[^>]*>/g,' ').replace(/&(?:#\d+|#x[\da-f]+|\w+);/gi,' ').replace(/\s+/g,' ').trim();
+ const words=plain(article).split(/\s+/).filter(Boolean).length;
+ const route='/'+p.slice(5,-10);
+ audit.push({route,words});
+ for(const match of article.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)){
+  const value=plain(match[1]).toLowerCase();
+  if(value.split(/\s+/).length<30)continue;
+  if(!paragraphs.has(value))paragraphs.set(value,new Set());
+  paragraphs.get(value).add(route);
+ }
+}
+audit.sort((a,b)=>a.words-b.words);
+const duplicates=[...paragraphs.values()].filter(routes=>routes.size>1).map(routes=>[...routes]);
+console.log('Rendered content audit:',JSON.stringify({pages:audit,duplicateParagraphRoutes:duplicates}));

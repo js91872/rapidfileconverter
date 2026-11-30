@@ -14,7 +14,7 @@ import time
 
 HERE=Path(__file__).resolve().parent
 MAX_INPUT=20_000_000
-SLOTS=BoundedSemaphore(2)
+SLOTS=BoundedSemaphore(max(1,min(2,int(os.getenv('CAD_SLOTS','2')))))
 TOOLS={
     "step-to-preview":("step","json"),"step-to-stl":("step","stl"),"step-to-obj":("step","obj"),"step-to-3d-pdf":("step","pdf"),
     "3mf-to-stl":("3mf","stl"),"iges-to-step":("iges","step"),"prt-to-step":("prt","step"),
@@ -55,7 +55,7 @@ class Handler(BaseHTTPRequestHandler):
         quality=params.get("quality",["standard"])[0];units=params.get("units",["mm"])[0]
         if quality not in ("draft","standard","fine") or units not in ("mm","inch","metre","auto"):return self.reply(400,{"error":"Unsupported units or quality."})
         if slug=="obj-to-skp" and units not in ("mm","inch","metre"):return self.reply(400,{"error":"Select the OBJ source unit."})
-        if not SLOTS.acquire(False):return self.reply(429,{"error":"Both conversion slots are busy. Try again shortly."})
+        if not SLOTS.acquire(False):return self.reply(429,{"error":"Conversion capacity is busy. Try again shortly."})
         try:
             with TemporaryDirectory(prefix="rfc-cad-") as folder: self.convert(Path(folder),slug,size,quality,units)
         except (ConnectionError, TimeoutError):pass

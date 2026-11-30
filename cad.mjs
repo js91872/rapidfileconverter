@@ -177,15 +177,15 @@ function mountCad(root, entry) {
       <span>${isStep?'Drop a file to preview it on our CAD server':'Drop one file here'} · ${readable} · up to 20 MB</span><input type="file" accept="${accept}"></label>
     ${isStep?'<button type="button" class="cad-sample">Use the 64 mm clevis sample</button>':''}
     <div class="cad-settings"><div class="cad-options">${qualityOptions}${unitOptions}</div>
-    <p>${hints[slug]}</p><p>Processed on our CAD server. Temporary files are removed when the request finishes.</p>
+    <p>${hints[slug]}</p><p>Processed on our CAD server. Temporary files are removed when the request finishes.</p>${['step-to-stl','step-to-obj','step-to-3d-pdf'].includes(slug)?'<p><strong>Before selecting a STEP file:</strong> selection uploads the file to our CAD server to generate a draft preview. Only select files you are authorized to send.</p>':''}
     <button type="submit" disabled>${slug==='step-to-3d-pdf'?'Create 3D PDF':'Convert to '+extension.toUpperCase()}</button></div></form>
     <section class="cad-stage" hidden aria-label="Model preview"><canvas width="720" height="380" tabindex="0" aria-label="Model preview. Drag or use arrow keys to rotate."></canvas><label hidden>View <select><option value="iso">Isometric</option><option value="front">Front</option><option value="side">Side</option><option value="top">Top</option></select></label><span class="preview-dim"></span></section><p aria-live="polite" role="status" class="cad-status"></p>
     <div class="cad-result" hidden><h2>Conversion result</h2><p class="cad-measure"></p>
     <canvas width="620" height="320" hidden tabindex="0" aria-label="Sampled wireframe. Drag or use the arrow keys to rotate." style="touch-action:none;max-width:100%;height:auto"></canvas>
     <label class="cad-views" hidden>Wireframe view <select><option value="iso">Isometric</option><option value="front">Front</option><option value="side">Side</option><option value="top">Top</option></select></label>
     <p class="cad-caption"></p><img class="cad-artwork" alt="Converted vector drawing" hidden style="max-height:380px;object-fit:contain">
-    <a class="download">Download ${extension.toUpperCase()}</a>
-    ${extension==='pdf'?'<p><a class="cad-open" target="_blank" rel="noopener">Open PDF in a new tab</a></p>':''}</div>`;
+    <a class="download" href="#workspace">Download ${extension.toUpperCase()}</a>
+    ${extension==='pdf'?'<p><a class="cad-open" href="#workspace" target="_blank" rel="noopener">Open PDF in a new tab</a></p>':''}</div>`;
 
   const form=root.querySelector('form'),input=form.querySelector('input'),button=form.querySelector('[type=submit]');
   const status=root.querySelector('.cad-status'),result=root.querySelector('.cad-result'),link=result.querySelector('.download');
@@ -218,7 +218,7 @@ function mountCad(root, entry) {
   function clearResult(){
     if(url)URL.revokeObjectURL(url);url=null;info=null;
     result.hidden=true;canvas.hidden=true;views.hidden=true;art.hidden=true;
-    art.removeAttribute('src');link.removeAttribute('href');openPdf?.removeAttribute('href');
+    art.removeAttribute('src');link.setAttribute("href","#workspace");openPdf?.setAttribute("href","#workspace");
   }
   function reject(reason){
     resetPreview();fileVersion++;sampleVersion++;file=null;input.value='';clearResult();
