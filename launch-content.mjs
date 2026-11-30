@@ -380,7 +380,7 @@ export const converterDepth = {
     ],
     [
       "Compare two output files",
-      "For a photograph intended for an upload form, download the default-quality result and check its size. If it exceeds the recipient's limit, try a lower quality setting and inspect the result at actual size. The converter does not resize the image to meet a pixel restriction. Keep the original AVIF while comparing exports."
+      "For a photograph intended for an upload form, download the default-quality result and check its size. If it exceeds the recipient's limit, try a lower quality setting and inspect the result at actual size. Open Optional output dimensions to fit within the recipient's maximum width and height without stretching. Keep the original AVIF while comparing exports."
     ],
     [
       "What happens to transparent pixels",
@@ -402,7 +402,7 @@ export const converterDepth = {
     ],
     [
       "Meet the recipient's actual requirements",
-      "A form may impose both a byte limit and a maximum pixel dimension. Adjust JPEG quality if file size is the issue; use a separate resizing workflow if dimensions are the issue. A 4032 × 3024 photograph contains about 12.2 million pixels, within the tool's pixel limit, but its compressed input must also be within 20 MiB."
+      "A form may impose both a byte limit and a maximum pixel dimension. Adjust JPEG quality if file size is the issue; open Optional output dimensions if dimensions are the issue. A 4032 × 3024 photograph contains about 12.2 million pixels, within the tool's pixel limit, but its compressed input must also be within 20 MiB."
     ],
     [
       "When a HEIC file is rejected",
@@ -416,7 +416,7 @@ export const converterDepth = {
     ],
     [
       "What this tool actually does",
-      "Select a .jfif file, choose JPEG quality and click Convert. The browser decodes the image into a canvas and creates a new JPEG. It is not a lossless extension-renaming utility. The default quality is 85%, and the downloaded filename ends in .jpg."
+      "Select a .jfif file and keep the default Keep original JPEG data method for a byte-preserving JPG download. The browser checks the JPEG signature and decodes the source for preview. Choose Re-encode JPEG when you need different dimensions or compression quality. Keep mode retains all original metadata, including any location information."
     ],
     [
       "Verify a fresh JPEG",
@@ -442,7 +442,7 @@ export const converterDepth = {
     ],
     [
       "Understand local conversion limits",
-      "The browser must support decoding the input. Files are limited to 20 MiB and decoded images to 16 million pixels. Conversion does not automatically reduce pixel dimensions or preserve source metadata. The selected background becomes part of the JPEG, so check its appearance in the final document."
+      "The browser must support decoding the input. Files are limited to 20 MiB and decoded images to 16 million pixels. Optional output dimensions can reduce pixel dimensions without enlarging or stretching the image; re-encoding does not preserve original metadata. The selected background becomes part of the JPEG, so check its appearance in the final document."
     ]
   ],
   "jxl-to-jpg": [
