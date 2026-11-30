@@ -636,3 +636,116 @@ export const guideDepth = {
     ]
   ]
 };
+
+Object.assign(guideDepth, {
+  "heic-vs-jpg": [
+    [
+      "Why an iPhone photo may not upload",
+      "HEIC is a common filename extension for images stored in the HEIF container using HEVC compression. A website that accepts JPEG may reject HEIC even when the photograph opens normally on your phone. Check the accepted formats, maximum file size and pixel dimensions separately. Converting the format does not automatically satisfy all three requirements."
+    ],
+    [
+      "Choose between compatibility and preservation",
+      "JPEG is useful for sending a photograph to an older application or submitting it to a form that explicitly requires JPG. Keep the HEIC original in your photo archive. Depending on the source and decoder, a JPEG copy may lose wide-gamut color, HDR information, depth data or metadata. A still-image export does not preserve the motion component of a Live Photo."
+    ],
+    [
+      "A practical upload example",
+      "Suppose a form accepts JPEG files below 2 MB and your original photograph measures 4032 by 3024 pixels. First convert a copy and inspect its downloaded size. If it remains above the limit, use a lower JPEG quality setting or resize it separately if the form permits. Reducing quality and reducing dimensions are different operations. Never overwrite the original just to satisfy an upload restriction."
+    ],
+    [
+      "Check orientation and color",
+      "Open the downloaded image in the application that will receive it. Compare the direction of the photograph, skin tones, bright highlights and fine text with the original. Some source images rely on orientation metadata or color information that may be handled differently during decoding. Do not assume that metadata survives a browser-based re-encode."
+    ],
+    [
+      "When conversion fails",
+      "Check whether the original opens in its originating photo application. A HEIC extension does not guarantee that every internal image configuration is supported by every decoder. If browser conversion fails, try exporting a JPEG from the original photo application. Very large decoded images can exceed available browser memory even when their compressed files are small."
+    ]
+  ],
+  "avif-vs-png": [
+    [
+      "Transparency is more than a missing background",
+      "Both AVIF and PNG can represent alpha transparency. A logo may contain fully transparent pixels as well as partially transparent pixels along curved edges. These intermediate alpha values help the logo blend smoothly into a page. Inspect the converted PNG over both light and dark backgrounds rather than judging it only on a white preview."
+    ],
+    [
+      "What lossless PNG actually preserves",
+      "PNG uses lossless compression for the pixel representation being encoded. If the AVIF was previously encoded with lossy compression, converting its decoded pixels to PNG cannot recover discarded detail. Browser decoding and canvas export can also change bit depth or color representation. Lossless output compression is not the same as a bit-for-bit preservation of the original image."
+    ],
+    [
+      "A size comparison that makes sense",
+      "An 800 by 600 image with four eight-bit channels contains 1,920,000 bytes of uncompressed pixel data. Its actual PNG size depends on the image content and compression. Flat artwork often compresses differently from a photograph with fine texture. Compare downloaded files rather than estimating PNG size from the AVIF file size."
+    ],
+    [
+      "Prepare assets for editing and web delivery",
+      "Use PNG when the destination editor requires it or when a transparent raster asset must be edited without another lossy encoding step. Keep AVIF when the intended delivery system supports it and its size advantage matters. Retain the original vector artwork for logos whenever available, because raster conversion cannot restore editable paths."
+    ],
+    [
+      "Diagnose halos and unexpected backgrounds",
+      "If edges look pale on a dark background, compare the source and output at the same zoom level. Check whether the destination application is compositing transparency correctly. If the output has a solid background, confirm that the chosen converter actually exports PNG with alpha. A checkerboard displayed by an editor is normally a preview aid, not part of the saved artwork."
+    ]
+  ],
+  "avif-vs-jpg": [
+    [
+      "When JPEG is the better delivery format",
+      "AVIF is designed for efficient image compression, but the receiving application determines whether it is usable. JPEG is often the practical choice for legacy image editors, document workflows and upload forms that explicitly list JPG. Keep the AVIF original if it is the only available source; repeated JPEG exports can introduce additional artifacts."
+    ],
+    [
+      "Choose a background before converting",
+      "JPEG does not support an alpha channel. Transparent portions of an AVIF must be composited onto a background when exporting JPEG. For a product photograph intended for a white catalogue page, white may be appropriate. For a graphic that will appear on several different backgrounds, PNG is usually a better exchange format. Inspect semi-transparent edges against the actual intended background."
+    ],
+    [
+      "Compare quality at the same dimensions",
+      "Export two copies using different quality settings and open them at 100 percent zoom. Inspect small lettering, hair, foliage and smooth gradients. A quality slider is an encoder setting, not a measured percentage of original detail. Different encoders can produce different results at similar displayed settings. Choose the smallest output that remains acceptable for the actual task."
+    ],
+    [
+      "Avoid unnecessary re-encoding",
+      "If the JPEG will be cropped or edited several times, keep a working master in a suitable lossless or native editing format. Export the final JPEG once the edits are complete. Converting a low-quality source to a higher JPEG setting does not restore missing texture. It may simply produce a larger file."
+    ],
+    [
+      "Check color and upload requirements",
+      "AVIF can contain HDR and wide-gamut information that an ordinary browser JPEG export may not preserve. Compare bright highlights and saturated colors in the receiving application. For a print workflow, obtain the required color profile and resolution from the printer. A successful JPEG download does not establish press-ready color or compliance with a particular upload limit."
+    ]
+  ],
+  "jfif-vs-jpeg": [
+    [
+      "Why the extension differs",
+      "JFIF defines an interchange convention for JPEG-compressed images. Many files named .jfif are already ordinary JPEG images and can be opened by JPEG-compatible applications. The filename extension is a label; it does not itself determine the internal encoding. A file downloaded with a .jfif extension is not necessarily damaged."
+    ],
+    [
+      "Try a filename-only fix first",
+      "Make a copy of the original and change its extension to .jpg using a file manager that displays full extensions. Open the copy in an image viewer and try the intended upload. This approach preserves the original bytes and avoids a new lossy encoding. Make sure the filename does not accidentally become photo.jpg.jfif because extensions are hidden."
+    ],
+    [
+      "When a real conversion is useful",
+      "Some receiving systems inspect the internal file structure rather than just the filename. If a renamed genuine JPEG still fails, a fresh JPEG export may help when the source can be decoded. Re-encoding may change metadata and image quality. It cannot repair every damaged file, and renaming an unrelated image format does not turn it into JPEG."
+    ],
+    [
+      "Verify the result without relying on the icon",
+      "Check that the downloaded file opens, has the expected dimensions and displays the complete photograph. A JPEG normally starts with the hexadecimal bytes FF D8, but this signature alone does not prove the entire file is valid. An application must still be able to decode it. Keep the source until the receiving system accepts the result."
+    ],
+    [
+      "Troubleshoot persistent upload rejection",
+      "If both the renamed copy and a fresh JPEG fail, check the receiving service's file-size limit, pixel dimensions and filename restrictions. Test with a known working JPEG to distinguish an input-file problem from a service problem. Do not repeatedly recompress a photograph when the actual restriction is unrelated to its format."
+    ]
+  ],
+  "webp-and-jpeg-xl": [
+    [
+      "Two modern formats with different use cases",
+      "WebP supports lossy and lossless still images, transparency and animation. JPEG XL supports lossy and lossless compression and can represent high-fidelity image content, including features beyond ordinary JPEG. Support depends on the specific browser, operating system and editor. Check the application that will actually receive the file rather than assuming that support in one viewer implies support everywhere."
+    ],
+    [
+      "Decide whether you need a still image or motion",
+      "A JPEG export is a still photograph. It cannot preserve the timing and sequence of an animated WebP or JPEG XL image. If animation is important, use an application that supports the original or an appropriate animated output format. A single exported frame should be treated as a preview, not as a complete replacement for the animated source."
+    ],
+    [
+      "Choose the output based on the artwork",
+      "For an opaque photograph intended for an older editor, JPEG is a reasonable compatibility copy. For transparent artwork, use an alpha-capable format such as PNG. For technical diagrams with fine lines and lettering, compare the visibility of those details after conversion. JPEG compression can introduce ringing around sharp edges, so a photograph-friendly setting may be unsuitable for diagrams."
+    ],
+    [
+      "Understand JPEG XL and original JPEG recovery",
+      "JPEG XL supports a special lossless recompression mechanism for compatible JPEG bitstreams. That capability is different from decoding a JPEG XL image and encoding its pixels as a new JPEG. Do not assume this site's browser converter reconstructs the original JPEG bytes. Keep the source and use a dedicated reconstruction-capable tool if exact recovery is required."
+    ],
+    [
+      "Check large images and browser memory",
+      "Compressed file size is not a reliable estimate of decoded memory use. A 4000 by 4000 image requires about 64 MB for a single eight-bit RGBA pixel buffer, before decoder overhead and additional working copies. This site's image tools have input and decoded-image limits. If a large file fails, use a suitable desktop application or prepare a smaller copy without overwriting the master."
+    ]
+  ]
+});
