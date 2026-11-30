@@ -1064,3 +1064,136 @@ for (const [slug,sections] of Object.entries({
     ]
   ]
 })) guideDepth[slug].push(...sections);
+
+for (const [slug,sections] of Object.entries({
+  "heic-vs-jpg": [
+    [
+      "Check upload requirements separately from image quality",
+      "A portal may require JPEG, a maximum file size and minimum pixel dimensions. Converting a 4032 × 3024 photograph changes its encoding but does not necessarily reduce its dimensions. Check the downloaded size against the portal limit. If resizing is required, use a separate image editor and retain the original."
+    ],
+    [
+      "Inspect orientation and appearance",
+      "Compare the original and JPEG in the same display environment. Check portrait orientation, bright highlights and skin tones. Modern phone images may contain HDR or auxiliary information that ordinary JPEG cannot retain. For an important photograph, keep the original HEIC and any associated motion component."
+    ]
+  ],
+  "avif-vs-png": [
+    [
+      "Test transparency on two backgrounds",
+      "Place the exported PNG over white and dark backgrounds in an image editor. Inspect partially transparent edges around lettering and shadows. A white fringe that is invisible on a white page can become obvious on a dark interface. Compare against the decoded source before approving the asset."
+    ],
+    [
+      "Estimate decoded memory rather than compressed size",
+      "A 4000 × 3000 image contains 12 million pixels. A single four-byte-per-pixel RGBA buffer requires about 48 MB, excluding decoder and encoder buffers. Even a small compressed AVIF can require substantial memory. Use a smaller source when the device cannot complete the conversion."
+    ]
+  ],
+  "avif-vs-jpg": [
+    [
+      "Choose a quality setting using a representative crop",
+      "Export the same photograph at two JPEG quality settings and compare hair, foliage, small text and smooth gradients at 100 percent zoom. Record actual output sizes rather than assuming a fixed compression ratio. Choose the smaller acceptable result for the intended display."
+    ],
+    [
+      "Separate compatibility from archival fidelity",
+      "JPEG is useful for recipients with older software, but it cannot retain transparency or all HDR characteristics. For an AVIF graphic with transparent corners, choose a background deliberately or use PNG instead. Keep the AVIF master rather than treating the JPEG as a lossless replacement."
+    ]
+  ],
+  "jfif-vs-jpeg": [
+    [
+      "When renaming is enough",
+      "If a trusted viewer confirms that a JFIF file already contains valid JPEG data, an extension-only change on a copy may satisfy a form that checks filenames. This does not alter the encoded image. If the application rejects the actual file structure, a fresh JPEG export may help, but introduces another lossy encoding step."
+    ],
+    [
+      "Check physical size separately from pixels",
+      "A 1200-pixel-wide image printed at four inches corresponds to 300 pixels per inch. The same image printed at eight inches corresponds to 150 pixels per inch. Inspect the print application's placement size rather than relying on a density tag that may change during re-encoding."
+    ]
+  ],
+  "webp-and-jpeg-xl": [
+    [
+      "Identify animation before converting",
+      "Open the source in a viewer that supports its format and check whether it contains moving frames. A still JPEG cannot reproduce animation. If the movement is important, keep the original or use a suitable animation conversion workflow rather than accepting a single still image."
+    ],
+    [
+      "Plan a compatible delivery copy",
+      "For an older publishing application, export a JPEG and check fine lettering, dimensions and background appearance. Keep the WebP or JPEG XL master for future delivery. Compare actual file sizes because a modern compressed image can become substantially larger after JPEG encoding."
+    ]
+  ],
+  "pdf-markdown-ai": [
+    [
+      "Create traceable document chunks",
+      "For a fictional maintenance manual, retain the document identifier, revision and source page reference alongside extracted text. Split at meaningful section boundaries after checking reading order. A warning separated from the procedure it governs can produce misleading retrieval results."
+    ],
+    [
+      "Test retrieval with known answers",
+      "Choose a few questions whose answers are visible in the original document, including a part number, a numeric limit and an exception. Compare retrieved text against the source. If a table row loses its column association, correct the extraction before indexing. Do not treat a successful text export as evidence of accurate AI answers."
+    ]
+  ],
+  "word-markdown": [
+    [
+      "Check numbered procedures and references",
+      "A procedure may refer to Figure 3 or Step 7 even after images or automatic numbering are lost. Compare the converted list against the approved document and repair broken references. Preserve warnings beside their associated steps rather than moving them into a detached notes section."
+    ],
+    [
+      "Review the Markdown in its destination renderer",
+      "Different Markdown implementations support different table, list and HTML extensions. Open the output in the intended documentation system, verify heading hierarchy and links, and check code blocks for accidental formatting. Keep the DOCX master until the converted document is approved."
+    ]
+  ],
+  "pdf-text-extraction": [
+    [
+      "Diagnose an apparently empty page",
+      "Try selecting a known word in the original PDF viewer. If the page is only a scanned image, text extraction cannot recover its words without OCR. If selection works but extraction produces unexpected characters, font encoding or reading order may be involved. Compare with an approved OCR or extraction workflow."
+    ],
+    [
+      "Check numeric context",
+      "In a two-column specification table, a value such as 25 may become detached from its unit or row heading. Search for the complete reference in the extracted text and compare neighboring entries against the original page. Preserve page references and manually correct critical associations before using the text as a record."
+    ]
+  ],
+  "email-pdf-records": [
+    [
+      "Distinguish readable copies from original evidence",
+      "For a fictional purchase confirmation, retain the EML and authorized attachments alongside the PDF. The PDF helps colleagues read the correspondence, while the original preserves message structure and headers. A printed sender address alone does not authenticate the sender."
+    ],
+    [
+      "Use a consistent filing convention",
+      "Store the original and derived PDF under a shared record identifier, such as SAMPLE-001, with an appropriate date and revision. Check the subject, recipients and attachment names before filing. Apply your organization's access and retention rules to both files, not just the original message."
+    ]
+  ],
+  "csv-json-identifiers": [
+    [
+      "Distinguish identifier fields from quantities",
+      "An inventory record can contain code 001 and quantity 4. The code should remain a string even if it consists entirely of digits. The quantity may need conversion to a number for arithmetic. Define those rules explicitly in the receiving application instead of applying automatic numeric conversion to every field."
+    ],
+    [
+      "Test difficult records before importing",
+      "Include a quoted description containing a comma, an empty field and a non-ASCII name in a sanitized test file. Parse the resulting JSON and compare each field against the expected value. Check null handling and record counts. Keep a copy of the source and the agreed destination schema."
+    ]
+  ],
+  "json-vs-yaml": [
+    [
+      "Test precision-sensitive configuration values",
+      "A numeric identifier of 9007199254740993 cannot be represented exactly by ordinary JavaScript numbers. If exact digits matter, use a string where the receiving schema permits it or a precision-preserving parser. Compare parsed values rather than trusting visually similar formatting."
+    ],
+    [
+      "Validate a configuration change in isolation",
+      "Convert a sanitized copy, check required keys and types with the receiving application's validator, and test it outside production when possible. A successful syntax conversion does not prove that service addresses, permissions or dependencies are correct. Retain the previous working configuration for recovery."
+    ]
+  ],
+  "parquet-vs-csv": [
+    [
+      "Compare a representative subset",
+      "Before exporting a large dataset, identify columns with long identifiers, decimal amounts, timestamps and missing values. Compare representative records in both formats using an appropriate data engine. Do not infer that a spreadsheet's rounded display represents the exact underlying value."
+    ],
+    [
+      "Keep a schema alongside the exchange file",
+      "Document the source column types, timestamp convention and missing-value representation when sharing CSV. If nested records need flattening, define the transformation and preserve parent identifiers. Keep the Parquet master so the original typed structure remains available for later analysis."
+    ]
+  ],
+  "caf-mp3-recordings": [
+    [
+      "Compare speech and music settings",
+      "For a five-minute recording, 64 kbps corresponds to approximately 2.4 MB and 192 kbps to 7.2 MB before overhead. Try mono for speech when stereo separation is unnecessary. For music, listen for changes in cymbals, quiet passages and spatial detail before choosing a lower bitrate."
+    ],
+    [
+      "Preserve the recording master",
+      "Keep the original CAF if it contains important metadata, higher-resolution audio or multiple streams. The browser MP3 converter selects the first audio stream and removes source metadata. Compare duration and representative playback before sharing, and use the original rather than repeatedly re-encoding an MP3."
+    ]
+  ]
+})) guideDepth[slug].push(...sections);
