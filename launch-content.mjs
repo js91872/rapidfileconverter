@@ -1077,3 +1077,56 @@ for (const [slug, heading, question, answer] of [
   launchContent[slug].title = heading;
   launchContent[slug].faqs.push([question, answer]);
 }
+
+for (const [slug,heading,body] of [
+  [
+    "webp-to-jpg",
+    "WebP to JPG for photo uploads",
+    "Before WebP to JPG conversion, check whether the source contains transparent artwork. Select the background to match the destination document."
+  ],
+  [
+    "step-to-obj",
+    "STEP to OBJ for rendering",
+    "After STEP to OBJ conversion, compare a known dimension and inspect curved edges under the lighting used in your rendering scene."
+  ],
+  [
+    "dxf-to-svg",
+    "DXF to SVG for technical illustrations",
+    "After DXF to SVG conversion, inspect thin lines at the final display size and keep the original drawing for dimensional reference."
+  ],
+  [
+    "3mf-to-stl",
+    "3MF to STL for older slicers",
+    "Before using a 3MF to STL export, compare the imported parts and their placement against the original print project."
+  ],
+  [
+    "pdf-to-text",
+    "PDF to text extraction without OCR",
+    "Use PDF to text conversion for searchable documents. Compare extracted part numbers and punctuation with the original PDF before reusing the text."
+  ],
+  [
+    "eml-to-pdf",
+    "EML to PDF for email records",
+    "After EML to PDF conversion, check the sender, subject and message body. Archive the original email separately."
+  ],
+  [
+    "cdr-to-pdf",
+    "CDR to PDF for print proofs",
+    "A CDR to PDF export should be checked against the original drawing at its intended print size, particularly around fonts and clipped objects."
+  ],
+  [
+    "cdr-to-svg",
+    "CDR to SVG for vector illustrations",
+    "After CDR to SVG conversion, inspect the selected page at several zoom levels. Confirm that lettering and clipping remain visually correct."
+  ],
+  [
+    "caf-to-mp3",
+    "CAF to MP3 for audio sharing",
+    "Use CAF to MP3 conversion for playback compatibility. Compare duration and listen for unexpected silence or distortion."
+  ],
+  [
+    "step-to-3d-pdf",
+    "STEP to 3D PDF viewer compatibility",
+    "Before sharing a STEP to 3D PDF export, confirm that the recipient can open interactive 3D content in a trusted desktop viewer. Retain the STEP model for engineering changes."
+  ]
+]) converterDepth[slug].push([heading,body]);
