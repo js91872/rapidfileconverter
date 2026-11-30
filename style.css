@@ -260,3 +260,5 @@ details{border-bottom:1px solid var(--line);padding:9px 0}summary{font-weight:62
 /* Reserve the batch image workspace before its asynchronous module mounts. */
 .workspace[data-tool="avif-to-png"]{min-height:440px}
 @media(max-width:720px){.workspace[data-tool="avif-to-png"]{min-height:560px}}
+
+.sitefoot .brand::before{content:"";display:block;flex:none;width:24px;height:24px;background:url("/favicon.svg") center/contain no-repeat;margin-right:7px}
