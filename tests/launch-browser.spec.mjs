@@ -30,7 +30,7 @@ test('Launch pages remain within mobile and desktop viewports',async({page})=>{
  test.setTimeout(180000);
  for(const width of [360,390,1440]){
  await page.setViewportSize({width,height:900});
- for(const route of ['',...launch.map(s=>s+'/'),'guides/','privacy/','editorial-policy/']){
+ for(const route of ['',...launch.map(s=>s+'/'),'guides/','privacy/','editorial-policy/',...['cad','coreldraw','color','files','ai-data','audio'].map(s=>'hubs/'+s+'/')]){
  await page.goto(base+route);await expect(page.locator('h1')).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),route+' at '+width).toBeTruthy();
  }
@@ -44,4 +44,40 @@ test('Capture focused launch desktop and mobile screenshots',async({page})=>{
  await page.goto(base+route);await page.screenshot({path:'test-results/launch/'+(route.replaceAll('/','')||'home')+'-'+name+'.png',fullPage:true});
  }
  }
+});
+
+test('Capture genuine completed conversion evidence',async({page},testInfo)=>{
+ test.setTimeout(180000);
+ await page.setViewportSize({width:1280,height:1000});
+ for(const [slug,name,signature] of [
+  ['avif-to-png','sample.avif','89504e470d0a1a0a'],
+  ['csv-to-json','inventory.csv',null],
+  ['pdf-to-text','clevis-bracket.pdf',null]
+ ]){
+  const sample=await page.request.get(base+slug+'/');
+  expect(sample.ok()).toBeTruthy();
+  await page.goto(base+slug+'/');
+  let file=name;
+  if(slug==='avif-to-png'){
+   const href=await page.locator('a[download][href$=".avif"]').first().getAttribute('href');
+   file=href.split('/').pop();
+  }
+  const output=await convert(page,slug,file,await readFile('public/samples/'+file));
+  if(signature)expect(output.subarray(0,8).toString('hex')).toBe(signature);
+  if(slug==='csv-to-json')expect(JSON.parse(output.toString())).toEqual([{id:'001',name:'bolt',qty:'4'},{id:'002',name:'nut',qty:'8'}]);
+  if(slug==='pdf-to-text')expect(output.toString()).toContain('Page 1');
+  await expect(page.locator('[data-save]')).toBeEnabled();
+  await page.locator('#workspace').screenshot({path:'test-results/evidence/'+slug+'.png',animations:'disabled'});
+  await testInfo.attach(slug+'-output',{body:output,contentType:slug==='avif-to-png'?'image/png':slug==='csv-to-json'?'application/json':'text/plain'});
+ }
+ await page.goto(base+'svg-to-dxf/');
+ await page.locator('#workspace input[type=file]').setInputFiles('public/samples/calibration-square.svg');
+ await page.locator('[data-mm]').fill('1');
+ await page.getByRole('button',{name:'Convert',exact:true}).click();
+ await expect(page.locator('[role=status]')).toContainText('4 line segments');
+ const [d]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download DXF'}).click()]);
+ const output=await readFile(await d.path());
+ expect(output.toString()).toContain('11\r\n10\r\n');
+ await page.locator('#workspace').screenshot({path:'test-results/evidence/svg-to-dxf.png',animations:'disabled'});
+ await testInfo.attach('svg-to-dxf-output',{body:output,contentType:'application/octet-stream'});
 });
