@@ -46,7 +46,7 @@ const hubNotes = {
   cad: ['CAD & 3D','Drawings, parts and printable meshes.'],
   coreldraw: ['CorelDRAW','Artwork for editing, proofing and print.'],
   color: ['Images','Convert photos and web images.'],
-  files: ['Other file formats','Save email messages as PDF documents.']
+  files: ['Email','Save email messages as PDF documents.']
 };
 
 export function home(hubs) {
@@ -58,10 +58,10 @@ export function home(hubs) {
     return '<article id="hub-'+escape(h.slug)+'" class="hub-card"><header><h3><a href="/hubs/'+escape(h.slug)+'/">'+escape(title)+'</a></h3><span class="count">'+h.tools.length+' tools</span></header><p>'+escape(desc)+'</p><ul>'+h.tools.slice(0,4).map(t=>'<li><a href="/'+escape(t.slug)+'/">'+escape(t.title)+'</a></li>').join('')+'</ul><a class="hub-more" href="/hubs/'+escape(h.slug)+'/">View all '+h.tools.length+' tools <span aria-hidden="true">→</span></a></article>';
   }).join('');
   const results = '<section id="tool-search-results" aria-labelledby="result-title" hidden><div class="section-title"><h2 id="result-title" tabindex="-1">Matching tools</h2><button type="button" id="clear-query">Clear search</button></div><p id="result-count" role="status" aria-atomic="true"></p><ul class="search-list">'+entries.map(t=>'<li hidden data-slug="'+escape(t.slug)+'" data-hub="'+escape(t.hub)+'"><a href="/'+escape(t.slug)+'/"><strong>'+escape(t.title)+'</strong><span>'+escape(t.hub)+'</span></a></li>').join('')+'</ul></section>';
-  return '<div class="home-lead"><div class="home-intro"><h1>Free Online <span class="convert-word">File Converter</span></h1><p class="lede">Convert PDF, images, documents, CAD drawings, audio and data files online. Choose your file format and start converting.</p><form id="converter-search" role="search"><label for="tool-query">Search by file type or tool</label><div class="query-row"><input id="tool-query" name="q" type="search" placeholder="Type a format, e.g. AVIF, STEP or PDF" aria-controls="tool-search-results" enterkeyhint="search" autocomplete="off" spellcheck="false"><button type="submit">Search</button></div></form>'+results+
-    (links.length?'<div class="popular"><span>Popular converters</span>'+links.map(t=>'<a href="/'+escape(t.slug)+'/">'+escape(t.title.replace(/ converter$/i,''))+'</a>').join('')+'</div>':'')+
+  return '<div class="home-lead"><div class="home-intro"><h1>Free Online <span class="convert-word">File Converter</span></h1><p class="lede">Change the format of a photo, PDF, CAD drawing, audio recording or data file. Find the converter you need below.</p><form id="converter-search" role="search"><label for="tool-query">Search by file type or tool</label><div class="query-row"><input id="tool-query" name="q" type="search" placeholder="Type a format, e.g. AVIF, STEP or PDF" aria-controls="tool-search-results" enterkeyhint="search" autocomplete="off" spellcheck="false"><button type="submit">Search</button></div></form>'+results+
+    (links.length?'<div class="popular"><span>Quick links</span>'+links.map(t=>'<a href="/'+escape(t.slug)+'/">'+escape(t.title.replace(/ converter$/i,''))+'</a>').join('')+'</div>':'')+
     '</div><figure class="part-figure">'+clevisDrawing()+'<figcaption><span>Clevis bracket <small>· STEP model</small></span><a href="/step-to-3d-pdf/">Open converter →</a></figcaption></figure></div>'+
-    '<section class="home-directory" id="tool-index"><div class="section-title"><h2>Online file conversion tools</h2><span>'+entries.length+' converters &amp; tools</span></div><div class="hub-grid">'+cards+'</div></section>'+
+    '<section class="home-directory" id="tool-index"><div class="section-title"><h2>Online file conversion tools</h2><span>'+entries.length+' converters</span></div><div class="hub-grid">'+cards+'</div></section>'+
     '<script>('+initSearch.toString()+')();</script>';
 }
 
