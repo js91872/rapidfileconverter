@@ -593,3 +593,78 @@ Object.assign(converterDepth, {
     ]
   ]
 });
+
+Object.assign(converterDepth, {
+  "pdf-to-markdown": [
+    [
+      "Extract text with page references",
+      "Choose a PDF up to 25 MiB and 300 pages. The browser loads PDF.js and extracts available text objects page by page, adding a Markdown heading such as ## Page 1. These headings identify source pages; they are not reconstructed chapter titles. Review the output and download the .md file. File contents remain on your device."
+    ],
+    [
+      "Check the preview and full download",
+      "The preview shows only the first 20,000 characters or bytes. Download the complete result to inspect later pages. Search for a known reference number on the final page and compare it with the PDF. Pages without selectable text receive a placeholder; a document with no selectable text is rejected."
+    ],
+    [
+      "Prepare the output for AI or documentation",
+      "Review reading order, especially in multi-column manuals. For a table containing part numbers and quantities, check that each quantity remains associated with its correct identifier. Add meaningful section headings and retain page references before indexing the text. The converter does not reconstruct semantic tables, figures or equations."
+    ],
+    [
+      "When OCR or another method is needed",
+      "Try selecting a sentence in the original PDF. If the page is scanned, use a separate OCR application and verify the recognized text. Garbled characters may reflect font mappings. Keep the original PDF as the authoritative visual reference and do not treat the Markdown as an approved replacement for a controlled technical publication."
+    ]
+  ],
+  "docx-to-markdown": [
+    [
+      "Prepare and convert a Word document",
+      "Choose a .docx file up to 10 MiB. The browser loads Mammoth to extract document structure as HTML and Turndown to convert that representation to Markdown. Use actual Word heading and list styles before exporting. The converter works locally and produces a downloadable .md file rather than a fixed-layout replica."
+    ],
+    [
+      "Review the document warnings",
+      "The status message reports the number of document warnings when Mammoth returns them. A conversion without warnings does not establish that all content survived. Compare heading hierarchy, numbered steps and links with the source. The output uses hash-prefixed headings and fenced code blocks where applicable."
+    ],
+    [
+      "Handle illustrations and complex layout",
+      "This implementation removes image elements during Markdown conversion. Export authorized illustrations separately and restore their references if needed. Headers, footers, floating objects, merged cells and tracked changes may not transfer faithfully. Review important tables in the intended Markdown renderer because table support differs between platforms."
+    ],
+    [
+      "Verify a technical procedure before release",
+      "For a fictional maintenance instruction, compare the order of steps, warning labels and associated figure references. Check that a subordinate heading remains below its parent heading. Preserve the approved DOCX revision and review the converted copy before publishing. If the recipient needs the original page layout, use the source document or an approved PDF export instead."
+    ]
+  ],
+  "pdf-to-text": [
+    [
+      "Extract a searchable text copy",
+      "Choose a PDF up to 25 MiB and 300 pages. PDF.js extracts selectable text locally and the converter adds plain Page 1, Page 2 and subsequent page labels. It groups text fragments into lines using their vertical positions and available line-ending information. This is approximate text extraction rather than visual page reconstruction."
+    ],
+    [
+      "Inspect the complete TXT file",
+      "The on-page preview is limited to the first 20,000 characters or bytes. Download the full .txt file and search for a known identifier near the end of the source document. Compare dates, decimal points, minus signs and units. A part number appearing in the text does not prove that its associated description is in the correct reading order."
+    ],
+    [
+      "Recognize pages that need OCR",
+      "Pages without selectable text are marked with a placeholder. If no selectable text exists anywhere in the document, the converter reports an error. A scanned PDF with an existing OCR layer may yield text, but that text can contain recognition mistakes. This tool does not perform OCR itself."
+    ],
+    [
+      "Choose plain text for the right purpose",
+      "TXT is useful for searching, comparing text and simple data processing. It does not retain the original fonts, illustrations or table layout. For structured text preparation, consider PDF to Markdown; for visual or formal records, keep the original PDF. Review column order and critical values before relying on the extracted content."
+    ]
+  ],
+  "eml-to-pdf": [
+    [
+      "Create a printable message copy",
+      "Export an .eml file from your mail application, select or drop it into the converter and click Convert. The maximum input is 8 MiB. Unlike the browser-local document tools, this converter sends the message to the server when conversion starts. Check your organization's confidentiality rules before submitting business correspondence."
+    ],
+    [
+      "Understand what the PDF contains",
+      "The converter prioritizes the plain-text message body. HTML-only messages are reduced to readable text rather than reproduced as a full visual email layout. Remote images and tracking pixels are not fetched in this workflow. Attachments are listed by name; their contents are not included as a complete archive."
+    ],
+    [
+      "Check the supplied fictional email",
+      "Use the delivery example to check the workflow without uploading private correspondence. Download the PDF and compare the sender, recipient, subject, date and body with the EML. Look for order reference SAMPLE-001 and the stated quantities. This is an expected verification exercise, not a claim that every email format has been tested."
+    ],
+    [
+      "Preserve the original record",
+      "Keep the EML and authorized attachments separately when original headers, message signatures or authentication information matter. The PDF is a reading copy, not proof of sender authenticity. If conversion fails, check that the input is an actual EML export and within the size limit. Use an approved local application when the message cannot be processed on an external server."
+    ]
+  ]
+});
