@@ -963,3 +963,104 @@ Object.assign(guideDepth, {
     ]
   ]
 });
+
+for (const [slug,sections] of Object.entries({
+  "step-vs-stl": [
+    [
+      "Diagnose a 25.4-fold scale error",
+      "If a nominal 12 mm bore measures 304.8 mm after importing a mesh, the receiving application may have interpreted millimetre coordinates as inches. Conversely, a measurement near 0.4724 mm suggests the opposite unit conversion. Check import units before changing geometry. Measure at least two independent features to distinguish a uniform scale error from a damaged model."
+    ],
+    [
+      "Compare mesh quality using the same part",
+      "Export the sample bracket using Draft, Standard and Fine settings. Record the file size and inspect the circular bore in the same viewer at the same zoom. A smaller chord deviation can improve surface approximation while increasing triangle count. Choose the coarsest mesh that satisfies the actual downstream requirement; do not infer a manufacturing tolerance from the quality label."
+    ],
+    [
+      "Prepare a controlled engineering handoff",
+      "Include the part number, revision, intended units and approved drawing with the STEP master. If supplying an STL for printing, identify it as a derived mesh. The recipient should confirm dimensions and intended use before accepting the file. A mesh repair that closes a gap may change geometry, so compare the repaired result against the original before using it."
+    ]
+  ],
+  "interactive-3d-pdf": [
+    [
+      "Separate viewer problems from conversion problems",
+      "A PDF may show its static poster while interactive content is disabled or unsupported. Download it and open it in a compatible desktop reader rather than relying on a browser tab. Follow the reader's security guidance and enable interactive content only for a trusted file. If the model is still unavailable, test the known sample in the same reader before blaming the source STEP."
+    ],
+    [
+      "Create a useful supplier review package",
+      "For a fictional bracket quotation, include the part reference, revision and a separate dimensioned drawing. Ask the supplier to rotate the interactive model and identify the mounting faces and bore. A 3D PDF helps explain shape but does not replace the STEP master or released tolerances. Agree on which file governs production."
+    ],
+    [
+      "Check what the recipient actually receives",
+      "Open the downloaded PDF on a second machine or in the recipient's intended reader. Verify the static view, model rotation and visibility of important features. If the recipient cannot use interactive content, provide a conventional drawing or screenshots as a separate fallback. Do not assume that a mobile PDF reader supports PRC."
+    ]
+  ],
+  "glb-for-3d-printing": [
+    [
+      "Calculate the intended print scale",
+      "A model with a bounding-box width of 0.12 metres should become 120 mm with metre-to-millimetre conversion. If a slicer reports 0.12 mm, the model is one thousand times too small. Confirm the source scene's scale before applying a correction, since some authoring workflows use unconventional units."
+    ],
+    [
+      "Identify geometry that needs preparation",
+      "A game asset can use a single plane for a leaf, transparent textures for holes or animation for a moving assembly. These visual techniques do not create printable solid volume. Bake the intended static geometry in a suitable editor, add physical wall thickness where necessary and inspect disconnected components before exporting."
+    ],
+    [
+      "Check the mesh in the slicer",
+      "Inspect layer previews through thin features and internal cavities. Look for missing walls, unsupported islands and unexpected filled holes. If the slicer repairs the mesh automatically, compare the repaired shape with the intended model. The conversion tool's triangle limit protects processing resources; it does not establish that the resulting model is printable."
+    ]
+  ],
+  "svg-dxf-cutting": [
+    [
+      "Calculate the scale from a reference feature",
+      "A 100-unit-wide SVG outline intended to measure 25 mm needs a scale of 0.25 mm per unit if those are the coordinates being converted. Check the viewBox and transformations first. The converter's default CSS-pixel scale is approximately 0.26458 mm per unit. Measure the resulting DXF in the destination application rather than relying on the source screen size."
+    ],
+    [
+      "Check the effect of curve segmentation",
+      "A circular path represented by short straight segments can appear smooth at ordinary zoom but produce faceted edges or excessive machine moves. Compare the exported contour with the original at the intended physical size. Choose segmentation appropriate to the machine and material, and use a CAD-native curve workflow when exact arcs are required."
+    ],
+    [
+      "Prepare a cutting acceptance checklist",
+      "Convert text to paths, remove hidden or duplicate geometry and decide whether thick strokes represent centerlines or outlines. Inspect closed contours, units and mirrored orientation in the destination application. Run the machine's approved simulation and test-cut procedure before using production material."
+    ]
+  ],
+  "3mf-vs-stl": [
+    [
+      "Recognize a project that should stay in 3MF",
+      "A multicolor print project may contain several objects, material assignments and slicer-specific settings. An STL export cannot preserve that complete project. Keep the 3MF master when another user needs to modify the print setup; use STL only when the destination needs the derived surface geometry."
+    ],
+    [
+      "Check repeated parts and placements",
+      "Consider a build plate containing two copies of a bracket, with one rotated. After export, compare the number of visible components and their positions against the source. The converter processes build placements, but STL cannot identify separate project objects in the same way as 3MF. Recheck orientation and spacing in the receiving slicer."
+    ],
+    [
+      "Verify units and slice again",
+      "3MF declares units, while STL does not. Confirm millimetre interpretation in the receiving application and measure a known feature. Reapply layer height, support and material settings as appropriate. Compare the new layer preview against the intended print before starting a job."
+    ]
+  ],
+  "pdf-coreldraw-editing": [
+    [
+      "Determine the source object type before editing",
+      "Zoom into a PDF and try selecting text in a compatible reader. Selectable text suggests that text objects may exist, but does not guarantee editable text after import. A sharp vector outline may already have been converted to curves. A scanned page may be a single bitmap. Inspect the imported objects in CorelDRAW to determine which case applies."
+    ],
+    [
+      "Worked example: change a product label",
+      "Suppose a label requires a new model number. Import a copy of the PDF and select the model number with the Text tool. If it is editable, confirm the correct font and spacing. If it consists of curves, obtain the original artwork or recreate the text with authorized fonts. If the label is rasterized, editing requires reconstruction rather than a simple format conversion."
+    ],
+    [
+      "Save for the recipient's CorelDRAW version",
+      "The assisted conversion uses installed CorelDRAW, not a renamed PDF. Save a copy using a version supported by the recipient, then reopen that CDR and inspect the modified objects, page size and clipping. Export a fresh PDF proof and compare it with the intended design. Keep the original PDF and any editable source artwork."
+    ]
+  ],
+  "cdr-print-proof": [
+    [
+      "Build a page-by-page approval record",
+      "For a fictional four-page brochure, record the expected page order, finished trim dimensions and revision before export. Compare each page with the approved artwork and note any differences in fonts, photos or linework. A correct first page does not establish that the remaining pages imported correctly."
+    ],
+    [
+      "Check trim and bleed separately",
+      "For a 210 × 297 mm finished sheet with a printer-requested 3 mm bleed on every edge, the artwork needs coverage extending to 216 × 303 mm. This is an illustrative requirement, not a universal print standard. Ask the printer which PDF page boxes, marks and output profile are required. A larger PDF page alone does not prove that artwork extends into the bleed."
+    ],
+    [
+      "Escalate color-critical or complex artwork",
+      "Check spot-color names, overprint behavior and separations using an appropriate prepress application. A browser preview or saved CDR miniature cannot validate those properties. If LibreOffice import changes a clipped photograph or typeface, use the original CorelDRAW installation and the printer's approved export settings. Retain the signed-off proof and source revision."
+    ]
+  ]
+})) guideDepth[slug].push(...sections);
