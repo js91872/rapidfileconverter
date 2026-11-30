@@ -464,3 +464,132 @@ export const converterDepth = {
     ]
   ]
 };
+
+Object.assign(converterDepth, {
+  "step-to-stl": [
+    [
+      "Select and inspect the source",
+      "Choose an uncompressed .step or .stp file up to 20 MB (20,000,000 bytes). The interface checks the STEP exchange header and requests a draft preview from the CAD server immediately after selection. Inspect the model orientation and displayed dimensions before starting the final conversion. Do not select confidential models unless external processing is authorized."
+    ],
+    [
+      "Choose mesh quality for the feature size",
+      "The available settings are Draft (0.5 mm), Standard (0.12 mm) and Fine (0.035 mm). These are tessellation settings, not certified dimensional tolerances. Start with Standard for a general mechanical part. Compare a circular feature at Fine if visible faceting matters; finer meshes can increase processing time and output size."
+    ],
+    [
+      "Understand the units selector",
+      "The dimensions selector changes the displayed measurements, not the STL coordinate scale. The exported coordinates use millimetres. Import the result using millimetres in the slicer. For the supplied clevis, compare the 64 × 40 × 49 mm overall dimensions and the nominal 12 mm bore against the source."
+    ],
+    [
+      "Inspect the downloaded mesh",
+      "Review triangle count and dimensions where reported, then open the STL in the intended slicer. Check for missing surfaces, open boundaries and thin features. A preview is a sampled representation, not a complete mesh inspection. Retain the STEP master for exact CAD geometry and use the approved drawing for tolerances."
+    ]
+  ],
+  "step-to-3d-pdf": [
+    [
+      "Create a review copy from STEP",
+      "Select a .step or .stp file no larger than 20 MB. Selection triggers a server-side draft preview, so the file is transmitted before the Create 3D PDF button is pressed. Check the model and choose the desired mesh quality. The resulting PDF includes interactive PRC geometry and a shaded illustration for ordinary viewers."
+    ],
+    [
+      "Choose the appropriate representation",
+      "Draft, Standard and Fine use the displayed mesh settings of 0.5, 0.12 and 0.035 mm respectively. Use the supplied clevis sample to compare the review experience before sending your own model. Finer settings are not a guarantee of manufacturing accuracy. The dimensions selector changes the readout between millimetres and inches."
+    ],
+    [
+      "Verify interactive viewing",
+      "Download the PDF and open it in a compatible desktop PDF reader. Activate the 3D content only for a trusted file, following the reader's security guidance. Rotate the model and inspect the intended features. A static shaded illustration in a browser does not by itself mean that the embedded model is absent."
+    ],
+    [
+      "Prepare a controlled engineering handoff",
+      "Share only geometry approved for disclosure. An embedded model may expose more detail than its initial illustration. Include the controlled STEP and engineering drawing separately when the recipient needs exact geometry, material or tolerance information. A 3D PDF is useful for review, not a substitute for an approved manufacturing release."
+    ]
+  ],
+  "step-to-obj": [
+    [
+      "Prepare a model for visualization",
+      "Select an uncompressed STEP or STP model within the 20 MB input limit. The server prepares a draft preview upon selection. Check the orientation and dimensions before conversion. OBJ is appropriate for polygon-based visualization and illustration, not for transferring editable CAD features."
+    ],
+    [
+      "Select mesh detail for the intended view",
+      "Use Draft for an initial scene layout, Standard for general visualization and Fine when curved edges need closer inspection. The displayed tessellation settings are 0.5, 0.12 and 0.035 mm. A finer mesh can increase the number of faces and make a rendering scene heavier without improving flat surfaces appreciably."
+    ],
+    [
+      "Import using the correct physical scale",
+      "The OBJ exporter writes millimetre coordinates. A 100 mm edge therefore spans 100 coordinate units. If the receiving scene interprets one unit as one metre, use its millimetre import option or apply a 0.001 scale factor. Changing the converter's dimension readout does not rescale the OBJ."
+    ],
+    [
+      "Check geometry before adding materials",
+      "Inspect curved surfaces, orientation and relative component placement in the destination application. Assign appropriate materials there; do not expect native CAD feature history or complete appearance information to transfer. Keep the STEP source for engineering edits and use the OBJ as a separate visualization asset."
+    ]
+  ],
+  "glb-to-stl": [
+    [
+      "Choose a self-contained static model",
+      "Select a binary glTF 2.0 .glb file up to 20 MiB. The browser checks its header and rejects external model resource references. The Three.js loader processes the scene locally. Skinned, instanced and morph-target meshes are rejected rather than silently exporting an unintended pose."
+    ],
+    [
+      "Set the coordinate scale before exporting",
+      "Choose Metres to millimetres for a typical millimetre-based slicer, or Keep metre coordinates when that is what the receiving workflow expects. The first option multiplies scene coordinates by 1000. The supplied sample triangle has 0.01 m edges, which should become 10 mm edges with millimetre scaling."
+    ],
+    [
+      "Check the result summary",
+      "The converter reports triangle count and bounding dimensions and exports binary STL. Supported models must contain between one and one million triangles. Check the reported dimensions against a known feature, then inspect the downloaded mesh in your slicer. STL does not declare a physical unit, so the import setting still matters."
+    ],
+    [
+      "Distinguish conversion from mesh repair",
+      "Textures, materials and animation do not become physical geometry in STL. The sample triangle demonstrates scale but is not a closed printable solid. Inspect open edges, wall thickness and layer previews before printing. If the source uses unsupported scene features, prepare a static polygon mesh in the original modelling application."
+    ]
+  ],
+  "svg-to-dxf": [
+    [
+      "Simplify the source artwork",
+      "Choose an SVG up to 20 MiB containing supported geometric outlines. Convert lettering to paths in the original editor and remove embedded images, reusable symbols, clipping, masks and unsupported styling. The converter rejects these features rather than claiming that every visible SVG element can become CAD linework."
+    ],
+    [
+      "Set scale and curve segment length",
+      "The default scale is approximately 0.2645833333 mm per SVG coordinate unit, corresponding to 96 units per inch. Set it to 1 for the supplied 10-unit calibration square if you want a 10 mm side. The default approximate curve segment length is 0.25 mm; shorter segments can increase detail and entity count."
+    ],
+    [
+      "Understand the exported DXF",
+      "The browser uses the Three.js SVG loader and writes DXF LINE entities on layer 0 with millimetre units. It reverses the SVG vertical coordinate direction for CAD coordinates. Curves are sampled into segments, not preserved as native arcs. The converter limits the output to 200,000 line segments and rejects excessively large individual curve subdivisions."
+    ],
+    [
+      "Validate before using the drawing",
+      "Open the DXF in CAD and measure the calibration square. Inspect closed contours, overlapping lines and orientation. If the output contains too many segments, simplify the source or increase the segment length while checking acceptable geometry. Cutting settings, kerf compensation and machine safety remain separate from conversion."
+    ]
+  ],
+  "dxf-to-svg": [
+    [
+      "Prepare a clean model-space drawing",
+      "Select a .dxf file up to 20 MB. This server converter renders model-space linework into scalable SVG artwork. Remove unintended construction geometry and distant objects in the source CAD application, since they can affect the visible drawing extent. Keep the original drawing for engineering use."
+    ],
+    [
+      "Check the drawing unit",
+      "The export follows the DXF drawing unit; a unitless drawing is treated as one millimetre per drawing unit. Include a known reference such as a 50 mm square when scale matters. Measure it in the receiving application rather than assuming that an SVG displayed on screen has a particular physical size."
+    ],
+    [
+      "Prepare the SVG for a technical illustration",
+      "The converter renders black vector linework. Inspect holes, labels, small features and line visibility at the intended publication size. If your workflow distinguishes cutting and engraving by color, configure that separately in the destination application. Do not assume that CAD layers and plotting conventions remain editable as original CAD entities."
+    ],
+    [
+      "Troubleshoot incomplete or tiny artwork",
+      "Check whether the intended geometry is in model space and whether distant entities enlarge the drawing extent. Compare the SVG against the original in an appropriate viewer. If a required layout or entity is missing, prepare a simplified model-space copy or use the original CAD application's export function. The SVG is not a controlled manufacturing drawing."
+    ]
+  ],
+  "3mf-to-stl": [
+    [
+      "Select the intended build",
+      "Choose a .3mf package up to 20 MB. The interface checks for a ZIP package signature before conversion. The server combines core 3MF build items into one STL, applying their build placements. Keep the original project when individual objects or slicer-specific settings are needed."
+    ],
+    [
+      "Verify dimensions and placement",
+      "The exporter converts supported source units to millimetres. The dimensions selector changes the displayed readout rather than the output coordinate scale. Compare the three overall dimensions and inspect relative placement of separate parts after import. A combined STL can contain multiple disconnected shells."
+    ],
+    [
+      "Understand which project information is lost",
+      "STL stores surface triangles rather than the complete 3MF project. Material assignments, filament settings, painted supports and per-object slicing profiles are not preserved. For a multicolor job or a model using external references, prepare the intended geometry in the originating slicer before exporting."
+    ],
+    [
+      "Rebuild and inspect the print setup",
+      "Open the STL in the destination slicer using millimetres. Check orientation, object placement and layer previews, then restore required print settings. If separate objects need independent handling, export them individually from the source application. A successful STL download does not establish that the model is watertight or printable."
+    ]
+  ]
+});
