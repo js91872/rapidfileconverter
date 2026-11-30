@@ -856,3 +856,110 @@ Object.assign(guideDepth, {
     ]
   ]
 });
+
+Object.assign(guideDepth, {
+  "csv-json-identifiers": [
+    [
+      "Decide which columns are identifiers",
+      "A CSV field containing 00124 could represent a part number, postal code or quantity. The characters alone do not establish its meaning. Preserve identifiers as strings, even when they contain only digits. Convert quantities to numbers only when the receiving system requires that type. The browser converter preserves CSV values as strings rather than guessing their intended types."
+    ],
+    [
+      "A worked inventory example",
+      "Consider a CSV with header id,name,qty and a row 001,bolt,4. A string-preserving JSON representation is {\"id\":\"001\",\"name\":\"bolt\",\"qty\":\"4\"}. If the destination schema requires a numeric quantity, explicitly change qty to 4 after validating the field. Changing id to numeric 1 would lose information that cannot reliably be recovered later."
+    ],
+    [
+      "Handle delimiters and quoted fields",
+      "A description such as Bolt, zinc plated contains a comma that belongs inside the field. In comma-separated CSV it must be quoted. Embedded double quotes are normally escaped by doubling them. A parser that simply splits each line at commas will misinterpret these records. Check the detected delimiter and inspect descriptions containing punctuation or line breaks."
+    ],
+    [
+      "Check empty values and headers",
+      "An empty field is not necessarily a missing value or numeric zero. Agree on the destination convention before transforming it. Duplicate column names can cause ambiguous JSON object keys; rename them deliberately in the source. Compare the number of records and field names with the original, allowing for the header row."
+    ],
+    [
+      "Avoid spreadsheet type conversion",
+      "Opening CSV directly in a spreadsheet can remove leading zeros, interpret identifiers as dates or display long numbers in scientific notation. Import the file with identifier columns explicitly set to text. If the spreadsheet has already altered a value, return to the original export rather than guessing the missing characters."
+    ],
+    [
+      "Validate the destination schema",
+      "Parse the JSON and inspect representative records including the first and last rows, blank fields and identifiers. Confirm that strings, numbers and null values match the receiving application's schema. Keep the original CSV and document any intentional type changes so that the conversion can be repeated consistently."
+    ]
+  ],
+  "json-vs-yaml": [
+    [
+      "Choose a format for the receiving application",
+      "JSON uses explicit braces, brackets and quoted property names. YAML can represent mappings and sequences with indentation and supports comments. Both are commonly used for configuration, but the application determines which syntax and schema it accepts. A valid YAML document is not necessarily a valid configuration for a particular service."
+    ],
+    [
+      "Preserve scalar types deliberately",
+      "In JSON, {\"enabled\":true,\"quantity\":4,\"code\":\"001\"} contains a boolean, a number and a string. An equivalent YAML mapping can use enabled: true, quantity: 4 and code: \"001\" on separate lines. Keep the identifier quoted. YAML parsers and schema versions can differ in how they interpret unquoted scalars, especially values resembling dates or booleans."
+    ],
+    [
+      "Understand comments and advanced YAML features",
+      "JSON has no standard comment syntax. Converting a commented YAML configuration to JSON therefore loses those comments unless they are stored as explicit data. YAML anchors, aliases, custom tags and non-string mapping keys may not have direct JSON equivalents. Do not assume that converting back to YAML will recreate the original formatting or structure."
+    ],
+    [
+      "Troubleshoot indentation and duplicate keys",
+      "Use consistent spaces for indentation and inspect nested mappings and lists. Tabs are not permitted for YAML indentation. Duplicate keys can be rejected or handled differently by parsers; resolve them explicitly rather than relying on whichever value happens to survive. For JSON, check trailing commas, unquoted keys and unmatched brackets."
+    ],
+    [
+      "Protect configuration secrets",
+      "Configuration files may contain access tokens, passwords and internal service addresses. This site's JSON and YAML converters process file contents in the browser, but local processing does not make sharing the output safe. Use sanitized examples when reporting problems and never paste credentials into a public issue tracker."
+    ],
+    [
+      "Test before replacing a live configuration",
+      "Keep a backup of the original. Parse the converted file using the actual destination application or its configuration validator, then compare the resulting values and types. Test changes in a non-production environment when available. Syntax validity alone does not establish that required settings, permissions or service dependencies are correct."
+    ]
+  ],
+  "parquet-vs-csv": [
+    [
+      "Why analytical storage differs from text exchange",
+      "Parquet is a typed columnar format designed for efficient storage and analytical reading. CSV is a text representation of rows and fields that many spreadsheet and database applications accept. Parquet can preserve schema information and support efficient reads of selected columns. CSV is convenient for exchange but does not carry an equivalent typed schema."
+    ],
+    [
+      "Estimate the export without assuming a compression ratio",
+      "A Parquet file may be much smaller than its CSV export because of encoding, compression and repeated values. There is no universal size multiplier. Export a representative subset in an appropriate analytical application when planning a large job. This site's browser converter uses DuckDB WebAssembly and has input and output limits; compressed input size alone does not predict browser memory consumption."
+    ],
+    [
+      "Preserve identifiers and precise values",
+      "A dataset may contain a string identifier 00042 alongside a decimal amount and a timestamp. CSV can represent their textual values, but the receiving application may infer different types. Import identifier columns as text and check decimal precision. Avoid relying on spreadsheet display formatting to establish that the underlying values are unchanged."
+    ],
+    [
+      "Handle timestamps and null values",
+      "Record the source timestamp type and intended time-zone interpretation before export. CSV does not provide a universal typed representation of timestamps or missing values. An empty string and a null may become difficult to distinguish depending on export settings. Agree on a null convention and compare representative values with the source schema."
+    ],
+    [
+      "Nested data needs a separate decision",
+      "Parquet can represent nested structures such as lists and records. A flat CSV table has no standard nested type system. Depending on the exporter, nested values may be serialized as text or require flattening. Decide whether to retain a structured format, create separate related tables or flatten specific fields before exchanging the data."
+    ],
+    [
+      "Verify the exported dataset",
+      "Compare row counts, column names, null counts and representative minimum and maximum values using an appropriate data tool. Check long identifiers, non-ASCII text and timestamps. Keep the Parquet master and its schema. If the export is too large for the browser, use an authorized local analytical application rather than splitting records without preserving their relationships."
+    ]
+  ],
+  "caf-mp3-recordings": [
+    [
+      "A container is not an audio codec",
+      "CAF is Apple's Core Audio Format, a container that can hold audio encoded with different codecs. Two files with the same .caf extension may therefore have different decoding requirements. MP3 is a widely supported lossy audio format. Converting CAF to MP3 requires decoding the source audio and encoding a new output; changing the filename is not sufficient."
+    ],
+    [
+      "Choose bitrate for the recording's purpose",
+      "For spoken notes, intelligibility is often more important than preserving a stereo music recording's spatial detail. Compare available bitrate and channel settings using a short representative recording. Higher bitrate generally allows more information to be retained by the encoder, but it cannot restore detail missing from the source. Keep the original when archival fidelity matters."
+    ],
+    [
+      "Estimate download size",
+      "At a constant 128 kilobits per second, a ten-minute recording contains approximately 128000 × 600 ÷ 8 = 9600000 bytes of encoded audio, or 9.6 MB in decimal units, before metadata and container overhead. Variable-bitrate encoding can produce a different size. Use this estimate for planning, then check the actual download."
+    ],
+    [
+      "Check duration and channel layout",
+      "Compare the source and output duration in a suitable player. Listen to the beginning, middle and end, including quiet speech or complex music. Check whether both channels are present when stereo matters. Small timing differences can arise from encoding delay or padding; a substantially shortened recording requires investigation."
+    ],
+    [
+      "Troubleshoot unsupported CAF recordings",
+      "The source codec may not be supported by the browser conversion engine even when the CAF container is recognized. Try opening the original in its originating application. If available, export a PCM WAV copy and use an appropriate audio conversion workflow. Do not repeatedly encode an already lossy MP3 when a higher-quality original is available."
+    ],
+    [
+      "Understand browser processing limits",
+      "The site's CAF converter runs an FFmpeg-based engine in the browser. Audio decoding and encoding require working memory in addition to the compressed input. Large recordings can exceed the tool's limits or the device's available resources. Keep the original file and use an authorized desktop application for recordings that cannot be processed reliably on the device."
+    ]
+  ]
+});
