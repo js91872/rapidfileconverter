@@ -1197,3 +1197,217 @@ for (const [slug,sections] of Object.entries({
     ]
   ]
 })) guideDepth[slug].push(...sections);
+
+// Informational search intent; existing guide URLs and tool associations remain unchanged.
+for (const [slug,title,heading,paragraph] of [
+  [
+    "heic-vs-jpg",
+    "HEIC vs JPG: which image format is better for iPhone photos?",
+    "When to convert HEIC to JPG",
+    "Convert HEIC to JPG when a website, Windows application or recipient cannot open the original iPhone image. Keep HEIC for your photo archive; JPEG compatibility comes at the cost of some image information."
+  ],
+  [
+    "avif-vs-png",
+    "AVIF vs PNG: image quality, transparency and file size",
+    "When to convert AVIF to PNG",
+    "Convert AVIF to PNG for transparent graphics in an editor that lacks AVIF support. Compare the alpha channel and dimensions rather than expecting a smaller file."
+  ],
+  [
+    "avif-vs-jpg",
+    "AVIF vs JPG: compression, quality and compatibility",
+    "When to convert AVIF to JPG",
+    "Convert AVIF to JPG for a photo upload that accepts JPEG but not AVIF. Select a suitable background if the original has transparency."
+  ],
+  [
+    "jfif-vs-jpeg",
+    "JFIF vs JPG: what is a JFIF file and how do you open it?",
+    "How to change JFIF to JPG",
+    "Try changing the extension of a copy of a valid JPEG first. Use a JFIF to JPG converter when the receiving software requires a newly encoded image."
+  ],
+  [
+    "webp-and-jpeg-xl",
+    "WebP vs JPEG XL: image compatibility and JPG conversion",
+    "Opening WebP and JXL files in older editors",
+    "Convert WebP to JPG or JXL to JPG when a recipient needs a conventional JPEG still image. Retain the original for transparency, animation or HDR information."
+  ],
+  [
+    "step-vs-stl",
+    "STEP vs STL: CAD files and 3D printing differences",
+    "How to prepare a STEP file for an STL slicer",
+    "A STEP to STL converter creates a triangle mesh from CAD geometry. Select an appropriate mesh quality and verify dimensions in millimetres before slicing."
+  ],
+  [
+    "interactive-3d-pdf",
+    "How to create and open an interactive 3D PDF from STEP",
+    "Sharing STEP models as 3D PDF files",
+    "Use STEP to 3D PDF conversion when a reviewer needs to rotate a model rather than edit CAD geometry. Confirm that the recipient has a compatible desktop PDF viewer."
+  ],
+  [
+    "glb-for-3d-printing",
+    "How to convert GLB models for 3D printing",
+    "Preparing GLB to STL geometry",
+    "Before GLB to STL conversion, distinguish actual surface geometry from visual textures. Verify scale, closed surfaces and wall thickness in the slicer."
+  ],
+  [
+    "svg-dxf-cutting",
+    "SVG vs DXF: choosing files for laser cutting and CAD",
+    "How to prepare SVG for DXF conversion",
+    "Before converting SVG to DXF, turn lettering into paths and simplify unsupported effects. Measure a calibration shape in the exported CAD drawing before cutting."
+  ],
+  [
+    "3mf-vs-stl",
+    "3MF vs STL: which format is better for 3D printing?",
+    "When to convert 3MF to STL",
+    "Convert 3MF to STL for a workflow that cannot import 3MF. Recheck part placement, scale and print settings because STL does not store the complete print project."
+  ],
+  [
+    "pdf-markdown-ai",
+    "How to convert PDF to Markdown for AI and RAG",
+    "Preparing PDF text for Markdown retrieval",
+    "PDF to Markdown conversion can make selectable text easier to index in a retrieval-augmented generation system. Review column order and tables before splitting text into chunks."
+  ],
+  [
+    "word-markdown",
+    "Word to Markdown: DOCX conversion for technical documentation",
+    "Preparing DOCX files for Markdown conversion",
+    "Use Word heading styles and ordinary lists before DOCX to Markdown conversion. Verify links and heading levels in the resulting Markdown document."
+  ],
+  [
+    "pdf-text-extraction",
+    "How to extract text from PDF files: TXT and OCR explained",
+    "PDF to TXT versus OCR",
+    "Use PDF to text conversion when the document already contains selectable text. A scanned image needs OCR before its words can be extracted reliably."
+  ],
+  [
+    "email-pdf-records",
+    "How to save EML email files as PDF records",
+    "Converting EML to PDF for record keeping",
+    "Use EML to PDF conversion for a readable copy of an email. Retain the original EML when attachments, message headers or authentication details matter."
+  ],
+  [
+    "csv-json-identifiers",
+    "How to convert CSV to JSON without losing leading zeros",
+    "Preserving CSV identifiers in JSON",
+    "When converting CSV to JSON, treat account codes and part numbers as strings rather than numeric quantities. Verify that leading zeros survive parsing in the destination application."
+  ],
+  [
+    "json-vs-yaml",
+    "JSON vs YAML: differences in configuration files",
+    "Converting JSON to YAML and back",
+    "Use JSON to YAML conversion for a more human-readable configuration, or YAML to JSON when an API requires JSON. Compare parsed values and check large integers."
+  ],
+  [
+    "parquet-vs-csv",
+    "Parquet vs CSV: file size, schema and spreadsheet compatibility",
+    "When to convert Parquet to CSV for Excel",
+    "Use Parquet to CSV conversion to exchange a dataset with spreadsheet users. Retain the original Parquet file because CSV cannot preserve the typed column schema."
+  ],
+  [
+    "pdf-coreldraw-editing",
+    "How to edit a PDF in CorelDRAW: PDF to CDR explained",
+    "Preparing a PDF for native CDR conversion",
+    "PDF to CDR conversion requires a native writer or the supported Windows method with CorelDRAW installed. Inspect text, vectors and raster artwork separately after opening the file."
+  ],
+  [
+    "cdr-print-proof",
+    "How to convert CDR to PDF and check print quality",
+    "Checking a CorelDRAW PDF export",
+    "After CDR to PDF conversion, compare page dimensions, fonts and artwork with the original drawing. Confirm bleed, color and PDF requirements with the printer."
+  ],
+  [
+    "caf-mp3-recordings",
+    "How to convert Apple CAF audio to MP3",
+    "Choosing MP3 settings for a CAF recording",
+    "CAF to MP3 conversion makes a recording easier to share with ordinary audio players. Choose a suitable bitrate and compare playback duration with the original."
+  ]
+]) {
+  const guide = guides.find(g => g.slug === slug);
+  guide.title = title;
+  guideDepth[slug].unshift([heading,paragraph]);
+}
+
+for (const [slug,intro] of [
+  [
+    "heic-vs-jpg",
+    "HEIC vs JPG: compare compatibility, compression and photo quality before exporting iPhone images."
+  ],
+  [
+    "avif-vs-png",
+    "AVIF vs PNG: compare transparency, compression and image quality for editing and web delivery."
+  ],
+  [
+    "avif-vs-jpg",
+    "AVIF vs JPG: compare photo compression, compatibility and quality when choosing an image format."
+  ],
+  [
+    "jfif-vs-jpeg",
+    "JFIF vs JPG: understand JPEG file extensions, when renaming works and when to convert an image."
+  ],
+  [
+    "webp-and-jpeg-xl",
+    "Compare WebP and JPEG XL compatibility, transparency and image quality before exporting a JPEG copy."
+  ],
+  [
+    "step-vs-stl",
+    "STEP vs STL: understand CAD geometry, mesh quality and scale before preparing a model for 3D printing."
+  ],
+  [
+    "interactive-3d-pdf",
+    "Learn how to create an interactive 3D PDF from STEP and check viewer compatibility before sharing CAD models."
+  ],
+  [
+    "glb-for-3d-printing",
+    "Prepare GLB models for 3D printing by checking mesh geometry, scale and material limitations."
+  ],
+  [
+    "svg-dxf-cutting",
+    "SVG vs DXF: compare vector and CAD formats for laser cutting, including scale and curve accuracy."
+  ],
+  [
+    "3mf-vs-stl",
+    "3MF vs STL: compare print settings, geometry and slicer compatibility before converting a 3D model."
+  ],
+  [
+    "pdf-markdown-ai",
+    "Learn how PDF to Markdown extraction can prepare selectable text for AI and RAG, and how to check reading order."
+  ],
+  [
+    "word-markdown",
+    "Word to Markdown: prepare DOCX headings, lists and links for text-based technical documentation."
+  ],
+  [
+    "pdf-text-extraction",
+    "Learn how to extract text from PDF files, check reading order and identify when scanned pages require OCR."
+  ],
+  [
+    "email-pdf-records",
+    "Learn how to save EML email files as PDF records while retaining original headers and attachments."
+  ],
+  [
+    "csv-json-identifiers",
+    "Learn how CSV to JSON conversion can preserve leading zeros in identifiers and how to validate exported records."
+  ],
+  [
+    "json-vs-yaml",
+    "JSON vs YAML: compare syntax, configuration structure and conversion limitations."
+  ],
+  [
+    "parquet-vs-csv",
+    "Parquet vs CSV: compare typed schemas, file size and spreadsheet compatibility before exporting data."
+  ],
+  [
+    "pdf-coreldraw-editing",
+    "Learn how PDF to CDR conversion works in CorelDRAW and why flattened artwork may remain uneditable."
+  ],
+  [
+    "cdr-print-proof",
+    "Learn how to check CDR to PDF exports for page dimensions, fonts, artwork and print requirements."
+  ],
+  [
+    "caf-mp3-recordings",
+    "Learn how CAF to MP3 conversion works and choose bitrate settings for sharing Apple audio recordings."
+  ]
+]) guides.find(g=>g.slug===slug).intro=intro;
+guides.find(g=>g.slug==='caf-mp3-recordings').title='CAF to MP3: how to convert Apple audio recordings';
+guideDepth['caf-mp3-recordings'][0][0]='CAF to MP3 bitrate settings';
+guideDepth['pdf-coreldraw-editing'][0][0]='Preparing artwork for PDF to CDR conversion';

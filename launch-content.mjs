@@ -920,3 +920,213 @@ for (const [slug, sections] of Object.entries({
     ]
   ]
 })) converterDepth[slug].push(...sections);
+
+// Search-intent headings and format-specific questions.
+for (const [slug, heading, question, answer] of [
+  [
+    "avif-to-png",
+    "Convert AVIF to PNG online",
+    "When should I convert AVIF to PNG instead of JPG?",
+    "Choose PNG for transparent graphics or lossless storage of decoded pixels. JPG is often smaller for opaque photographs."
+  ],
+  [
+    "avif-to-jpg",
+    "Convert AVIF to JPG online",
+    "Can I convert AVIF to JPEG for an upload form?",
+    "Yes. Choose JPEG quality and check the resulting file size against the form's limit."
+  ],
+  [
+    "heic-to-jpg",
+    "Convert HEIC to JPG from iPhone photos",
+    "Can I convert HEIF to JPEG as well?",
+    "The converter accepts supported HEIC and HEIF still images. Keep the original for metadata and motion content."
+  ],
+  [
+    "jfif-to-jpg",
+    "Convert JFIF to JPG or JPEG",
+    "Do I need a JFIF to JPG converter if renaming works?",
+    "Renaming a copy may suffice when the recipient only checks extensions. Re-encoding creates a fresh JPEG but may introduce loss."
+  ],
+  [
+    "webp-to-jpg",
+    "Convert WebP images to JPG",
+    "Will WebP to JPG retain transparency?",
+    "No. Choose a background color before JPEG export."
+  ],
+  [
+    "jxl-to-jpg",
+    "Convert JPEG XL (JXL) to JPG",
+    "Can I open the converted JXL image in a JPEG viewer?",
+    "The output is a standard JPEG still image; check color and dimensions after export."
+  ],
+  [
+    "step-to-stl",
+    "Convert STEP or STP to STL for 3D printing",
+    "Does STEP to STL conversion preserve millimetres?",
+    "The export uses millimetre coordinates, but STL has no unit declaration. Set the slicer units and measure a known feature."
+  ],
+  [
+    "step-to-3d-pdf",
+    "Convert STEP to interactive 3D PDF",
+    "Can I rotate a STEP model inside the converted PDF?",
+    "Use a compatible desktop PDF viewer with 3D support enabled. Browser viewers may show only a static illustration."
+  ],
+  [
+    "step-to-obj",
+    "Convert STEP or STP files to OBJ meshes",
+    "Is STEP to OBJ suitable for editing CAD features?",
+    "OBJ is useful for mesh visualization, not preserving parametric CAD features."
+  ],
+  [
+    "glb-to-stl",
+    "Convert GLB to STL for 3D printing",
+    "Will GLB to STL keep textures?",
+    "No. STL contains triangle geometry rather than the original materials and textures."
+  ],
+  [
+    "svg-to-dxf",
+    "Convert SVG to DXF for CAD and laser cutting",
+    "Does SVG to DXF preserve exact curves?",
+    "This converter approximates curves with line segments. Check segment tolerance and dimensions before cutting."
+  ],
+  [
+    "dxf-to-svg",
+    "Convert DXF drawings to SVG",
+    "Can I use DXF to SVG for a technical illustration?",
+    "Yes, for supported drawing geometry. Inspect line visibility and retain the original CAD drawing for manufacturing."
+  ],
+  [
+    "3mf-to-stl",
+    "Convert 3MF files to STL",
+    "Does 3MF to STL retain print settings?",
+    "No. Keep the original 3MF project for materials and slicer settings."
+  ],
+  [
+    "pdf-to-markdown",
+    "Convert PDF to Markdown for AI and notes",
+    "Can PDF to Markdown extract scanned documents?",
+    "This tool extracts selectable text, not OCR. Scanned pages require a separate OCR workflow."
+  ],
+  [
+    "docx-to-markdown",
+    "Convert Word DOCX to Markdown",
+    "Can DOCX to Markdown preserve Word headings?",
+    "Supported document headings become Markdown structure. Check lists, links and complex formatting."
+  ],
+  [
+    "pdf-to-text",
+    "Convert PDF to TXT and extract text",
+    "Can I extract text from a PDF without uploading it?",
+    "This browser tool extracts selectable text locally. It does not recognize text in scanned images."
+  ],
+  [
+    "eml-to-pdf",
+    "Convert EML email files to PDF",
+    "Does EML to PDF replace the original email?",
+    "No. Keep the EML for original headers and attachments."
+  ],
+  [
+    "csv-to-json",
+    "Convert CSV files to JSON online",
+    "Does CSV to JSON preserve leading zeros?",
+    "The converter reads fields as strings where possible, preserving identifiers such as 001. Review empty fields and headers."
+  ],
+  [
+    "json-to-yaml",
+    "Convert JSON to YAML online",
+    "Can JSON to YAML convert nested objects?",
+    "Yes, valid JSON objects and arrays can be represented in YAML. Check numeric precision for large integers."
+  ],
+  [
+    "yaml-to-json",
+    "Convert YAML to JSON online",
+    "Does YAML to JSON preserve comments?",
+    "No. JSON has no comment syntax; compare parsed values instead."
+  ],
+  [
+    "parquet-to-csv",
+    "Convert Parquet files to CSV for Excel",
+    "Does Parquet to CSV preserve column types?",
+    "CSV does not retain the Parquet schema. Check dates, nulls and identifiers when importing into Excel."
+  ],
+  [
+    "pdf-to-cdr",
+    "Convert PDF to CDR for CorelDRAW editing",
+    "Can I convert PDF to native CDR without CorelDRAW?",
+    "The available Windows method requires installed CorelDRAW. Online native conversion requires a configured writer; check availability on this page."
+  ],
+  [
+    "cdr-to-pdf",
+    "Convert CorelDRAW CDR files to PDF",
+    "Can CDR to PDF export multiple pages?",
+    "The converter exports supported drawings to PDF. Compare all pages, fonts and layout with the original."
+  ],
+  [
+    "cdr-to-svg",
+    "Convert CDR vector artwork to SVG",
+    "Can I convert a CDR logo to SVG?",
+    "Supported drawings can be exported as SVG. Check the selected page, paths and lettering."
+  ],
+  [
+    "caf-to-mp3",
+    "Convert Apple CAF audio to MP3",
+    "Does CAF to MP3 improve recording quality?",
+    "No. MP3 is lossy; choose a suitable bitrate and retain the original recording."
+  ]
+]) {
+  launchContent[slug].title = heading;
+  launchContent[slug].faqs.push([question, answer]);
+}
+
+for (const [slug,heading,body] of [
+  [
+    "webp-to-jpg",
+    "WebP to JPG for photo uploads",
+    "Before WebP to JPG conversion, check whether the source contains transparent artwork. Select the background to match the destination document."
+  ],
+  [
+    "step-to-obj",
+    "STEP to OBJ for rendering",
+    "After STEP to OBJ conversion, compare a known dimension and inspect curved edges under the lighting used in your rendering scene."
+  ],
+  [
+    "dxf-to-svg",
+    "DXF to SVG for technical illustrations",
+    "After DXF to SVG conversion, inspect thin lines at the final display size and keep the original drawing for dimensional reference."
+  ],
+  [
+    "3mf-to-stl",
+    "3MF to STL for older slicers",
+    "Before using a 3MF to STL export, compare the imported parts and their placement against the original print project."
+  ],
+  [
+    "pdf-to-text",
+    "PDF to text extraction without OCR",
+    "Use PDF to text conversion for searchable documents. Compare extracted part numbers and punctuation with the original PDF before reusing the text."
+  ],
+  [
+    "eml-to-pdf",
+    "EML to PDF for email records",
+    "After EML to PDF conversion, check the sender, subject and message body. Archive the original email separately."
+  ],
+  [
+    "cdr-to-pdf",
+    "CDR to PDF for print proofs",
+    "A CDR to PDF export should be checked against the original drawing at its intended print size, particularly around fonts and clipped objects."
+  ],
+  [
+    "cdr-to-svg",
+    "CDR to SVG for vector illustrations",
+    "After CDR to SVG conversion, inspect the selected page at several zoom levels. Confirm that lettering and clipping remain visually correct."
+  ],
+  [
+    "caf-to-mp3",
+    "CAF to MP3 for audio sharing",
+    "Use CAF to MP3 conversion for playback compatibility. Compare duration and listen for unexpected silence or distortion."
+  ],
+  [
+    "step-to-3d-pdf",
+    "STEP to 3D PDF viewer compatibility",
+    "Before sharing a STEP to 3D PDF export, confirm that the recipient can open interactive 3D content in a trusted desktop viewer. Retain the STEP model for engineering changes."
+  ]
+]) converterDepth[slug].push([heading,body]);

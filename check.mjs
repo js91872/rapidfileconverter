@@ -75,3 +75,28 @@ for(const p of pages){
 audit.sort((a,b)=>a.words-b.words);
 const duplicates=[...paragraphs.values()].filter(routes=>routes.size>1).map(routes=>[...routes]);
 console.log('Rendered content audit:',JSON.stringify({pages:audit,duplicateParagraphRoutes:duplicates}));
+
+/* Search intent diagnostics: exact phrase occurrences per 100 visible editorial words.
+   No density threshold is a ranking requirement or a build failure. */
+if(process.env.RFC_PHASE2_PREVIEW!=='1'){
+ const {launchContent}=await import('./launch-content.mjs');
+ const {guides}=await import('./editorial-guides.mjs');
+ const normalize=s=>s.replace(/<[^>]*>/g,' ').replace(/&(?:#\d+|#x[\da-f]+|\w+);/gi,' ').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+ const count=(s,q)=>(' '+normalize(s)+' ').split(' '+normalize(q)+' ').length-1;
+ const guideKeywords=['heic vs jpg','avif vs png','avif vs jpg','jfif vs jpg','webp','step vs stl','3d pdf','glb','svg vs dxf','3mf vs stl','pdf to markdown','word to markdown','extract text','eml','csv to json','json vs yaml','parquet vs csv','pdf to cdr','cdr to pdf','caf to mp3'];
+ const targets=[...Object.keys(launchContent).map(slug=>({route:'/'+slug+'/',keyword:slug.replaceAll('-',' ')})),...guides.map((g,i)=>({route:'/guides/'+g.slug+'/',keyword:guideKeywords[i]}))];
+ const report=[];
+ for(const {route,keyword} of targets){
+  const html=await fs.readFile('dist'+route+'index.html','utf8');
+  const article=html.match(/<article class="guide[^"]*">([\s\S]*?)<\/article>/)?.[1]||'';
+  const title=html.match(/<title>([^<]+)<\/title>/)?.[1]||'';
+  const description=html.match(/<meta name="description" content="([^"]+)"/)?.[1]||'';
+  const h1=html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1]||'';
+  const headings=[...article.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/g)].map(m=>m[1]).join(' ');
+  const words=normalize(article).split(' ').filter(Boolean).length;
+  const occurrences=count(article,keyword);
+  report.push({route,keyword,words,occurrences,phraseFrequencyPer100Words:words?+(100*occurrences/words).toFixed(2):0,title:count(title,keyword)>0,description:count(description,keyword)>0,h1:count(h1,keyword)>0,h2:count(headings,keyword)>0,incomingLinks:incoming.get(route)||0});
+ }
+ assert.equal(report.length,45,'SEO audit launch coverage');
+ console.log('Search intent audit:',JSON.stringify(report));
+}
