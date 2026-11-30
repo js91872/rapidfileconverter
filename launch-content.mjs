@@ -743,3 +743,78 @@ Object.assign(converterDepth, {
     ]
   ]
 });
+
+Object.assign(converterDepth, {
+  "pdf-to-cdr": [
+    [
+      "Choose the available conversion method",
+      "The online button requires a configured native CorelDRAW writer. The standard Linux deployment does not provide that writer. If the page reports that it is unavailable, use the local Windows method instead. This requires an installed, licensed copy of CorelDRAW; downloading the script alone does not install a conversion engine."
+    ],
+    [
+      "Create a native CDR locally",
+      "Download the Windows conversion script from the workspace, review it and run it only on a trusted computer with CorelDRAW installed. Drop one PDF onto the script in File Explorer. It opens the document through CorelDRAW and saves a CDR alongside the source without overwriting an existing destination. Alternatively, import the PDF manually and use Save As to select CDR and the required version."
+    ],
+    [
+      "Check editability rather than the extension",
+      "A PDF containing vector outlines may yield editable shapes, while a scanned page remains raster artwork. Text converted to curves is not ordinary editable text. Reopen the saved CDR and inspect text, individual paths, clipping and page count. If a product label needs a wording change, confirm that the relevant lettering is editable or obtain the original artwork."
+    ],
+    [
+      "Resolve import and compatibility problems",
+      "Check that the installed CorelDRAW version can import the source PDF and save the recipient's required CDR version. If fonts or effects differ, compare the import against the approved PDF. The optional online writer has a 20 MiB input limit; the local workflow depends on your installation and available resources. A renamed PDF or SVG is not a native CDR and is not offered as a substitute."
+    ]
+  ],
+  "cdr-to-pdf": [
+    [
+      "Create a multipage proof",
+      "Select a CDR file and click Convert when the drawing service is ready. The server uses LibreOffice Draw to import the drawing and export PDF, including all pages it can read. The file is sent when conversion starts. If a saved CorelDRAW miniature is available, the browser can display it locally before uploading."
+    ],
+    [
+      "Understand the file and processing limits",
+      "The compressed input must be at most 20 MiB. ZIP-based CDR packages must also contain no more than 5,000 entries and expand to at most 192 MiB. The PDF output is limited to 64 MiB. Individual drawing-engine subprocesses have a 55-second timeout. A small compressed file can still be too complex for the worker; split the drawing in CorelDRAW or export locally if necessary."
+    ],
+    [
+      "Compare every page with the approved artwork",
+      "Check page count, sheet dimensions, fonts, clipped images, transparency and fine linework. The service may issue a layout warning when the first rendered page differs from its saved miniature. This is a coarse comparison, not a complete fidelity check; the absence of a warning does not establish that every page is correct. Review all pages against an approved proof."
+    ],
+    [
+      "Use the correct workflow for commercial printing",
+      "A readable PDF is not automatically PDF/X compliant or press-ready. Obtain the printer's requirements for bleed, color profiles, spot inks and separations. If the server output differs from the source, use the provided local Windows PDF export script or export directly from the original CorelDRAW installation. Retain the CDR master and have the final proof approved before production."
+    ]
+  ],
+  "cdr-to-svg": [
+    [
+      "Select the drawing page",
+      "Choose a CDR file, set Drawing page to the required page number and click Convert. The server first imports the drawing into LibreOffice Draw and creates an intermediate PDF, then uses Poppler pdftocairo to export the selected page as SVG. Each download represents one page, not the complete multipage drawing."
+    ],
+    [
+      "Understand the resulting vector artwork",
+      "Printable vector geometry may survive as paths, but native CorelDRAW layers, editable text and live effects are not guaranteed to transfer. Embedded raster images may remain raster images within the SVG. Open the downloaded file in a vector editor and inspect its objects rather than assuming that every visible element is an editable vector path."
+    ],
+    [
+      "Check scale and outlines before cutting",
+      "Measure a known feature in the destination application. Inspect the inner contours of letters, clipping boundaries and overlapping paths in outline view. A thick stroke may become two contours rather than one centerline. For a cutting workflow, remove unintended duplicates and use the original centerline artwork where required. Do not treat a visually correct SVG as a verified machine-ready file."
+    ],
+    [
+      "Resolve size and rendering problems",
+      "The server accepts inputs up to 20 MiB, with ZIP-based CDR packages limited to 192 MiB expanded and 5,000 entries. Output is limited to 64 MiB. If the selected page exceeds the drawing's page count, choose a valid page. If fonts, effects or artwork are missing, export the intended page from the original CorelDRAW application. A saved miniature or layout warning can help identify discrepancies but cannot certify fidelity."
+    ]
+  ],
+  "caf-to-mp3": [
+    [
+      "Choose the audio settings",
+      "Select a CAF recording up to 25 MiB. The browser loads FFmpeg WebAssembly and encodes the first audio stream using libmp3lame. Available bitrates are 64, 96, 128, 192, 256 and 320 kbps, with 192 kbps selected initially. Choose mono for suitable speech recordings or stereo when channel separation matters. Automatic channels currently produces stereo for MP3."
+    ],
+    [
+      "Select a sample rate and estimate size",
+      "Leave sample rate on Automatic unless the receiving application requires a specific rate. The available explicit settings are 22,050, 44,100 and 48,000 Hz. At 192 kbps, five minutes of audio is approximately 7.2 MB before overhead. Lower bitrate can reduce file size, but neither a higher bitrate nor a higher sample rate restores information lost in the original recording."
+    ],
+    [
+      "Listen before downloading",
+      "The converter provides an audio player after successful encoding. Compare the beginning, middle and end with the original, check duration and listen for missing channels or audible distortion. The conversion selects the first audio stream, excludes video and removes source metadata. Retain the CAF master if metadata or original audio fidelity is important."
+    ],
+    [
+      "Handle unsupported recordings and slow devices",
+      "CAF is a container and may hold codecs unsupported by the browser engine. The conversion execution has a three-minute limit and output is checked against a 100 MiB maximum after encoding. The Cancel button terminates the active engine. If conversion fails, try a shorter authorized recording or export PCM WAV from the originating application and use a suitable desktop encoder. File contents are processed locally."
+    ]
+  ]
+});
