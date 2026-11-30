@@ -353,3 +353,114 @@ export const evidence = {
     "Inspect the PDF for a 3D annotation and PRC stream, then rotate the model in a compatible viewer. Keep the original STEP for dimensional approval."
   ]
 };
+
+export const converterDepth = {
+  "avif-to-png": [
+    [
+      "Convert a transparent AVIF without adding a background",
+      "Select a single .avif image, click Convert and inspect the preview before downloading PNG. There is no JPEG-style quality slider because the output uses PNG compression. The converter draws the decoded image onto a browser canvas and exports PNG. It does not deliberately flatten transparent pixels onto a solid background."
+    ],
+    [
+      "Check the output for your editing workflow",
+      "Open the PNG in your editor and inspect the alpha channel, particularly around fine lettering and curved edges. The supplied 64 × 48 sample provides a small compatibility check: the output should retain those dimensions. For your own artwork, compare dimensions with the original and inspect partially transparent edges over contrasting backgrounds."
+    ],
+    [
+      "Why the PNG may be larger",
+      "PNG encodes decoded pixels losslessly, while AVIF can use efficient lossy compression. A larger output is not necessarily a conversion error. If you only need an opaque photograph for an older application, consider AVIF to JPG instead. PNG is preferable when transparency is required."
+    ],
+    [
+      "If your AVIF cannot be decoded",
+      "This converter relies on browser image decoding. Try a current browser or check the original in an application that supports AVIF. The tool accepts files up to 20 MiB and decoded images up to 16 million pixels. A compressed image below the upload-size limit can still exceed the pixel limit. Original HDR and metadata are not preserved."
+    ]
+  ],
+  "avif-to-jpg": [
+    [
+      "Choose the JPEG settings",
+      "Select an AVIF still image and start with the default quality setting of 85%. The slider ranges from 10 to 100; it controls the browser encoder, not a guaranteed percentage of retained detail. Choose a transparency background before converting. White is suitable for many document workflows, but use the actual destination background when possible."
+    ],
+    [
+      "Compare two output files",
+      "For a photograph intended for an upload form, download the default-quality result and check its size. If it exceeds the recipient's limit, try a lower quality setting and inspect the result at actual size. The converter does not resize the image to meet a pixel restriction. Keep the original AVIF while comparing exports."
+    ],
+    [
+      "What happens to transparent pixels",
+      "The browser canvas composites the chosen background behind the decoded image before encoding JPEG. Transparent areas become opaque, and the selected color can affect the appearance of partially transparent edges. For artwork that must remain transparent, use AVIF to PNG instead."
+    ],
+    [
+      "Compatibility and processing limits",
+      "AVIF decoding and JPEG encoding depend on browser support. File contents remain on your device. The maximum input is 20 MiB and the decoded image must not exceed 16 million pixels. HDR, original metadata and color-profile fidelity should not be assumed; inspect the output in the receiving application."
+    ]
+  ],
+  "heic-to-jpg": [
+    [
+      "Convert an iPhone photograph for an upload form",
+      "Choose a .heic or .heif file using the file selector. The browser converter uses heic2any to decode the image to an intermediate PNG, then uses a canvas to produce JPEG. Start at quality 85%, convert and download the previewed result. The output filename uses the .jpg extension."
+    ],
+    [
+      "Check orientation before submitting",
+      "Compare the downloaded photograph with the original in your photo application. Check portrait or landscape orientation, dimensions and visible color. The converter does not promise to retain EXIF, location information, HDR or the motion component of a Live Photo. Keep the original if those features matter."
+    ],
+    [
+      "Meet the recipient's actual requirements",
+      "A form may impose both a byte limit and a maximum pixel dimension. Adjust JPEG quality if file size is the issue; use a separate resizing workflow if dimensions are the issue. A 4032 × 3024 photograph contains about 12.2 million pixels, within the tool's pixel limit, but its compressed input must also be within 20 MiB."
+    ],
+    [
+      "When a HEIC file is rejected",
+      "The tool is intended for single still images and rejects multi-image decoder results. Some HEIF configurations may not be supported. If conversion fails, export a JPEG from the originating photo application or use an authorized desktop decoder. No file contents are sent to the conversion server."
+    ]
+  ],
+  "jfif-to-jpg": [
+    [
+      "Decide whether you need conversion at all",
+      "A genuine JFIF image is usually already JPEG-compressed. If the only problem is a filename restriction, make a copy and rename it with a .jpg extension. This preserves the original bytes. Use this converter when you need a freshly encoded JPEG rather than a filename-only change."
+    ],
+    [
+      "What this tool actually does",
+      "Select a .jfif file, choose JPEG quality and click Convert. The browser decodes the image into a canvas and creates a new JPEG. It is not a lossless extension-renaming utility. The default quality is 85%, and the downloaded filename ends in .jpg."
+    ],
+    [
+      "Verify a fresh JPEG",
+      "Open the result in the receiving application and compare dimensions, small text and fine detail. Re-encoding can change file size, metadata and image quality even if the source and output use the same compression family. A higher quality setting cannot restore information already lost in the source."
+    ],
+    [
+      "If the upload still fails",
+      "Check the destination's size and dimension restrictions and confirm that the original opens in a JPEG-compatible viewer. A damaged or incorrectly named file may fail decoding. The converter works locally with inputs up to 20 MiB and decoded images up to 16 million pixels."
+    ]
+  ],
+  "webp-to-jpg": [
+    [
+      "Prepare a still WebP for a legacy application",
+      "Choose a .webp image and set JPEG quality, starting at 85%. Select the background color if the source has transparency. Convert, inspect the preview and download the JPG. The browser decodes the source and re-encodes the canvas pixels as JPEG."
+    ],
+    [
+      "Check whether your source is animated",
+      "This tool exports a still image, not an animation. It does not provide a frame-selection or animation-export control. If the WebP contains motion that the recipient needs, retain the original or use a dedicated animation workflow. A JPEG cannot store the animation sequence."
+    ],
+    [
+      "Inspect diagrams and screenshots carefully",
+      "WebP images can contain sharp text and flat graphics as well as photographs. JPEG compression may introduce artifacts around lettering and high-contrast lines. Compare the output at actual size and use a higher quality setting if needed. If transparency or lossless editing is essential, choose a suitable alpha-capable or lossless format instead."
+    ],
+    [
+      "Understand local conversion limits",
+      "The browser must support decoding the input. Files are limited to 20 MiB and decoded images to 16 million pixels. Conversion does not automatically reduce pixel dimensions or preserve source metadata. The selected background becomes part of the JPEG, so check its appearance in the final document."
+    ]
+  ],
+  "jxl-to-jpg": [
+    [
+      "Convert JPEG XL without installing a desktop decoder",
+      "Select a .jxl image. The converter loads the jsquash JPEG XL WebAssembly decoder from this website, decodes the image and draws the pixels onto a browser canvas. Choose JPEG quality and a background, then convert and download the result. The input contents remain on your device."
+    ],
+    [
+      "Distinguish JPEG export from exact reconstruction",
+      "JPEG XL can support lossless reconstruction of certain original JPEG bitstreams, but this converter does not implement that reconstruction workflow. It decodes pixels and creates a new JPEG using the browser encoder. If you require the exact original JPEG bytes, use a dedicated reconstruction-capable application and keep the JXL source."
+    ],
+    [
+      "Check color, transparency and fine detail",
+      "Compare the output dimensions and visible appearance with the original in a compatible viewer. JPEG does not support alpha transparency, so the selected background is composited behind the decoded pixels. HDR, original metadata and advanced source color information are not guaranteed to survive this workflow."
+    ],
+    [
+      "Troubleshoot decoder and memory errors",
+      "The first conversion may need to load the WebAssembly decoder. If loading fails, check the connection and retry in a current browser. The input limit is 20 MiB and the decoded-image limit is 16 million pixels. A 4000 × 4000 RGBA image alone requires about 64 MB for one eight-bit pixel buffer, before additional working memory. Use an appropriate desktop application for larger images."
+    ]
+  ]
+};
