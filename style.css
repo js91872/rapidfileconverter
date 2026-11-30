@@ -241,3 +241,18 @@ details{border-bottom:1px solid var(--line);padding:9px 0}summary{font-weight:62
 .workspace[data-tool="caf-to-mp3"]{min-height:300px}
 .workspace[data-tool="caf-to-mp3"]>label{display:block;margin:8px 0}
 @media(max-width:720px){.workspace[data-tool="caf-to-mp3"]{min-height:480px}.workspace[data-tool="caf-to-mp3"]>label{display:grid;gap:4px}}
+
+/* Result presentation: keep the initial layout stable and expand only after conversion. */
+.workspace > img[alt="Converted image preview"]:not([hidden]){
+ display:block;width:100%;height:clamp(180px,32vw,360px);object-fit:contain;
+ background:#f5f5f5;border:1px solid var(--line);border-radius:6px;
+ padding:12px;margin:12px 0;box-sizing:border-box;
+}
+.workspace > img[alt="Converted image preview"][hidden]{display:none}
+.workspace label:has(>textarea){display:grid;gap:8px;width:100%;font-weight:650}
+.workspace textarea[readonly]{background:#f8f8f8;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:14px;font: .9rem/1.65 var(--mono);tab-size:2;box-sizing:border-box;overflow:auto}
+.workspace[data-tool="svg-to-dxf"]>label:has([data-mm]),.workspace[data-tool="svg-to-dxf"]>label:has([data-tol]){display:grid;gap:6px;margin:10px 0;font-weight:600;max-width:100%}
+.workspace[data-tool="svg-to-dxf"] input[type=number]{width:min(100%,18rem);min-height:44px;padding:8px 12px;box-sizing:border-box}
+.workspace[data-tool="svg-to-dxf"] [data-run]{margin-top:8px}
+.workspace [data-save]:enabled,.workspace [data-download]:enabled{background:var(--red);color:white;border-color:var(--red)}
+@media(max-width:720px){.workspace textarea[readonly]{font-size:16px;padding:10px}.workspace[data-tool="svg-to-dxf"] input[type=number]{width:100%}.workspace > img[alt="Converted image preview"]:not([hidden]){height:220px}}
