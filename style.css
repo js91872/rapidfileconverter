@@ -256,3 +256,7 @@ details{border-bottom:1px solid var(--line);padding:9px 0}summary{font-weight:62
 .workspace[data-tool="svg-to-dxf"] [data-run]{margin-top:8px}
 .workspace [data-save]:enabled,.workspace [data-download]:enabled{background:var(--red);color:white;border-color:var(--red)}
 @media(max-width:720px){.workspace textarea[readonly]{font-size:16px;padding:10px}.workspace[data-tool="svg-to-dxf"] input[type=number]{width:100%}.workspace > img[alt="Converted image preview"]:not([hidden]){height:220px}}
+
+/* Reserve the batch image workspace before its asynchronous module mounts. */
+.workspace[data-tool="avif-to-png"]{min-height:440px}
+@media(max-width:720px){.workspace[data-tool="avif-to-png"]{min-height:560px}}
