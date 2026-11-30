@@ -143,7 +143,34 @@ for(const h of hubs){
 }
 await page('/guides/','File conversion guides | Rapid File Converter','Practical guidance on choosing file formats and checking conversion results.', '<article class="guide"><h1>File conversion guides</h1><p>Choose a format for your next task and learn how to check the output.</p><ul>'+guides.map(g=>'<li><a href="/guides/'+g.slug+'/">'+esc(g.title)+'</a></li>').join('')+'</ul></article>');
 function guideDetailHTML(g){const d=guideDetails[g.slug];if(!d)throw Error('Missing guide detail '+g.slug);return `<h2>Which format should you choose?</h2><p>${esc(d.choice)}</p><h2>What to check</h2><ol>${d.steps.map(s=>'<li>'+esc(s)+'</li>').join('')}</ol><h2>Troubleshooting</h2><p>${esc(d.trouble)}</p><h2>Further reading</h2><p><a href="${esc(d.url)}">${esc(d.label)}</a> · <a href="/conversion-methodology/">Our conversion methodology</a></p>`;}
-for(const g of guides) await page('/guides/'+g.slug+'/',g.title+' | Rapid File Converter',g.intro,`<article class="guide"><p class="crumbs"><a href="/guides/">Guides</a></p><h1>${esc(g.title)}</h1><p class="lede">${esc(g.intro)}</p><p>Published by <a href="/about/">Rapid File Converter</a> · <a href="/editorial-policy/">Editorial policy</a></p><h2>${esc(g.title.split(/[:?]/)[0])}: practical example</h2><p>${esc(g.example)}</p>${sampleHTML(g.tool)}${(guideDepth[g.slug]||[]).map(([heading,body])=>`<h2>${esc(heading)}</h2><p>${esc(body)}</p>`).join('')}${guideDetailHTML(g)}<h2>Try it with an example</h2><p>${esc(guidePractice[g.slug][0])}</p><p>Related converters: ${[...new Set(guidePractice[g.slug].slice(1))].map(slug=>`<a href="/${esc(slug)}/">${esc(allHubs.flatMap(h=>h.tools).find(t=>t.slug===slug).title)}</a>`).join(' · ')}</p><h2>What to keep in mind</h2><p>${esc(g.limit)}</p><p><a href="/${g.tool}/">${esc(allHubs.flatMap(h=>h.tools).find(t=>t.slug===g.tool).title)}</a></p></article>`,{schema:[{"@context":"https://schema.org","@type":"Article",headline:g.title,description:g.intro,mainEntityOfPage:base+"/guides/"+g.slug+"/",author:{"@type":"Organization","@id":base+"/#publisher",name:"Rapid File Converter",url:base+"/about/"},publisher:{"@id":base+"/#publisher"}}]});
+const contextualGuideLinks = {
+ 'heic-vs-jpg':['For submissions that require JPEG, use the','heic-to-jpg','HEIC to JPG converter','to prepare a compatible copy.'],
+ 'avif-vs-png':['For a transparent image, use the','avif-to-png','AVIF to PNG converter','before checking the edges against different backgrounds.'],
+ 'avif-vs-jpg':['Use the','avif-to-jpg','AVIF to JPG converter','to compare JPEG quality settings.'],
+ 'jfif-vs-jpeg':['If the recipient requires a JPG extension, use the','jfif-to-jpg','JFIF to JPG converter','with its keep-original-data option.'],
+ 'webp-and-jpeg-xl':['For an older application, use the','webp-to-jpg','WebP to JPG converter','or the JPEG XL converter linked below, depending on your source format.'],
+ 'step-vs-stl':['Use the','step-to-stl','STEP to STL converter','to create a mesh for the dimensional checks described here.'],
+ 'interactive-3d-pdf':['Create a review copy with the','step-to-3d-pdf','STEP to 3D PDF converter','and check it in a compatible desktop viewer.'],
+ 'glb-for-3d-printing':['Use the','glb-to-stl','GLB to STL converter','and verify the scale in your slicer.'],
+ 'svg-dxf-cutting':['Run the calibration square through the','svg-to-dxf','SVG to DXF converter','before converting a production drawing.'],
+ '3mf-vs-stl':['Use the','3mf-to-stl','3MF to STL converter','when the receiving slicer requires a triangle mesh.'],
+ 'pdf-markdown-ai':['For a selectable-text report, use the','pdf-to-markdown','PDF to Markdown converter','and compare the extracted text with the original.'],
+ 'word-markdown':['Try the','docx-to-markdown','DOCX to Markdown converter','on a copy of the procedure before replacing the original.'],
+ 'pdf-text-extraction':['Use the','pdf-to-text','PDF to Text converter','to obtain a plain-text copy for this comparison.'],
+ 'email-pdf-records':['Create the reading copy with the','eml-to-pdf','EML to PDF converter','while retaining the original message.'],
+ 'csv-json-identifiers':['Test the sample row with the','csv-to-json','CSV to JSON converter','and inspect the identifier in the resulting JSON.'],
+ 'json-vs-yaml':['Use the','json-to-yaml','JSON to YAML converter','to compare the same configuration in both formats.'],
+ 'parquet-vs-csv':['Export a small test file with the','parquet-to-csv','Parquet to CSV converter','before processing a larger dataset.'],
+ 'pdf-coreldraw-editing':['Follow the CorelDRAW-assisted method on the','pdf-to-cdr','PDF to CDR page','to prepare an editable drawing where the source permits it.'],
+ 'cdr-print-proof':['Prepare a review copy with the','cdr-to-pdf','CDR to PDF converter','and compare it against the approved artwork.'],
+ 'caf-mp3-recordings':['Use the','caf-to-mp3','CAF to MP3 converter','to create a playback copy while retaining the CAF recording.']
+};
+function contextualExample(g){
+ const [before,slug,anchor,after]=contextualGuideLinks[g.slug];
+ if(!launch.includes(slug))throw Error('Unpublished contextual link '+slug);
+ return esc(g.example)+' '+esc(before)+' <a href="/'+esc(slug)+'/">'+esc(anchor)+'</a> '+esc(after);
+}
+for(const g of guides) await page('/guides/'+g.slug+'/',g.title+' | Rapid File Converter',g.intro,`<article class="guide"><p class="crumbs"><a href="/guides/">Guides</a></p><h1>${esc(g.title)}</h1><p class="lede">${esc(g.intro)}</p><p>Published by <a href="/about/">Rapid File Converter</a> · <a href="/editorial-policy/">Editorial policy</a></p><h2>${esc(g.title.split(/[:?]/)[0])}: practical example</h2><p>${contextualExample(g)}</p>${sampleHTML(g.tool)}${(guideDepth[g.slug]||[]).map(([heading,body])=>`<h2>${esc(heading)}</h2><p>${esc(body)}</p>`).join('')}${guideDetailHTML(g)}<h2>Try it with an example</h2><p>${esc(guidePractice[g.slug][0])}</p><p>Related converters: ${[...new Set(guidePractice[g.slug].slice(1))].map(slug=>`<a href="/${esc(slug)}/">${esc(allHubs.flatMap(h=>h.tools).find(t=>t.slug===slug).title)}</a>`).join(' · ')}</p><h2>What to keep in mind</h2><p>${esc(g.limit)}</p><p><a href="/${g.tool}/">${esc(allHubs.flatMap(h=>h.tools).find(t=>t.slug===g.tool).title)}</a></p></article>`,{schema:[{"@context":"https://schema.org","@type":"Article",headline:g.title,description:g.intro,mainEntityOfPage:base+"/guides/"+g.slug+"/",author:{"@type":"Organization","@id":base+"/#publisher",name:"Rapid File Converter",url:base+"/about/"},publisher:{"@id":base+"/#publisher"}}]});
 for(const [slug,[title,desc,body]] of Object.entries(info)) await page('/'+slug+'/',title+' | Rapid File Converter',desc,`<article class="guide trust"><h1>${title}</h1><p class="lede">${desc}</p>${body}</article>`);
 await fs.writeFile('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+[...routes].map(r=>'<url><loc>'+base+r+'</loc></url>').join('')+'</urlset>');
 await fs.writeFile('dist/robots.txt','User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: '+base+'/sitemap.xml\n');
