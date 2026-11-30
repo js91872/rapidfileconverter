@@ -668,3 +668,78 @@ Object.assign(converterDepth, {
     ]
   ]
 });
+
+Object.assign(converterDepth, {
+  "csv-to-json": [
+    [
+      "Convert a table without guessing field types",
+      "Choose a CSV file up to 25 MiB and select Convert. DuckDB WebAssembly reads the header and uses its all_varchar option to preserve non-null field values as strings. The result is a JSON array of records. Processing takes place in the browser; the conversion engine is downloaded from this website."
+    ],
+    [
+      "Try the inventory sample",
+      "The supplied inventory CSV contains identifiers 001 and 002, names bolt and nut, and quantities 4 and 8. Check that the JSON contains the string identifier \"001\" rather than numeric 1. Quantities are also read as strings. If your destination requires numbers, explicitly validate and transform those fields afterwards."
+    ],
+    [
+      "Check headers, delimiters and empty fields",
+      "The reader detects CSV structure automatically and uses the first row as headers. Inspect quoted descriptions containing commas and check the resulting field names, especially if the source has duplicate or blank headers. Empty fields may become null. Compare the record count and representative values against the source before importing."
+    ],
+    [
+      "Review the complete output",
+      "The preview is limited to the first 20,000 characters or bytes. Download the complete JSON and parse it in the receiving application. The data exporter rejects output larger than 100 MiB after generating it; browser memory may impose a lower practical limit. For larger datasets, use a suitable local data-processing application."
+    ]
+  ],
+  "json-to-yaml": [
+    [
+      "Convert a file or pasted configuration",
+      "Select a JSON file or paste JSON into the source field. The converter uses JavaScript JSON.parse and the yaml library to serialize the parsed value. The file limit is 10 MiB; pasted text is checked against a limit of 10,485,760 JavaScript string units. Review the output and download the YAML file. Processing remains local."
+    ],
+    [
+      "Check strings, numbers and booleans",
+      "Try the supplied configuration sample containing enabled: true, an items list and quantity: 4. Compare the parsed YAML values with the original JSON. An identifier such as \"001\" should remain a string, not become a numeric quantity. Formatting and quotation style may change without changing the represented value."
+    ],
+    [
+      "Be careful with large integers",
+      "JavaScript numbers cannot represent every integer above 9,007,199,254,740,991 exactly. Because this converter uses JSON.parse, large numeric identifiers or high-precision decimal values can change during parsing. Use strings when the destination schema permits them, or a precision-preserving application when exact numeric representation is required. Duplicate JSON keys may also be collapsed by parsing."
+    ],
+    [
+      "Validate the configuration before use",
+      "Invalid JSON syntax, such as trailing commas or unquoted property names, can cause conversion errors. Correct the source and retry. JSON does not carry standard comments, so the converter cannot reconstruct explanatory comments from an earlier YAML file. Validate the output against the receiving application's configuration schema before replacing a working file."
+    ]
+  ],
+  "yaml-to-json": [
+    [
+      "Convert one YAML document",
+      "Choose a YAML file up to 10 MiB or paste source text. The browser uses the yaml library with the core schema, unique mapping keys and an alias expansion limit of 50, then formats the result with two-space JSON indentation. The tool is intended for a single document rather than a multi-document YAML stream."
+    ],
+    [
+      "Check the meaning of scalar values",
+      "For example, a mapping containing code: \"001\", enabled: true and quantity: 4 should produce a string, boolean and number respectively. Review the output types rather than comparing only visual formatting. YAML parser versions and schemas can interpret some unquoted values differently, so verify the destination's expectations."
+    ],
+    [
+      "Understand what JSON cannot retain",
+      "Comments, anchor names and YAML formatting do not survive JSON serialization. Supported aliases may become repeated data. Duplicate mapping keys and excessive alias expansion can cause errors. Advanced tags and non-string mapping keys may not have faithful JSON equivalents. JavaScript numeric precision can also affect very large integers."
+    ],
+    [
+      "Troubleshoot and validate",
+      "Check indentation, duplicate keys and document separators if conversion fails. Use spaces rather than tabs for indentation. Download the result and parse it using the receiving application, then validate required fields and types. Keep the original YAML, especially when it contains comments explaining important settings. Avoid sharing configuration secrets in support requests."
+    ]
+  ],
+  "parquet-to-csv": [
+    [
+      "Export records using the browser data engine",
+      "Choose a Parquet file up to 25 MiB and click Convert. DuckDB WebAssembly reads the dataset and exports its records as CSV with a header row. No spreadsheet software is required for conversion. The file contents remain on your device, although the browser downloads the conversion engine."
+    ],
+    [
+      "Check the complete CSV rather than only the preview",
+      "The preview displays the first 20,000 characters or bytes. Download the complete CSV and compare its row count and column names against the Parquet source using an appropriate data application. The exporter checks a 100 MiB output limit after generating the file. Highly compressed inputs may require substantial working memory or produce unexpectedly large CSV files."
+    ],
+    [
+      "Protect identifiers, decimals and timestamps",
+      "CSV does not retain the Parquet typed schema. Import identifier columns as text in your spreadsheet to avoid losing leading zeros or converting long numbers to scientific notation. Compare decimal values and timestamp representations with the original dataset. Record the source time-zone convention and check how the receiving application interprets it."
+    ],
+    [
+      "Handle missing and nested values deliberately",
+      "Inspect nulls, empty strings, lists and nested records before relying on the CSV. A flat text table cannot preserve every typed distinction in Parquet. If the receiving application requires a particular null marker or flattened structure, prepare that transformation explicitly in an appropriate data engine. Retain the Parquet master and schema for future analytical work."
+    ]
+  ]
+});
