@@ -38,7 +38,7 @@ async function encode(c,to,quality,bg){
  if(blob.type!==mime)throw Error('Your browser cannot encode '+to.toUpperCase()+'.');
  return blob;
 }
-export default rows.map(([slug,title,description,from,to,note])=>({slug,title,description,guide:'<h2>Before converting</h2><p>'+note+'</p><p>Choose a still image up to 20 MB and 16 megapixels. Review the preview and download the result. File contents stay on your device. Conversion libraries are downloaded from this website.</p>',mount(root){
+export default rows.map(([slug,title,description,from,to,note])=>({slug,title,description,guide:'<h2>Before converting</h2><p>'+note+'</p>',mount(root){
  root.innerHTML='<p><strong>0 KB file data uploaded</strong> · Local image processing</p><label>Choose image <input type="file" accept=".'+from+(from==='heic'?',.heif':'')+'"></label>'+(to==='png'?'':'<label>Quality <input type="range" min="10" max="100" value="85"><output>85%</output></label>')+(to==='jpeg'?'<label>Transparency background <input type="color" value="#ffffff"></label>':'')+'<button type="button" data-run>Convert</button><p role="status" aria-live="polite"></p><img alt="Converted image preview" hidden style="max-width:100%;max-height:420px;object-fit:contain"><button type="button" data-save disabled>Download '+to.toUpperCase()+'</button>';
  const input=root.querySelector('[type=file]'),quality=root.querySelector('[type=range]'),bg=root.querySelector('[type=color]'),run=root.querySelector('[data-run]'),save=root.querySelector('[data-save]'),status=root.querySelector('[role=status]'),preview=root.querySelector('img');let url=null,name='';
  function reset(){if(url)URL.revokeObjectURL(url);url=null;preview.removeAttribute('src');preview.hidden=true;save.disabled=true;status.textContent='';}
