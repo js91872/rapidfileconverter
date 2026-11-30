@@ -818,3 +818,105 @@ Object.assign(converterDepth, {
     ]
   ]
 });
+
+// Additional workflow-specific examples; illustrative calculations, not benchmark claims.
+for (const [slug, sections] of Object.entries({
+  "avif-to-png": [
+    [
+      "When PNG is the better delivery format",
+      "A transparent product illustration intended for a slide deck or image editor benefits from PNG compatibility. A photograph destined for a website may be better left in AVIF. Converting every image to PNG can increase page weight without improving the visible image. Keep the original AVIF and use the PNG as an editing or compatibility copy."
+    ],
+    [
+      "Check transparent artwork with a real alpha test",
+      "The supplied opaque chart cannot establish transparency preservation. For a separate test, use an AVIF containing a fully transparent corner and a partly transparent edge. Open the PNG over white and dark backgrounds, inspect the alpha channel and compare the original dimensions. A white background in a viewer alone does not prove that the image has lost transparency."
+    ],
+    [
+      "Estimate memory before choosing a large file",
+      "A 6000 × 4000 image has 24 million pixels and exceeds the current 16 million pixel limit even if the AVIF occupies only a few megabytes. A 4000 × 3000 image has 12 million pixels and needs about 48 MB for one eight-bit RGBA buffer, with additional memory needed for decoding and encoding. Use a desktop editor to reduce dimensions first when necessary."
+    ]
+  ],
+  "jfif-to-jpg": [
+    [
+      "Renaming versus re-encoding: a practical decision",
+      "Suppose a downloaded picture is called photo.jfif and a form accepts only .jpg. Copy the file, rename the copy to photo.jpg and try opening it. If it is already a valid JPEG, this avoids another compression cycle. If the application requires a newly encoded image, use the converter and compare the output. Renaming a non-JPEG file does not turn it into JPEG."
+    ],
+    [
+      "Check the actual file rather than the icon",
+      "A filename and operating-system icon do not establish the encoding. A JPEG normally begins with the hexadecimal bytes FF D8; a JFIF APP0 marker may appear near the start. Not every valid JPEG contains a JFIF marker. A matching signature is a useful preliminary check, not proof that the entire file is undamaged."
+    ],
+    [
+      "Prepare a photo for a printed document",
+      "If a picture is 1800 × 1200 pixels, placing it at 6 × 4 inches gives 300 pixels per inch. Changing the extension does not add pixels, and re-encoding does not increase detail. Set the intended physical size in the layout application and check the final proof; do not assume that the browser export retains the original print-density metadata."
+    ]
+  ],
+  "step-to-stl": [
+    [
+      "Choose a mesh setting using a known feature",
+      "For a bracket with a circular bore, compare Standard and Fine exports in the same slicer. Look at the outline of the bore, file size and triangle count if available. The tessellation setting controls approximation of geometry; it does not guarantee the finished hole diameter. Printer calibration, material shrinkage and slicing settings affect the manufactured part separately."
+    ],
+    [
+      "Diagnose a 25.4-fold scale error",
+      "If a nominal 12 mm bore measures 304.8 mm after import, the receiving application may have interpreted millimetre coordinates as inches. Conversely, a measurement near 0.472 mm can indicate the opposite unit mismatch. Correct the import units and recheck the overall dimensions rather than changing the original engineering model."
+    ],
+    [
+      "Check assemblies and separate shells",
+      "A STEP assembly can contain multiple bodies that appear together in the exported mesh. Inspect whether the slicer treats them as one object or separate shells, and check for overlapping geometry. For independently manufactured parts, export each intended part separately in the CAD application. Keep the exact STEP geometry and controlled drawing for engineering changes."
+    ]
+  ],
+  "csv-to-json": [
+    [
+      "Example: identifiers and quantities in an API payload",
+      "The inventory sample yields two records with id, name and qty keys. The identifier 001 remains a string and quantity 4 is also a string. If an API expects qty as an integer, convert that field explicitly after checking for blanks and invalid numbers. Do not convert every numeric-looking field: postal codes and part identifiers can depend on leading zeros."
+    ],
+    [
+      "Test commas, quotes and multiline descriptions",
+      "A CSV field such as \"bolt, zinc plated\" should be interpreted as one value when correctly quoted. Embedded double quotes are normally represented by doubled quotes inside a quoted field. Test a representative row containing punctuation and a multiline description before importing a large file. Compare parsed records rather than counting physical lines in the source."
+    ],
+    [
+      "Validate the receiving schema",
+      "Check required keys, duplicate identifiers, null handling and the number of records. A valid JSON array may still be rejected by an API that expects an object containing an items array. Wrap or transform the output in the receiving application as required. The converter does not infer your business schema or validate quantities against inventory rules."
+    ]
+  ],
+  "svg-to-dxf": [
+    [
+      "Calibrate an illustration before exporting",
+      "An SVG viewBox spanning 100 coordinate units can represent different physical widths depending on the intended drawing scale. To make that span 25 mm, set 0.25 mm per coordinate unit, then measure the resulting DXF. Do not assume that a CSS pixel, a viewBox unit and a millimetre are interchangeable."
+    ],
+    [
+      "Understand the segment-length trade-off",
+      "A curve represented by many short LINE entities can look smoother but produce a larger drawing and more work for the receiving application. Start with the default 0.25 mm approximate segment length and inspect the smallest important curve. Reduce the setting only when needed; this is not a guaranteed maximum geometric deviation."
+    ],
+    [
+      "Prepare contours for the destination workflow",
+      "Inspect the imported DXF for duplicate edges, gaps, overlapping contours and the correct scale. A filled SVG shape describes appearance, while a cutting application needs the intended path geometry. This converter writes LINE entities on layer 0; configure any required cutting or engraving layers separately. Do not run machinery from an unverified conversion."
+    ]
+  ],
+  "glb-to-stl": [
+    [
+      "Example: a model authored in metres",
+      "A GLB model with a bounding width of 0.12 m should have a width of 120 mm after metre-to-millimetre conversion. Compare that dimension in the result summary and slicer. If the original author used an unconventional scene scale, determine the intended physical dimension before selecting the export option."
+    ],
+    [
+      "Distinguish visual detail from geometry",
+      "A brick texture or normal map can make a flat wall appear to have relief, but it does not create printable triangles. STL exports actual mesh surfaces, not the visual effects of materials. Model the required relief in the source application and export a static mesh if it must appear in the printed object."
+    ],
+    [
+      "Check the binary STL structure",
+      "A binary STL has an 80-byte header, a four-byte triangle count and 50 bytes per triangle. A mesh with 100,000 triangles therefore occupies 5,000,084 bytes in this representation. A plausible size and matching triangle count help check the file structure, but do not establish watertightness, orientation or printability."
+    ]
+  ],
+  "parquet-to-csv": [
+    [
+      "Estimate the expansion of a compressed dataset",
+      "A small Parquet file can expand substantially when dictionary-encoded or compressed values become repeated text in CSV. For illustration, one million rows averaging 80 bytes per exported row would occupy about 80 MB before header overhead. The 100 MiB output check happens after generation, so memory can become limiting earlier. Use a local data engine for larger datasets."
+    ],
+    [
+      "Check decimal and timestamp columns before spreadsheet import",
+      "A spreadsheet may interpret long identifiers as numbers or display timestamps using a local convention. Import identifiers as text and compare representative decimal and timestamp values with a query against the Parquet source. CSV has no embedded typed schema that guarantees the receiving application's interpretation."
+    ],
+    [
+      "Use a representative subset for downstream validation",
+      "Before transferring a large dataset, prepare a small Parquet subset in the originating data application containing nulls, long identifiers, decimal values and any nested columns. Convert that subset and inspect the CSV in the intended destination. Document the chosen null and timestamp conventions separately and retain the original Parquet for typed analysis."
+    ]
+  ]
+})) converterDepth[slug].push(...sections);
