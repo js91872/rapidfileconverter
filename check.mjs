@@ -100,3 +100,25 @@ if(process.env.RFC_PHASE2_PREVIEW!=='1'){
  assert.equal(report.length,45,'SEO audit launch coverage');
  console.log('Search intent audit:',JSON.stringify(report));
 }
+
+for(const [name,size] of [['favicon-32x32.png',32],['favicon-96x96.png',96],['apple-touch-icon.png',180]]){
+ const png=await fs.readFile('dist/'+name);
+ assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a',name+' PNG signature');
+ assert.equal(png.readUInt32BE(16),size,name+' width');
+ assert.equal(png.readUInt32BE(20),size,name+' height');
+}
+const ico=await fs.readFile('dist/favicon.ico');
+assert.equal(ico.readUInt16LE(2),1,'ICO type');
+assert.equal(ico.readUInt16LE(4),3,'ICO image count');
+for(const [i,size] of [16,32,48].entries()){
+ const p=6+i*16,offset=ico.readUInt32LE(p+12),length=ico.readUInt32LE(p+8);
+ assert.equal(ico[p],size);assert.equal(ico[p+1],size);
+ assert.ok(offset+length<=ico.length);
+ assert.equal(ico.subarray(offset,offset+8).toString('hex'),'89504e470d0a1a0a');
+ assert.equal(ico.readUInt32BE(offset+16),size);assert.equal(ico.readUInt32BE(offset+20),size);
+}
+for(const p of pages){
+ const html=await fs.readFile(p,'utf8');
+ for(const name of ['favicon.svg','favicon.ico','favicon-32x32.png','favicon-96x96.png','apple-touch-icon.png'])assert.ok(html.includes('href="/'+name+'"'),p+' missing '+name);
+}
+console.log('Validated favicon files, dimensions and page declarations.');
