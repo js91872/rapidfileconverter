@@ -292,3 +292,17 @@ details{border-bottom:1px solid var(--line);padding:9px 0}summary{font-weight:62
 /* Balance brand identity with the homepage headline. */
 @media(min-width:901px){.mast .brand{font-size:1.7rem;white-space:nowrap}.mast .brand::before{width:42px;height:42px}.home-lead{padding-top:32px;padding-bottom:32px}.home-lead h1{font-size:clamp(2.7rem,4vw,3.8rem)}.home-lead .part-figure{max-width:94%;justify-self:end}}
 @media(max-width:720px){.mast .brand{font-size:1.3rem}.mast .brand::before{width:36px;height:36px}.home-lead h1{font-size:clamp(2.2rem,8vw,3rem)}}
+
+/* Shared conversion interaction states and accessible controls. */
+.workspace .shared-drop{display:grid;gap:10px;padding:22px;border:2px dashed #aaa;border-radius:6px;background:#fafafa;overflow-wrap:anywhere}
+.workspace .shared-drop.is-dragging,.workspace .cad-drop.is-dragging,.workspace .image-drop.drag-active{border-color:var(--red);background:#fce9e8}
+.workspace .shared-selection:not([hidden]){display:grid;gap:8px;padding:12px;border:1px solid #ccc;border-left:4px solid var(--red);border-radius:5px;overflow-wrap:anywhere}
+.workspace .shared-selection button{justify-self:start;min-height:44px;background:#fff;color:#a51d19}
+.workspace .shared-feedback:not([hidden]){display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #ddd;border-radius:5px;background:#fafafa}
+.workspace .shared-feedback [role=status]{margin:0;overflow-wrap:anywhere}
+.workspace .shared-feedback.is-processing{background:#fff9f8;border-color:#d98783}
+.workspace .shared-ready:not([hidden]){font-weight:700;margin:12px 0 4px}
+.workspace [data-save]:enabled,.workspace [data-download]:enabled,.workspace [data-zip]:enabled,.workspace [data-results] a[download]{background:var(--red);color:white;border:1px solid var(--red);border-radius:4px;min-height:48px;padding:12px 20px;font-weight:700}
+.workspace .cad-result:not([hidden]){border:1px solid #ccc;border-radius:6px;padding:18px;margin-top:16px;overflow-wrap:anywhere}
+:where(a,button,input,select,textarea,summary):focus-visible{outline:2px solid #a51d19;outline-offset:3px}
+@media(max-width:720px){.workspace .shared-drop{padding:16px}.workspace .shared-selection button{max-width:100%}.workspace [data-results] a[download]{margin-top:6px}}
