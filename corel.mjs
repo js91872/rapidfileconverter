@@ -99,18 +99,19 @@ function mount(root, tool) {
       <label class="corel-drop">Choose or drop a .${inputType} file
         <input name="artwork" type="file" accept=".${inputType}" required>
       </label>
+      <div class="file-selected" hidden><strong>File selected</strong><span class="selected-details"></span><button type="button" class="remove-file">Remove file</button></div>
       <div class="corel-options">
         ${paged ? '<label>Drawing page<input type="number" value="1" min="1" max="5000" name="page" required></label>' : ""}
         ${raster ? '<label>Longest edge (pixels)<select name="pixels"><option>800</option><option selected>1600</option><option>2400</option><option>4096</option></select></label>' : ""}
       </div>
       <p>Server processing · Up to 20 MiB. CDR packages must also unpack to no more than 192 MiB; complex drawings may exceed processing limits. For large artwork, split pages or export locally in CorelDRAW. Temporary files are removed after each completed request.</p>
       <button type="submit" disabled>${viewer ? "Preview page" : "Convert to " + tool.extension.toUpperCase()}</button>
-      <p role="status" aria-live="polite">Checking the conversion service…</p>
+      <div class="conversion-feedback"><span class="conversion-spinner" hidden aria-hidden="true"></span><p role="status" aria-live="polite">Checking the conversion service…</p></div>
     </form>
     ${writer ? "" : '<figure class="corel-saved-preview" hidden><img alt="Original page miniature stored in the CDR" style="max-width:100%;height:auto"><figcaption>Original miniature saved by CorelDRAW · read on this device. Compare the layout and lettering with your export.</figcaption><a href="#workspace" download>Download the saved miniature (PNG)</a></figure>'}
     <section class="corel-output" aria-label="Conversion result" hidden>
       <img hidden alt="Converted drawing page" style="max-width:100%;height:auto">
-      <p class="corel-file-details"></p><a class="btn" href="#workspace" download>Download ${tool.extension.toUpperCase()}</a>
+      <h2 class="result-heading">Your ${tool.extension.toUpperCase()} is ready</h2><p class="corel-file-details"></p><a class="btn" href="#workspace" download>Download ${tool.extension.toUpperCase()}</a>
     </section>
     ${writer ? '<p><a href="/downloads/pdf-to-cdr.vbs" download="pdf-to-cdr.vbs">Download the local Windows conversion script</a> · Requires installed CorelDRAW.</p>' : ""}`;
   const form = root.querySelector("form");
@@ -123,6 +124,21 @@ function mount(root, tool) {
   const drop = root.querySelector(".corel-drop");
   let address;
   let busy = false;
+  let available = false;
+  const selected = form.querySelector(".file-selected");
+  const spinner = form.querySelector(".conversion-spinner");
+  const feedback = form.querySelector(".conversion-feedback");
+  const remove = form.querySelector(".remove-file");
+  const validFile = file => !!file && file.size > 0 && file.size <= limit && file.name.toLowerCase().endsWith("."+inputType);
+  function syncSelection(){
+    const file = fileInput.files[0];
+    selected.hidden = !file;
+    drop.classList.toggle("has-file",!!file);
+    selected.querySelector("strong").textContent = validFile(file) ? "File selected · Ready to convert" : "File not supported";
+    selected.querySelector(".selected-details").textContent = file ? file.name+" · "+(file.size/1048576).toFixed(2)+" MiB" : "";
+    submit.disabled = busy || !available || !validFile(file);
+  }
+  remove.addEventListener("click",()=>{if(busy)return;fileInput.value="";fileInput.dispatchEvent(new Event("change"));});
   let pageCount;
   const saved = root.querySelector(".corel-saved-preview");
   let savedAddress;
@@ -170,10 +186,17 @@ function mount(root, tool) {
     }
     clear();
     readPreview();
+    syncSelection();
+    if(available) status.textContent = validFile(fileInput.files[0]) ? "Ready. Your file is sent only when you start." : fileInput.files.length ? `Choose a .${inputType} file between 1 byte and 20 MiB.` : "Choose a file to begin.";
   });
+  drop.addEventListener("dragenter",e=>{e.preventDefault();if(!busy)drop.classList.add("is-dragging");});
+  drop.addEventListener("dragleave",e=>{if(!drop.contains(e.relatedTarget))drop.classList.remove("is-dragging");});
   for (const event of ["dragover", "drop"]) {
     drop.addEventListener(event, e => {
       e.preventDefault();
+      if(event==="dragover"&&!busy)drop.classList.add("is-dragging");
+      if(event==="drop")drop.classList.remove("is-dragging");
+      if(event==="drop"&&!busy&&e.dataTransfer.files.length!==1){status.textContent="Choose one file at a time.";return;}
       if (event === "drop" && !busy && e.dataTransfer.files.length === 1) {
         fileInput.files = e.dataTransfer.files;
         fileInput.dispatchEvent(new Event("change"));
@@ -183,8 +206,9 @@ function mount(root, tool) {
   fetch(api + "/capabilities", {cache:"no-store", signal: AbortSignal.timeout(8000)})
     .then(async response => {
       if (!response.ok || !(await response.json()).tools?.includes(tool.slug)) throw Error();
-      submit.disabled = false;
-      status.textContent = "Ready. Your file is sent only when you start.";
+      available = true;
+      syncSelection();
+      status.textContent = fileInput.files.length ? "Your file is sent only when you start." : "Choose a file to begin.";
     })
     .catch(() => {status.textContent = writer ? "The online CDR writer is unavailable. Use the local Windows method below." : "The drawing service is unavailable. Your file stays on this device.";});
   form.addEventListener("submit", async event => {
@@ -198,6 +222,10 @@ function mount(root, tool) {
     if (paged && pageCount && Number(form.elements.page.value) > pageCount) return;
     clear();
     busy = true;
+    spinner.hidden = false;
+    feedback.classList.add("is-processing");
+    form.setAttribute("aria-busy","true");
+    remove.disabled = true;
     submit.disabled = true;
     fileInput.disabled = true;
     const query = new URLSearchParams();
@@ -205,7 +233,7 @@ function mount(root, tool) {
     if (raster) query.set("pixels", form.elements.pixels.value);
     if (paged) form.elements.page.disabled = true;
     if (raster) form.elements.pixels.disabled = true;
-    status.textContent = writer ? "Sending PDF and preparing the CorelDRAW document…" : "Sending the drawing and rendering its pages…";
+    status.textContent = writer ? "Converting your PDF… Please keep this page open." : "Converting your drawing… Please keep this page open.";
     try {
       const response = await fetch(api + "/" + tool.slug + "?" + query, {
         method:"POST", body:file, headers:{"Content-Type":"application/octet-stream"}, signal:AbortSignal.timeout(170000)
@@ -235,7 +263,11 @@ function mount(root, tool) {
       status.textContent = error.name === "TimeoutError" ? "This drawing took too long. Try a smaller document." : error.message;
     } finally {
       busy = false;
-      submit.disabled = false;
+      spinner.hidden = true;
+      feedback.classList.remove("is-processing");
+      form.removeAttribute("aria-busy");
+      remove.disabled = false;
+      syncSelection();
       fileInput.disabled = false;
       if (paged) form.elements.page.disabled = false;
       if (raster) form.elements.pixels.disabled = false;
