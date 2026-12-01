@@ -75,16 +75,18 @@ function installStages(root,{input,status,run,save,cad,corel}){
   const ready=!busy&&(save?!save.disabled:!!result&&!result.hidden&&!!result.querySelector('a[download][href^="blob:"]'));
   const hasFile=files.length>0||!!(cad&&cadName&&!cadName.startsWith('Choose a '));
   const next=busy?'processing':ready?'ready':hasFile||selected?'selected':'';
-  panel.hidden=!next;
+  if(panel.hidden===!!next)panel.hidden=!next;
   if(!next){last='';return;}
   if(next!==last){panel.dataset.stage=next;last=next;}
-  title.textContent=next==='processing'?'Converting your file…':next==='ready'?'Conversion complete':'File selected';
-  detail.textContent=next==='selected'?(files.length?files.map(f=>f.name).join(', '):cadName||selected):message|| (next==='ready'?'Your download is ready.':'Please keep this page open.');
+  const heading=next==='processing'?'Converting your file…':next==='ready'?'Conversion complete':'File selected';
+  const description=next==='selected'?(files.length?files.map(f=>f.name).join(', '):cadName||selected):message|| (next==='ready'?'Your download is ready.':'Please keep this page open.');
+  if(title.textContent!==heading)title.textContent=heading;
+  if(detail.textContent!==description)detail.textContent=description;
  }
  input?.addEventListener('change',()=>{selected='';sync();});
  root.addEventListener('drop',e=>{selected=e.dataTransfer?.files?.[0]?.name||'';queueMicrotask(sync);});
  root.addEventListener('click',e=>{if(e.target.closest('button')?.textContent.match(/remove file|clear selection|try sample/i)){selected='';queueMicrotask(sync);}});
- const observer=new MutationObserver(sync);
+ const observer=new MutationObserver(records=>{if(records.some(record=>!panel.contains(record.target)))sync();});
  observer.observe(status,{childList:true,characterData:true,subtree:true});
  for(const el of [run,save,input,result,root.querySelector('form'),cad?.querySelector('strong')].filter(Boolean))observer.observe(el,{attributes:true,attributeFilter:['disabled','hidden','aria-busy'],childList:true,subtree:true,characterData:true});
  if(cad)observer.observe(root,{attributes:true,attributeFilter:['class']});
