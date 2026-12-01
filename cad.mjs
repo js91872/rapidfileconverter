@@ -201,10 +201,12 @@ function mountCad(root, entry) {
     stage.hidden=true;previewDimensions=null;previewMeasure();stage.querySelector('label').hidden=true;
   }
   const titleEl=drop.querySelector('strong'), originalTitle=titleEl.textContent;
+  const remove=document.createElement('button');remove.type='button';remove.textContent='Remove file';remove.hidden=true;drop.after(remove);
   let file, url, busy=false,enabled=false,info,fileVersion=0,sampleVersion=0;
   const state=message=>{status.textContent=message;};
   const refresh=()=>{
     button.disabled=busy||!enabled||!file;
+    remove.hidden=!file;remove.disabled=busy;root.classList.toggle('cad-busy',busy);
     input.disabled=busy||!enabled;
     if(sample)sample.disabled=busy||!enabled;
     for(const select of form.querySelectorAll('select'))select.disabled=busy;
@@ -264,7 +266,10 @@ function mountCad(root, entry) {
       finally{busy=false;refresh();}
     }
   }
+  remove.onclick=()=>{if(!busy)reject('Choose a file to continue.');};
   input.onchange=()=>{if(input.files.length)select(input.files[0]);};
+  for(const event of ['dragenter','dragover'])drop.addEventListener(event,()=>{if(!busy&&enabled)drop.classList.add('is-dragging');});
+  for(const event of ['dragleave','drop'])drop.addEventListener(event,()=>drop.classList.remove('is-dragging'));
   drop.ondragover=e=>e.preventDefault();
   drop.ondrop=e=>{
     e.preventDefault();if(busy||!enabled)return;
