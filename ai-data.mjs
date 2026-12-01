@@ -26,13 +26,13 @@ export default [...rows.map(([slug,title,description,from,to,example,note])=>({
  const file=root.querySelector('input'), source=root.querySelector('textarea:not([data-output])'), output=root.querySelector('[data-output]'), status=root.querySelector('[role=status]'), download=root.querySelector('[data-download]'), convert=root.querySelector('[data-convert]');
  let selected=null, name='converted';
  function reset(){output.value='';download.disabled=true;status.textContent='';}
- file.onchange=async()=>{reset();selected=file.files[0]||null;if(!selected)return;name=selected.name.replace(/\.[^.]+$/,'');if(selected.size>10*1024*1024){selected=null;file.value='';status.textContent='Choose a file no larger than 10 MB.';return;}if(source){try{source.value=await selected.text();}catch(e){status.textContent=e.message;}}};
+ file.onchange=async()=>{reset();selected=file.files[0]||null;if(!selected){name='converted';if(source)source.value='';return;}name=selected.name.replace(/\.[^.]+$/,'');if(selected.size>10*1024*1024){selected=null;file.value='';status.textContent='Choose a file no larger than 10 MB.';return;}if(source){try{source.value=await selected.text();}catch(e){status.textContent=e.message;}}};
  if(source){source.oninput=reset;root.querySelector('[data-example]').onclick=()=>{file.value='';selected=null;name='converted';source.value=example;reset();};}
- convert.onclick=async()=>{reset();convert.disabled=true;try{
+ convert.onclick=async()=>{reset();convert.disabled=true;file.disabled=true;if(source)source.disabled=true;const sample=root.querySelector('[data-example]');if(sample)sample.disabled=true;status.textContent='Converting locally…';try{
  if(from==='docx'){if(!selected)throw Error('Choose a DOCX file first.');const {default:mammoth}=await import('mammoth/mammoth.browser.js');const {default:TurndownService}=await import('turndown');const result=await mammoth.convertToHtml({arrayBuffer:await selected.arrayBuffer()});const td=new TurndownService({headingStyle:'atx',codeBlockStyle:'fenced'});td.remove(['script','style','iframe','img']);output.value=td.turndown(result.value);status.textContent=result.messages.length?'Converted with '+result.messages.length+' document warnings. Review output.':'Converted. Review output before downloading.';}
  else {if(!source.value.trim())throw Error('Enter source text first.');if(source.value.length>10*1024*1024)throw Error('Input exceeds the 10 MB limit.');output.value=conversions[slug](source.value);status.textContent='Converted. Review output before downloading.';}
  download.disabled=false;
- }catch(e){status.textContent=e.message||'Conversion failed.';}finally{convert.disabled=false;}};
+ }catch(e){status.textContent=e.message||'Conversion failed.';}finally{convert.disabled=false;file.disabled=false;if(source)source.disabled=false;if(sample)sample.disabled=false;}};
  download.onclick=()=>{const url=URL.createObjectURL(new Blob([output.value],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name+'.'+to;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
  }
 })), ...knowledge];
