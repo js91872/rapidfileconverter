@@ -1,13 +1,13 @@
 // Presentation only: each converter owns validation, processing and output.
 export function enhanceWorkspace(root){
- if(root.querySelector('.corel-drop'))return;
+ const corel=root.querySelector('.corel-drop');
  const input=root.querySelector('input[type=file]');
  const status=root.querySelector('[role=status]');
- const run=root.querySelector('[data-run],[data-convert]');
+ const run=root.querySelector('[data-run],[data-convert],button[type=submit]');
  const save=root.querySelector('[data-save],[data-download]');
  const cad=root.querySelector('.cad-drop');
  const image=root.querySelector('.image-drop');
- if(input&&!cad&&!image&&!root.querySelector('.dropzone')){
+ if(input&&!corel&&!cad&&!image&&!root.querySelector('.dropzone')){
   const drop=input.closest('label');
   if(drop){
    drop.classList.add('shared-drop');
@@ -38,6 +38,8 @@ export function enhanceWorkspace(root){
   }
  }
  if(!status)return;
+ installStages(root,{input,status,run,save,cad,corel});
+ if(corel)return;
  const feedback=document.createElement('div');feedback.className='shared-feedback';
  const spinner=document.createElement('span');spinner.className='conversion-spinner';spinner.hidden=true;spinner.setAttribute('aria-hidden','true');
  status.before(feedback);feedback.append(spinner,status);
@@ -53,6 +55,40 @@ export function enhanceWorkspace(root){
  observer.observe(status,{childList:true,characterData:true,subtree:true});
  if(run)observer.observe(run,{attributes:true,attributeFilter:['disabled']});
  if(save)observer.observe(save,{attributes:true,attributeFilter:['disabled']});
+ if(cad)observer.observe(root,{attributes:true,attributeFilter:['class']});
+ sync();
+}
+
+function installStages(root,{input,status,run,save,cad,corel}){
+ const drop=input?.closest('label');
+ const panel=document.createElement('section');panel.className='conversion-stages';panel.hidden=true;
+ panel.innerHTML='<div class="stage-top"><span class="stage-symbol" aria-hidden="true"></span><div><strong class="stage-title"></strong><p class="stage-detail"></p></div></div><div class="stage-track" aria-hidden="true"><span></span></div>';
+ (drop||status).after(panel);
+ const title=panel.querySelector('.stage-title'),detail=panel.querySelector('.stage-detail');
+ const result=root.querySelector('.cad-result,.corel-output,.conversion-result');
+ let selected='',last='';
+ function sync(){
+  const message=status.textContent.trim();
+  const files=Array.from(input?.files||[]);
+  const cadName=cad?.querySelector('strong')?.textContent;
+  const busy=cad?root.classList.contains('cad-busy'):corel?!!root.querySelector('form[aria-busy=true]'):!!run?.disabled;
+  const ready=!busy&&(save?!save.disabled:!!result&&!result.hidden&&!!result.querySelector('a[download][href^="blob:"]'));
+  const hasFile=files.length>0||!!(cad&&cadName&&!cadName.startsWith('Choose a '));
+  const next=busy?'processing':ready?'ready':hasFile||selected?'selected':'';
+  if(panel.hidden===!!next)panel.hidden=!next;
+  if(!next){last='';return;}
+  if(next!==last){panel.dataset.stage=next;last=next;}
+  const heading=next==='processing'?'Converting your file…':next==='ready'?'Conversion complete':'File selected';
+  const description=next==='selected'?(files.length?files.map(f=>f.name).join(', '):cadName||selected):message|| (next==='ready'?'Your download is ready.':'Please keep this page open.');
+  if(title.textContent!==heading)title.textContent=heading;
+  if(detail.textContent!==description)detail.textContent=description;
+ }
+ input?.addEventListener('change',()=>{selected='';sync();});
+ root.addEventListener('drop',e=>{selected=e.dataTransfer?.files?.[0]?.name||'';queueMicrotask(sync);});
+ root.addEventListener('click',e=>{if(e.target.closest('button')?.textContent.match(/remove file|clear selection|try sample/i)){selected='';queueMicrotask(sync);}});
+ const observer=new MutationObserver(records=>{if(records.some(record=>!panel.contains(record.target)))sync();});
+ observer.observe(status,{childList:true,characterData:true,subtree:true});
+ for(const el of [run,save,input,result,root.querySelector('form'),cad?.querySelector('strong')].filter(Boolean))observer.observe(el,{attributes:true,attributeFilter:['disabled','hidden','aria-busy'],childList:true,subtree:true,characterData:true});
  if(cad)observer.observe(root,{attributes:true,attributeFilter:['class']});
  sync();
 }
