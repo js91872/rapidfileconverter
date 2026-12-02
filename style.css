@@ -316,3 +316,11 @@ details{border-bottom:1px solid var(--line);padding:9px 0}summary{font-weight:62
 @keyframes stage-travel{from{transform:translateX(-30%)}to{transform:translateX(215%)}}
 .conversion-stages[data-stage=ready]{animation:stage-arrive .25s ease-out}@keyframes stage-arrive{from{opacity:.5;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.conversion-stages *,.conversion-stages[data-stage=ready]{animation:none!important}}
+
+/* Compact converter headings and balanced homepage hub lists. */
+.tool-heading h1{font-size:2.75rem;line-height:1.15;max-width:none;overflow-wrap:anywhere}
+.hub-card ul{display:block;columns:2;column-gap:16px}
+.hub-card li{break-inside:avoid;overflow-wrap:anywhere}
+.hub-card ul:has(>li:only-child){columns:1}
+@media(max-width:900px){.tool-heading h1{font-size:2.25rem}}
+@media(max-width:720px){.tool-heading h1{font-size:1.875rem}.hub-card ul{columns:1}}
