@@ -81,3 +81,5 @@ test('Capture genuine completed conversion evidence',async({page},testInfo)=>{
  await page.locator('#workspace').screenshot({path:'test-results/evidence/svg-to-dxf.png',animations:'disabled'});
  await testInfo.attach('svg-to-dxf-output',{body:output,contentType:'application/octet-stream'});
 });
+
+test('Converter headings render at intended sizes and stylesheet is versioned',async({page})=>{for(const [width,size] of [[1440,'36px'],[800,'32px'],[390,'28px']]){await page.setViewportSize({width,height:900});await page.goto(base+'step-to-stl/');await expect(page.locator('.tool-heading h1')).toHaveText('STEP to STL Converter');await expect(page.locator('.tool-heading h1')).toHaveCSS('font-size',size);await expect(page.locator('link[rel=stylesheet]')).toHaveAttribute('href',/style[.]css[?]v=[a-f0-9]{16}$/);await expect(page).toHaveTitle('Free STEP to STL Converter Online | RapidFileConverter');}});
