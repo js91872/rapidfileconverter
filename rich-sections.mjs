@@ -51,6 +51,25 @@ export const guideRichSections = {
     </table>
   </div>
   <p>Convert a transparent asset with <a href="/avif-to-png/">AVIF to PNG</a>, export an opaque photo with <a href="/avif-to-jpg/">AVIF to JPG</a>, or compare all image tools in the <a href="/hubs/color/">Images hub</a>.</p>
+</section>
+<section aria-labelledby="avif-picture-tag">
+  <h2 id="avif-picture-tag">Serving AVIF with a PNG fallback in HTML</h2>
+  <p>When a website uses transparent product cutouts or editorial illustrations, serving AVIF inside an HTML <code>&lt;picture&gt;</code> element lets modern browsers download the smaller AV1-compressed image while older browsers, RSS readers and scrapers fall back automatically to PNG:</p>
+  <pre><code>&lt;picture&gt;
+  &lt;source srcset="product-cutout.avif" type="image/avif"&gt;
+  &lt;img src="product-cutout.png" alt="Product cutout" width="800" height="600" loading="lazy"&gt;
+&lt;/picture&gt;</code></pre>
+  <p>Always include explicit <code>width</code> and <code>height</code> attributes on the fallback <code>&lt;img&gt;</code> element so the browser reserves the aspect ratio before the image finishes decoding and avoids cumulative layout shift (CLS). If an asset uses crisp geometry, simple gradients or single-color icons, consider SVG before either AVIF or PNG because vectors scale cleanly at any screen density without pixelation.</p>
+</section>
+<section aria-labelledby="avif-encoding-speed">
+  <h2 id="avif-encoding-speed">Encoding speed, quality settings and fixture methodology</h2>
+  <p>AVIF encoding is substantially slower than PNG or JPEG encoding because the AV1 encoder evaluates larger block partitions, directional intra prediction and loop filtering. In our single-threaded WebAssembly tests at <code>speed=6</code>, encoding the 2400×1600 scene took 6.4 seconds in lossy mode and 7.2 seconds in lossless mode, while the 512×512 transparent logo took 2.0 seconds in lossy mode. Lowering <code>speed</code> improves compression slightly at the cost of much longer build or browser conversion times; raising it speeds up bulk pipelines while producing marginally larger files.</p>
+  <p>Our six test fixtures were generated programmatically with Pillow and stored in the repository’s <code>tests/fixtures/images/</code> directory so anyone can inspect the exact inputs: a synthetic landscape gradient with subtle grain (800×600), a flat UI workspace screenshot with text and cards (800×600), an anti-aliased RGBA logo with a soft drop shadow (512×512), a vector-style geometric illustration (800×600), a high-contrast typography card containing Unicode symbols (800×400), and a 2400×1600 high-resolution noise-blended gradient. Every reported byte count comes directly from the output buffer returned by the bundled encoder.</p>
+</section>
+<section aria-labelledby="avif-alpha-pitfalls">
+  <h2 id="avif-alpha-pitfalls">Checking transparency edges and color shifts</h2>
+  <p>AVIF stores alpha in an auxiliary monochrome plane encoded separately from the color planes. When an image has semi-transparent pixels around lettering or hair, chroma subsampling (4:2:0) on the color planes can sometimes tint faint halos differently than an RGB PNG. That is why exporting an AVIF to PNG and inspecting it against both pure white (<code>#ffffff</code>) and dark charcoal (<code>#202024</code>) reveals artifacts that disappear on a checkerboard preview alone.</p>
+  <p>For editing workflows in older desktop tools such as legacy Photoshop versions, PowerPoint templates or print layout software that cannot import AVIF, convert the asset once to PNG via <a href="/avif-to-png/">AVIF to PNG</a>, perform your edits in PNG or the editor’s native layered format, and generate final AVIF delivery copies only at export time. Avoid repeatedly saving lossy AVIF → PNG → lossy AVIF cycles, which compound compression artifacts over time.</p>
 </section>`,
 
   'webp-and-jpeg-xl': `
@@ -91,6 +110,20 @@ export const guideRichSections = {
     <li><strong>Desktop tools:</strong> <code>djxl</code>/<code>cjxl</code> (<code>libjxl</code>), XnView MP, GIMP, Affinity Photo, Krita and ImageMagick support JXL import/export.</li>
   </ul>
   <p>Need universal compatibility instead? Use <a href="/webp-to-jpg/">WebP to JPG</a> or <a href="/jxl-to-jpg/">JXL to JPG</a>.</p>
+</section>
+<section aria-labelledby="jxl-modes">
+  <h2 id="jxl-modes">Understanding JXL effort levels and lossy vs lossless encoding</h2>
+  <p>JPEG XL separates image encoding into two primary paths: <strong>VarDCT</strong> (variable-block DCT transform designed for photographs and continuous tones in lossy mode) and <strong>Modular</strong> (integer reversible transform designed for lossless storage, screenshots, text and flat graphics). When you select <em>Lossless JXL</em> in the <a href="/webp-to-jxl/">WebP to JXL converter</a>, the encoder switches strictly to lossless modular encoding and ignores the quality slider so that every decoded RGBA pixel and alpha value is stored without rounding loss.</p>
+  <p>The <strong>effort</strong> parameter controls how aggressively <code>libjxl</code> searches for smaller encodings. Effort <code>3</code> is fast and practical for large batches on mobile devices; effort <code>5</code> is the balanced default used in the benchmark table above; effort <code>7</code> invests additional CPU time to squeeze extra bytes out of archival or static web assets. Note that WebP-to-JXL conversion decodes WebP pixels into memory first — it cannot magically invent missing detail or undo prior lossy WebP compression artifacts.</p>
+</section>
+<section aria-labelledby="jxl-verify">
+  <h2 id="jxl-verify">How to verify a genuine JPEG XL file independently</h2>
+  <p>Some low-quality online converters simulate format support by renaming extensions. You can verify any <code>.jxl</code> output locally using two simple checks: inspect the first bytes of the file and decode it with the reference <code>libjxl</code> command-line tool:</p>
+  <pre><code># Raw JXL codestream starts with: ff 0a
+# ISOBMFF JXL container starts with: 00 00 00 0c 4a 58 4c 20
+xxd -l 12 output.jxl
+djxl output.jxl decoded.png</code></pre>
+  <p>If <code>djxl</code> decodes the image cleanly with matching width, height and alpha channel, the file is a valid JPEG XL bitstream. Remember to check the container format if an older tool expects a raw codestream versus an ISOBMFF box wrapper. For web publishing, keep WebP, AVIF or JPEG fallbacks configured in your CDN or HTML markup until every browser used by your audience supports JXL natively.</p>
 </section>`,
 
   'heic-vs-jpg': `
@@ -118,6 +151,21 @@ export const guideRichSections = {
       </tbody>
     </table>
   </div>
+</section>
+<section aria-labelledby="heic-color-profiles">
+  <h2 id="heic-color-profiles">Color profiles, orientation and iPhone photo quirks</h2>
+  <p>Modern iPhones typically capture HEIC photographs in the <strong>Display P3</strong> wide color gamut with an optional HDR gain map and EXIF orientation tag rather than physically rotating every pixel. When you view the photo in macOS Preview or iOS Photos, those tags make reds, greens and highlights look vibrant. When a browser decodes the HEIC into an 8-bit SDR canvas to export a JPEG, wide-gamut colors may be mapped into sRGB and HDR highlights are compressed to standard dynamic range.</p>
+  <p>Similarly, some older upload forms ignore EXIF orientation tags and display portrait photos sideways. Because browser canvas encoding writes the decoded pixels directly into the upright orientation grid, the resulting JPG usually displays correctly even in older apps that ignore EXIF rotation flags. Always check one portrait and one landscape photo from each camera batch before deleting or forwarding the originals.</p>
+</section>
+<section aria-labelledby="heic-platform-options">
+  <h2 id="heic-platform-options">Offline conversion options on macOS and Linux</h2>
+  <p>If you need to process hundreds of personal photographs offline without opening a browser tab, built-in desktop workflows handle large libraries efficiently:</p>
+  <ul>
+    <li><strong>macOS Finder Quick Actions:</strong> Select multiple HEIC files, right-click, choose <em>Quick Actions → Convert Image</em>, pick <em>JPEG</em>, choose whether to preserve metadata and select the desired size.</li>
+    <li><strong>Linux command line (<code>libheif-examples</code>):</strong> Run <code>heif-convert input.heic output.jpg</code> to convert a single still frame locally without uploading anything.</li>
+    <li><strong>Email or cloud drag-and-drop:</strong> When uploading through AirDrop, iCloud Web or Google Photos, verify whether the service exports HEIC or automatically transcodes to JPG based on your account settings.</li>
+  </ul>
+  <p>Whenever a photo has sentimental, legal or archival value, keep the original HEIC file in your backup so location metadata, capture timestamps, burst frames and Live Photo motion remain intact.</p>
 </section>`,
 
   'pdf-text-extraction': `
@@ -143,6 +191,20 @@ export const guideRichSections = {
     <li>If the whole page highlights like a photo (or nothing selects), the page is an image scan and requires OCR (optical character recognition) before plain-text extraction can succeed.</li>
   </ol>
   <p>Test our original two-page fixture (<a download href="/samples/sample-text-document.pdf">sample-text-document.pdf</a>) and compare the result against the reference extraction (<a download href="/samples/sample-text-document.txt">sample-text-document.txt</a>) to see how multiline paragraphs, aligned columns and Unicode symbols (<code>±</code>, <code>Ø</code>, <code>€</code>, <code>°C</code>, <code>µm</code>, <code>é</code>) behave.</p>
+</section>
+<section aria-labelledby="pdf-tables-unicode">
+  <h2 id="pdf-tables-unicode">Handling tables, multi-column layouts and Unicode encodings</h2>
+  <p>PDF was designed as a page-description format, not a structured document database. Instead of storing semantic table cells or paragraph tags, most PDFs simply store glyph positions using X/Y coordinates and font-encoding maps (such as <code>WinAnsiEncoding</code> or <code>ToUnicode</code> CMaps). Consequently, two common issues appear during plain-text extraction:</p>
+  <ul>
+    <li><strong>Multi-column reading order:</strong> Academic papers, brochures and datasheets sometimes emit left and right column lines in the order they were drawn rather than top-to-bottom per column. Always scan the preview before pasting extracted paragraphs into a report or LLM prompt.</li>
+    <li><strong>Flattened tables:</strong> Columns separated only by whitespace merge into single lines separated by spaces. Check part numbers, decimal points and units (for example, confirming <code>002-PIN</code> stays paired with <code>±0.02 mm</code>) before importing values into a spreadsheet or ERP system.</li>
+    <li><strong>Missing ToUnicode maps:</strong> Older CAD plots and subsetted decorative fonts occasionally lack proper Unicode character mappings, producing garbled characters or missing symbols even though the page looks visually crisp.</li>
+  </ul>
+</section>
+<section aria-labelledby="pdf-password-ocr">
+  <h2 id="pdf-password-ocr">Password-protected PDFs and when to run OCR</h2>
+  <p>If a PDF requires a password to open, browser-based text extractors intentionally refuse to guess or upload the password. Unlock a permitted copy in your trusted desktop PDF reader first, then extract text locally. For PDFs that contain zero selectable text (scanned invoices, photographed manuals or printed contracts), run OCR using a dedicated tool such as Adobe Acrobat Pro, <code>OCRmyPDF</code> or Tesseract with the correct document language pack selected.</p>
+  <p>After OCR finishes, inspect high-risk characters that engines frequently confuse — especially <code>0</code> vs <code>O</code>, <code>1</code> vs <code>l</code> vs <code>I</code>, decimal separators, negative signs and unit symbols like <code>µm</code> and <code>Ø</code>. Automated OCR produces a searchable starting draft, not a certified verbatim transcript.</p>
 </section>`,
 
   'interactive-3d-pdf': `
@@ -162,6 +224,21 @@ export const guideRichSections = {
     </table>
   </div>
   <p class="benchmark-note">Architecture disclosure: our CAD worker (<code>cad/worker.py</code> + <code>cad/interactive_pdf.py</code>) converts STEP/STP solids via FreeCAD and Asymptote into a single light-gray tessellated PRC mesh (PDF 1.7 / ExtensionLevel 3) with a CAD lighting scheme and bounding box in millimetres. Part colors, feature history, assembly trees and PMI tolerances are not transferred — always keep the source STEP and released engineering drawing alongside the PDF.</p>
+</section>
+<section aria-labelledby="pdf3d-prc-u3d">
+  <h2 id="pdf3d-prc-u3d">PRC vs U3D inside interactive PDFs</h2>
+  <p>PDF specifications define two embedded 3D formats: <strong>U3D</strong> (Universal 3D, ECMA-363, older and common in visualization exports) and <strong>PRC</strong> (Product Representation Compact, ISO 14739-1, preferred by Adobe Acrobat and modern engineering CAD tools). Our <a href="/step-to-3d-pdf/">STEP to 3D PDF converter</a> writes PRC inside a PDF 1.7 document with <code>ExtensionLevel 3</code> and includes an isometric <code>/3DV</code> camera view plus a software-rasterized shaded <code>/Poster</code> fallback image.</p>
+  <p>Because browsers like Chrome, Edge and Firefox deliberately do not execute 3D PDF JavaScript/PRC runtimes, recipients who open the file directly in a browser tab see the shaded isometric illustration instead of an empty white box. Downloading the file and opening it in desktop Adobe Acrobat Reader enables interactive orbiting, zooming and panning once the user trusts the document.</p>
+</section>
+<section aria-labelledby="pdf3d-handoff-checklist">
+  <h2 id="pdf3d-handoff-checklist">Supplier quotation package checklist</h2>
+  <ol>
+    <li><strong>Export clean STEP (AP214 or AP203):</strong> From SolidWorks, Autodesk Inventor, Fusion, Creo, NX or FreeCAD, export a self-contained <code>.step</code> or <code>.stp</code> file with unused construction bodies hidden.</li>
+    <li><strong>Check bounding-box dimensions:</strong> Compare the X, Y and Z readout returned by the converter against your CAD master (for example, our <a download href="/samples/clevis-bracket.step">clevis-bracket.step</a> fixture measures 64 × 40 × 49 mm).</li>
+    <li><strong>Choose appropriate mesh quality:</strong> Start with <em>Standard</em> (0.12 mm) for typical machined parts; drop to <em>Draft</em> (0.5 mm) for large assemblies near the 1-million-triangle ceiling, or raise to <em>Fine</em> (0.035 mm) for small curved bores.</li>
+    <li><strong>Pair visual review with controlled data:</strong> Send the 3D PDF for fast shape review, the original STEP for CAM/machining programming, and the signed 2D drawing for GD&amp;T, surface finishes and hole fits.</li>
+  </ol>
+  <p><strong>Troubleshooting a blank or frozen 3D area:</strong> In Adobe Acrobat Reader, open <em>Preferences → 3D &amp; Multimedia</em>, confirm <em>Enable playing of 3D content</em> is checked, and switch the rendering engine from software to DirectX or OpenGL (or vice versa) if graphics drivers render a black rectangle. If IT policy blocks 3D content globally, supply isometric and orthographic screenshots alongside the STEP file.</p>
 </section>`,
 
   'pdf-coreldraw-editing': `
@@ -181,6 +258,21 @@ export const guideRichSections = {
     </table>
   </div>
   <p>Test your own CorelDRAW import with our original vector fixture (<a download href="/samples/vector-logo-sample.pdf">vector-logo-sample.pdf</a>), which includes filled/stroked primitives, a cubic Bezier curve, stepped gradient bands, editable text and a <code>100.0 × 20.0 mm</code> calibration box. For artwork that already exists as CDR, use <a href="/cdr-to-svg/">CDR to SVG</a> or <a href="/cdr-to-pdf/">CDR to PDF</a>.</p>
+</section>
+<section aria-labelledby="pdf-cdr-import-settings">
+  <h2 id="pdf-cdr-import-settings">CorelDRAW PDF import settings: Text vs Curves</h2>
+  <p>When CorelDRAW opens a PDF interactively (or when you prepare files for print shops), the single most important choice is how CorelDRAW imports typography:</p>
+  <ul>
+    <li><strong>Import text as Text:</strong> Choose this only when you need to rewrite wording and the exact fonts are installed on your computer. Missing typefaces trigger font substitution, which shifts line breaks, widens product labels and can push text outside die-cut boundaries.</li>
+    <li><strong>Import text as Curves:</strong> Choose this when the wording is final and exact visual layout matters (logos, signage, packaging proofs). Every glyph becomes editable vector nodes that look identical on any machine, though you can no longer retype the words.</li>
+    <li><strong>Crop marks, bleed and layers:</strong> Confirm page dimensions against a known reference box (such as the <code>100.0 × 20.0 mm</code> rectangle in our sample PDF) before saving as a target CDR version compatible with the recipient’s CorelDRAW release.</li>
+  </ul>
+</section>
+<section aria-labelledby="pdf-cdr-svg-workflow">
+  <h2 id="pdf-cdr-svg-workflow">Alternative workflow: SVG or EPS exchange</h2>
+  <p>If you do not have CorelDRAW installed on Windows to run our downloadable <a download href="/downloads/pdf-to-cdr.vbs">pdf-to-cdr.vbs</a> helper script, remember that CorelDRAW opens clean <strong>SVG</strong> and <strong>EPS</strong> vector files natively. For simple logos and technical linework without complex PDF transparency masks, exchanging a verified vector SVG/PDF directly with a CorelDRAW user avoids proprietary version-mismatch errors and eliminates the risk of third-party converters silently rasterizing your artwork.</p>
+  <p>Before releasing any converted artwork to commercial print or vinyl cutting, switch CorelDRAW to <em>Wireframe</em> view (<em>View → Wireframe</em>) to inspect for hidden white knockout rectangles, duplicate cut lines, unclosed paths and flattened raster tiles disguised behind vector borders.</p>
+  <p><strong>Troubleshooting multi-page PDFs:</strong> Very large PDFs with embedded high-resolution photographs can exceed memory limits or import slowly. Split the PDF into smaller page groups before importing into CorelDRAW, check page orientation and trim boxes on every sheet, and keep a backup of the original PDF until color separations and font outlines are signed off by your print operator.</p>
 </section>`
 };
 
