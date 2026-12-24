@@ -84,7 +84,12 @@ This branch implements genuine functional upgrades, one GSC-justified new conver
 - **Lazy loading preserved:** `pdfjs-dist`, `heic2any`, `@jsquash/avif`, `@jsquash/jxl`, `fflate`, `three`, and `@duckdb/duckdb-wasm` load **only** on user conversion action — zero blocking WASM during initial HTML/LCP render.
 - **Stylesheet caching:** Single small `style.css` versioned with SHA-256 query parameter (`style.css?v=...`).
 - **Notable future cleanup:** `assets.mjs` copies `jxl` and `avif` WASM files into both `dist/` and `dist/image-codecs/`. Left unchanged in this branch to avoid breaking any implicit relative URL resolution without full Docker/CI verification.
-- **Lighthouse lab scores:** Not executed locally because `lighthouse` CLI is not installed in this environment. CI workflow `.github/workflows/performance.yml` should be run on the PR (note: consider adding `webp-to-jxl` and `pdf-to-text` to the Lighthouse matrix in a follow-up).
+- **Lighthouse lab scores (verified via GitHub Actions run [`51611784814`](https://github.com/js91872/rapidfileconverter/actions/runs/51611784814), `lighthouse@12.8.2`):** **18 / 18 reports PASSED** all thresholds:
+  - **Desktop (all 9 representative pages):** Performance `1.00`, Accessibility `1.00`, SEO `1.00`, Best Practices `0.96–1.00`, LCP `242–484 ms`, CLS `0–0.026`.
+  - **Mobile (9 representative pages):** Performance `0.96–1.00`, Accessibility `1.00`, SEO `1.00`, Best Practices `0.96–1.00`, LCP `1,051–1,953 ms`, CLS `0–0.010`.
+  - Key priority pages (mobile): `/avif-to-png/` (`1.00` / `1,202 ms` / CLS `0`), `/step-to-3d-pdf/` (`1.00` / `1,204 ms` / CLS `0`), `/pdf-to-cdr/` (`1.00` / `1,664 ms` / CLS `0`), `/` (`0.96` / `1,351 ms` / CLS `0`).
+  - *Note:* These are lab measurements (not field CrUX data). Follow-up: add `/webp-to-jxl/` and `/pdf-to-text/` to `.github/workflows/performance.yml`.
+- **Docker backend CI (verified via run [`51611784780`](https://github.com/js91872/rapidfileconverter/actions/runs/51611784780)):** `docker compose` + restricted VPS profile + `production_backend.py` + `overload.py` **PASSED**.
 
 ---
 
@@ -133,9 +138,9 @@ docker compose -f compose.yaml -f compose.vps.yaml up -d --build
 
 | Area | Limitation / Blocker | Recommended Next Action |
 |---|---|---|
-| **Local `ffmpeg` / `heif-enc`** | Not installed on this Linux host, so `assets.mjs` favicon rasterization, `generate-samples.mjs`, and full `npm run check` were verified minus those CI-generated artifacts. | Verify full `npm run build && npm run check` + `launch-browser.spec.mjs` in GitHub Actions `ubuntu-24.04`. |
+| **Local `ffmpeg` / `heif-enc`** | Not installed locally; **verified in GitHub Actions** (`generate-samples.mjs`, `npm run build`, `npm run check`, favicon rasterization). | Keep CI green on every push. |
 | **Live site full crawl** | Rapid consecutive curls to `https://rapidfileconverter.com/` timed out from this network environment (initial header & `robots.txt` succeeded). | Run a full sitemap crawler from a network with stable access or after deploy. |
-| **Lighthouse / CWV** | `lighthouse` CLI is not installed locally; no fabricated scores are reported. | Run `.github/workflows/performance.yml` on the PR and record actual mobile/desktop LCP, CLS, INP. |
+| **Lighthouse / CWV field data** | Lab scores verified via CI run `51611784814` (18/18 PASS); real-user CrUX field data requires post-deploy traffic volume. | Monitor CrUX/GSC CWV 28–90 days post-deploy; consider adding `webp-to-jxl` and `pdf-to-text` to `performance.yml`. |
 | **HEIC real iPhone fixtures** | No real iPhone portrait/landscape/HDR/ProRAW `.heic` photos available in this environment. | Test 5–8 sanitized real iPhone photos across Safari, Chrome, and Edge (Windows & macOS). |
 | **FreeCAD / Asymptote / Acrobat** | Server CAD worker binaries and desktop Adobe Acrobat Reader are unavailable locally. | Run `python3 deploy/check.py` against the live Docker stack and manually rotate `clevis-bracket.pdf` in desktop Acrobat Reader. |
 | **CorelDRAW native `.cdr`** | Proprietary CorelDRAW for Windows is unavailable locally; no synthetic `.cdr` binary was produced. | Open `vector-logo-sample.pdf` in licensed CorelDRAW via `pdf-to-cdr.vbs` and inspect editable text vs curves & `100 × 20 mm` scale box. |

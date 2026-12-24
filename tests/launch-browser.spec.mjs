@@ -14,7 +14,7 @@ test('PDF to text does not insert Markdown page headings',async({page})=>{const 
 
 test('Published sample files are downloadable and linked',async({page})=>{
  for(const [slug,name] of [['csv-to-json','inventory.csv'],['json-to-yaml','configuration.json'],['yaml-to-json','configuration.yaml'],['svg-to-dxf','calibration-square.svg'],['eml-to-pdf','delivery-example.eml'],['pdf-to-text','sample-text-document.pdf'],['pdf-to-markdown','clevis-bracket.pdf'],['webp-to-jxl','sample-badge.webp'],['pdf-to-cdr','vector-logo-sample.pdf']]){
- await page.goto(base+slug+'/');await expect(page.locator('a[download][href="/samples/'+name+'"]')).toBeVisible();expect((await fetch(base+'samples/'+name)).ok).toBeTruthy();
+ await page.goto(base+slug+'/');await expect(page.locator('a[download][href="/samples/'+name+'"]').first()).toBeVisible();expect((await fetch(base+'samples/'+name)).ok).toBeTruthy();
  }
 });
 test('Published CSV fixture produces expected records',async({page})=>{
