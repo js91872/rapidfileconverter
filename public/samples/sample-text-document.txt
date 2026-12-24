@@ -1,0 +1,47 @@
+RapidFileConverter Text Extraction Sample
+Document ID: RFC-SAMPLE-2026-01 | Status: Public sample | Pages: 2
+
+
+1. Overview
+This original two-page PDF demonstrates selectable text extraction across
+multiple paragraphs, headings, aligned columns, and common technical symbols.
+Because text is stored as character objects rather than scanned pixels,
+local tools can extract it without uploading the document to a server.
+
+2. Part Specification Table
+Code                 Component                                 Tolerance          Unit Cost
+001-BRK              Clevis bracket, 64 x 40 mm                ±0.15 mm           €14.50
+002-PIN              Hardened dowel pin, Ø12 mm                ±0.02 mm           €3.20
+003-BSH              Bronze sleeve bushing                     +0.04 / -0.00 mm   €2.85
+
+
+
+3. Unicode & Measurement Notes
+Operating temperature: -20°C to +85°C. Surface roughness: Ra 1.6 µm.
+Reference note: Café–style accents — é, ü, ñ — and symbols ±, Ø, € test
+encoding fidelity when converting PDF to plain TXT or Markdown.
+
+
+
+
+Page 1 of 2 — RapidFileConverter.com original sample fixture
+Page 2 — Multi-page Verification
+
+4. How to Verify Your Extracted Text
+Step 1: Search the TXT output for unique codes such as RFC-SAMPLE-2026-01.
+Step 2: Confirm column values stayed paired: 002-PIN and ±0.02 mm.
+Step 3: Check symbols such as °C, µm, €, and accented characters é, ü, ñ.
+Step 4: Confirm both Page 1 and Page 2 appear in the extracted file.
+
+
+5. Text-Based PDF vs. Scanned PDF
+If you can highlight individual words with your mouse in a PDF reader, the
+file contains selectable text objects and converts cleanly to plain text.
+If dragging selects a whole page like a photograph, the PDF is scanned and
+requires OCR [Optical Character Recognition] before text extraction works.
+
+
+
+
+Page 2 of 2 — RapidFileConverter.com original sample fixture
+
