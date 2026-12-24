@@ -1,0 +1,75 @@
+%PDF-1.4
+%âãÏÓ
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 7 0 R >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 8 0 R >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+7 0 obj
+<< /Length 1541 >>
+stream
+BT /F2 18 Tf 50 740 Td (RapidFileConverter Text Extraction Sample) Tj ET
+BT /F1 10 Tf 50 718 Td (Document ID: RFC-SAMPLE-2026-01   |   Status: Public sample   |   Pages: 2) Tj ET
+BT /F2 13 Tf 50 682 Td (1. Overview) Tj ET
+BT /F1 11 Tf 50 662 Td (This original two-page PDF demonstrates selectable text extraction across) Tj
+0 -16 Td (multiple paragraphs, headings, aligned columns, and common technical symbols.) Tj
+0 -16 Td (Because text is stored as character objects rather than scanned pixels,) Tj
+0 -16 Td (local tools can extract it without uploading the document to a server.) Tj ET
+BT /F2 13 Tf 50 582 Td (2. Part Specification Table) Tj ET
+BT /F2 10 Tf 50 560 Td (Code) Tj 90 0 Td (Component) Tj 180 0 Td (Tolerance) Tj 110 0 Td (Unit Cost) Tj ET
+BT /F1 10 Tf 50 542 Td (001-BRK) Tj 90 0 Td (Clevis bracket, 64 x 40 mm) Tj 180 0 Td (±0.15 mm) Tj 110 0 Td (€14.50) Tj ET
+BT /F1 10 Tf 50 526 Td (002-PIN) Tj 90 0 Td (Hardened dowel pin, Ø12 mm) Tj 180 0 Td (±0.02 mm) Tj 110 0 Td (€3.20) Tj ET
+BT /F1 10 Tf 50 510 Td (003-BSH) Tj 90 0 Td (Bronze sleeve bushing) Tj 180 0 Td (+0.04 / -0.00 mm) Tj 110 0 Td (€2.85) Tj ET
+BT /F2 13 Tf 50 470 Td (3. Unicode & Measurement Notes) Tj ET
+BT /F1 11 Tf 50 450 Td (Operating temperature: -20°C to +85°C. Surface roughness: Ra 1.6 µm.) Tj
+0 -16 Td (Reference note: Café–style accents — é, ü, ñ — and symbols ±, Ø, € test) Tj
+0 -16 Td (encoding fidelity when converting PDF to plain TXT or Markdown.) Tj ET
+BT /F1 9 Tf 50 52 Td (Page 1 of 2 — RapidFileConverter.com original sample fixture) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Length 1016 >>
+stream
+BT /F2 16 Tf 50 740 Td (Page 2 — Multi-page Verification) Tj ET
+BT /F2 13 Tf 50 704 Td (4. How to Verify Your Extracted Text) Tj ET
+BT /F1 11 Tf 50 684 Td (Step 1: Search the TXT output for unique codes such as RFC-SAMPLE-2026-01.) Tj
+0 -16 Td (Step 2: Confirm column values stayed paired: 002-PIN and ±0.02 mm.) Tj
+0 -16 Td (Step 3: Check symbols such as °C, µm, €, and accented characters é, ü, ñ.) Tj
+0 -16 Td (Step 4: Confirm both Page 1 and Page 2 appear in the extracted file.) Tj ET
+BT /F2 13 Tf 50 598 Td (5. Text-Based PDF vs. Scanned PDF) Tj ET
+BT /F1 11 Tf 50 578 Td (If you can highlight individual words with your mouse in a PDF reader, the) Tj
+0 -16 Td (file contains selectable text objects and converts cleanly to plain text.) Tj
+0 -16 Td (If dragging selects a whole page like a photograph, the PDF is scanned and) Tj
+0 -16 Td (requires OCR [Optical Character Recognition] before text extraction works.) Tj ET
+BT /F1 9 Tf 50 52 Td (Page 2 of 2 — RapidFileConverter.com original sample fixture) Tj ET
+endstream
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000127 00000 n 
+0000000263 00000 n 
+0000000399 00000 n 
+0000000496 00000 n 
+0000000598 00000 n 
+0000002191 00000 n 
+trailer
+<< /Size 9 /Root 1 0 R >>
+startxref
+3259
+%%EOF
