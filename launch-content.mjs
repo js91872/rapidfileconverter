@@ -1133,3 +1133,80 @@ for (const [slug,heading,body] of [
 
 // Keep one answer for each repeated question.
 for (const slug of ['3mf-to-stl','pdf-to-markdown','eml-to-pdf','parquet-to-csv']) launchContent[slug].faqs.shift();
+
+// GSC-driven additions and verified benchmark evidence (24 December 2026).
+launchContent['webp-to-jxl'] = {
+  title: 'Convert WebP to JPEG XL (.jxl) locally',
+  example: 'Drop sample-badge.webp (512 × 512 transparent badge, 2.1 KB) to test genuine JPEG XL encoding in your browser.',
+  check: 'Select Lossless mode to preserve decoded RGBA pixels and alpha edges identically, or adjust Quality (10–100) and Effort (3, 5 or 7) for lossy compression.',
+  limit: 'Browser decoding support for .jxl varies — Safari 17+ opens JXL natively, while some browsers require flags or an external viewer such as djxl or XnView MP. Animated WebP and original metadata are not preserved.',
+  faqs: [
+    ['Does WebP to JXL produce a real JPEG XL file?', 'Yes. It encodes decoded pixels using the bundled single-threaded libjxl WebAssembly encoder (@jsquash/jxl). Output starts with the valid FF 0A JPEG XL codestream signature and was verified with independent djxl decoding.'],
+    ['Should I use lossy or lossless mode for WebP to JXL?', 'Use lossless mode for flat logos, screenshots and transparent graphics originally saved as lossless WebP. For already-lossy WebP photos, lossless JXL creates much larger files because it stores WebP’s decoded pixels verbatim.'],
+    ['Does it preserve transparency?', 'Yes. Both lossless and lossy JPEG XL encoding support the full 8-bit alpha channel decoded from WebP.'],
+    ['Are my WebP images uploaded to a server?', 'No. All decoding and JPEG XL WebAssembly encoding run locally in your browser. Zero image bytes are uploaded.']
+  ]
+};
+converterDepth['webp-to-jxl'] = [
+  ['Genuine JPEG XL encoding in the browser', 'Unlike tools that merely rename file extensions, this converter runs libjxl compiled to WebAssembly inside your browser tab. Single-threaded encoding works without cross-origin isolation headers so it remains compatible across standard desktop and mobile browsers.'],
+  ['Choosing encoding effort', 'Effort 3 encodes quickly for large batches. Effort 5 is the balanced default used in our benchmark table. Effort 7 spends extra CPU time searching for smaller file sizes and is best for final web or archival exports.'],
+  ['When to keep WebP or export JPG instead', 'Keep WebP if your target browsers do not yet decode JPEG XL natively. If an older application cannot open WebP or JXL, export a compatible copy with WebP to JPG or JXL to JPG.']
+];
+evidence['webp-to-jxl'] = [
+  'Encoded all 6 original fixtures (800×600 photo, screenshot, 512×512 transparent logo, illustration, text image and 2400×1600 scene) with single-threaded @jsquash/jxl WASM and decoded all 12 outputs with independent djxl.',
+  'sample-badge.webp (2,156 bytes, 512×512 RGBA)',
+  'FF 0A JPEG XL codestream header, 1,750 bytes in lossless mode (effort 5), exact RGBA pixel and alpha (0–255) round-trip verified by djxl.'
+];
+evidence['pdf-to-text'] = [
+  'Verified selectable text extraction against both clevis-bracket.pdf (1 page) and the original two-page sample-text-document.pdf using pdftotext -layout as an independent cross-check.',
+  'sample-text-document.pdf (3,503 bytes, 2 pages, table and Unicode symbols)',
+  'Both Page 1 and Page 2 markers, RFC-SAMPLE-2026-01, table values (001-BRK, ±0.15 mm, €14.50) and Unicode symbols (°, µ, Ø, é, ü, ñ) retained without Markdown headings.'
+];
+evidence['heic-to-jpg'] = [
+  'Client-side HEIC/HEIF conversion uses heic2any plus browser image decoding with imageOrientation: from-image where supported. Real iPhone HDR/ProRAW device photos were not available in this Linux build environment.',
+  'Synthetic 64×48 color-chart.heic (generated in CI with heif-enc)',
+  'JPEG FF D8 header, dimensions preserved, and clear error messaging for unsupported multi-image or corrupted HEIC containers.'
+];
+evidence['avif-to-jpg'] = [
+  'Verified with the bundled @jsquash/avif fixtures and canvas JPEG encoding with selectable background flattening for transparent sources.',
+  'color-chart.avif (64×48)',
+  'Valid JPEG FF D8 signature, matching pixel dimensions and no claim of transparency support in JPEG output.'
+];
+evidence['cdr-to-svg'] = [
+  'Server worker converts CorelDRAW files via LibreOffice Draw to PDF and extracts the requested page as SVG via pdftocairo -svg. Genuine private CDR fixtures are tested only in authorized deployment environments.',
+  'Use a simple logo or geometric emblem first and compare against the saved CDR miniature.',
+  'Check inner counters of letters, closed cut paths and overall dimensions at high zoom.'
+];
+evidence['cdr-to-pdf'] = [
+  'Server worker converts all pages via LibreOffice Draw draw_pdf_Export and compares rendered page thumbnails against embedded CorelDRAW preview thumbnails when present.',
+  'Multi-page brochure or label proof with known sheet dimensions.',
+  'Verify page count, paper size, font substitution, PowerClip edges and bleed before commercial printing.'
+];
+evidence['step-to-obj'] = [
+  'Server worker reads STEP/STP with FreeCAD Part.read(), tessellates to Draft (0.5 mm), Standard (0.12 mm) or Fine (0.035 mm) and writes millimetre OBJ coordinates.',
+  'clevis-bracket.step (64 × 40 × 49 mm, 12 mm bore)',
+  'Import into Blender/MeshLab/CAD with millimetre scale and confirm the bounding box matches 64 × 40 × 49 units.'
+];
+
+// Expand high-priority converter FAQs without repeating existing answers.
+launchContent['pdf-to-text'].faqs.push(
+  ['Can I extract only specific pages from a PDF?', 'Yes. Enter a page range such as 1-3, 5 in the optional Page range field before clicking Convert. Leave it blank to extract every page.'],
+  ['What happens if I upload a password-protected or scanned PDF?', 'Password-protected PDFs are detected locally and rejected with instructions to unlock the file first. Scanned/image-only pages with zero selectable text trigger a clear OCR warning instead of silently downloading an empty TXT file.'],
+  ['Should I choose PDF to Text or PDF to Markdown?', 'Use PDF to Text for clean plain text without Markdown syntax. Choose PDF to Markdown if you want ## Page N headings for notes, documentation or AI/RAG ingestion.']
+);
+launchContent['heic-to-jpg'].faqs.push(
+  ['Can I convert multiple HEIC photos at once on Windows?', 'Yes. Drag and drop up to 10 .heic or .heif files (20 MiB each, 50 MiB total) in any modern Windows browser, adjust JPEG quality and download all outputs together as one ZIP archive.'],
+  ['Does converting HEIC to JPG preserve resolution and orientation?', 'Full pixel dimensions are preserved by default unless you set a maximum width or height. Browser decoding applies image orientation where supported; EXIF metadata, HDR gain maps and Live Photo video are not retained.']
+);
+launchContent['avif-to-png'].faqs.push(
+  ['Why is the converted PNG larger than the AVIF file?', 'PNG uses lossless DEFLATE compression, while AVIF commonly uses lossy AV1 video compression. On our 800×600 synthetic photograph fixture, AVIF q=75 was 5.7 KB whereas lossless PNG was 666.2 KB.']
+);
+launchContent['step-to-3d-pdf'].faqs.push(
+  ['Does STEP to 3D PDF preserve part colors and assembly trees?', 'No. Our CAD worker tessellates the STEP shape into a single light-gray PRC mesh with a CAD lighting scheme and millimetre bounding box. Keep the original STEP file and controlled drawing for colors, PMI tolerances and assembly hierarchy.'],
+  ['Why does the 3D PDF look static inside Chrome or Edge?', 'Built-in browser PDF viewers do not run interactive PRC 3D annotations, so they display our static shaded isometric poster instead. Download the PDF and open it in desktop Adobe Acrobat Reader to rotate and zoom.']
+);
+launchContent['pdf-to-cdr'].faqs.push(
+  ['Will every PDF become fully editable text and vectors in CorelDRAW?', 'No. Vector paths and live text with installed fonts remain editable, but missing fonts may substitute or become curves, complex gradients may band, and scanned PDFs remain flat raster images.'],
+  ['What if I do not have CorelDRAW installed?', 'Use the SVG intermediate workflow when appropriate (convert vector artwork to SVG, inspect paths and share with a CorelDRAW user) or download the free Windows VBScript for a machine with licensed CorelDRAW installed.']
+);
+

@@ -49,7 +49,7 @@ const robots=await fs.readFile('dist/robots.txt','utf8');
 assert.ok(robots.includes('Sitemap: '+origin+'/sitemap.xml'));
 assert.ok(!/^Disallow:\s*\/\s*$/m.test(robots),'Global crawl block');
 if(process.env.RFC_PHASE2_PREVIEW!=='1'&&pages.some(p=>p==='dist/editorial-policy/index.html')){
- assert.equal(pages.length,61,'Unexpected launch inventory');
+ assert.equal(pages.length,62,'Unexpected launch inventory');
  for(const slug of ['m4a-to-opus','json-to-toon','heic-to-avif','usdz-to-glb','rgb-to-hex'])assert.ok(!urls.includes(origin+'/'+slug+'/'),'Backup exposed: '+slug);
 }
 console.log('Validated unique metadata, sitemap parity, indexability and internal discovery.');
@@ -97,7 +97,7 @@ if(process.env.RFC_PHASE2_PREVIEW!=='1'){
   const occurrences=count(article,keyword);
   report.push({route,keyword,words,occurrences,phraseFrequencyPer100Words:words?+(100*occurrences/words).toFixed(2):0,title:count(title,keyword)>0,description:count(description,keyword)>0,h1:count(h1,keyword)>0,h2:count(headings,keyword)>0,incomingLinks:incoming.get(route)||0});
  }
- assert.equal(report.length,45,'SEO audit launch coverage');
+ assert.equal(report.length,46,'SEO audit launch coverage');
  console.log('Search intent audit:',JSON.stringify(report));
 }
 
